@@ -36,3 +36,9 @@ public readonly record struct ActorView(int Id, Team Team, Vector3 Center, float
 public readonly record struct ItemView(int Id, Vector3 Center, string Kind);
 public sealed record RenderSnapshot(long Tick, int Round, string Phase, ImmutableArray<ActorView> Actors,
     ImmutableArray<ItemView> Items, int LocalActorId, float Pitch, int Ammo, string Outcome);
+
+// Replayable backends bind the serialized collision input and the backend revision.
+public interface ICollisionIdentity
+{
+    string CollisionSha256 { get; }
+}
