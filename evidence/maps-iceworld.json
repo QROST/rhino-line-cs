@@ -2,17 +2,17 @@
   "schema": 1,
   "category": "pinned-real-map-headless",
   "environment": {
-    "codeCommit": "a2809446783dda87d1615749d370539e9bbc1cb3",
+    "codeCommit": "0f80779bd56f17a404221dc062848563571851e2",
     "sdk": "8.0.129",
     "os": "27.3",
     "architecture": "arm64",
-    "fieldCheckAssemblySha256": "036506d4d2e50a926807e58f32144f9326a86f2ad694e6399ce47e5bbf21c173",
+    "fieldCheckAssemblySha256": "f9f5244f02c6d78da7ffcd8fcda179a1eca1d4288535cc9dd715bcfe9b49593d",
     "assemblySha256": {
-      "Contracts.dll": "5f7bcbc1532311645080a405bbbbcbb5bc5b92445241d6826a56cdb1b05190d9",
-      "MapCompiler.dll": "fbe40fb01b7ef316d117a56a693c2f4f5ca46ec3cbe227e9d3dd10704c1e5051",
-      "MapCompilerFieldCheck.dll": "036506d4d2e50a926807e58f32144f9326a86f2ad694e6399ce47e5bbf21c173",
-      "Movement.dll": "f33dd75d0cb69f1df77ccd8dd56cfd347386d80fc752ad2cb488a541a99cd08c",
-      "Navigation.dll": "2afb6ae2ac71eaeeeba9b49c4feb91fc29675cb6347ca90e5282a05597f90041"
+      "Contracts.dll": "37b798902e2fe55056a7ea81388652d0d5079bd73e8271b2b7f0d8033f04a596",
+      "MapCompiler.dll": "ce82538ceb81d8be90029843e30ba6f5eb86cfe0ce32d5cf8d656a6c77d5b255",
+      "MapCompilerFieldCheck.dll": "f9f5244f02c6d78da7ffcd8fcda179a1eca1d4288535cc9dd715bcfe9b49593d",
+      "Movement.dll": "9524419fa31a8e98bfc49880040fed4f1c3750b95f146301c3dd6003355d2109",
+      "Navigation.dll": "b41f4140069f60e127b81bc49fe0115c6f8fbdc606bd395ac8a40d130b435574"
     }
   },
   "selected": {
@@ -88,10 +88,11 @@
   "headless": {
     "passed": true,
     "mapSha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481",
-    "mapCompileMs": 67,
-    "controllerValidationMs": 281,
-    "totalMs": 418,
+    "mapCompileMs": 41,
+    "controllerValidationMs": 184,
+    "totalMs": 269,
     "sites": [],
+    "stacked": null,
     "collisionSha256": "ea95f22ca8806e85cdf841401cf68db02f918087aa1ec66075723c524000dbed",
     "visibleEdges": 446,
     "depthTriangles": 745,
