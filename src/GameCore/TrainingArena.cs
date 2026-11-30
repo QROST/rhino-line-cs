@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Numerics;
 using LineCs.Contracts;
 using LineCs.Movement;
+using LineCs.Navigation;
 
 namespace LineCs.GameCore;
 
@@ -9,7 +10,10 @@ public static class TrainingArena
 {
     public static GameSession Create(ulong seed = 1) => new(CreateDefinition(), seed);
 
-    public static MatchDefinition CreateDefinition()
+    private static readonly Lazy<MatchDefinition> SharedDefinition = new(Build);
+    public static MatchDefinition CreateDefinition() => SharedDefinition.Value;
+
+    private static MatchDefinition Build()
     {
         List<SolidBox> boxes =
         [
@@ -26,7 +30,7 @@ public static class TrainingArena
         foreach (var box in boxes)
             AddGeometry(box, edges, triangles);
         var identity = new MapIdentity("Grid Yard (synthetic)", "procedural boxes", "grid-yard-v1", null, null);
-        var scene = new SceneGeometry(identity, edges.ToImmutable(), triangles.ToImmutable(), collision, CandidateGraph(collision));
+        var scene = new SceneGeometry(identity, edges.ToImmutable(), triangles.ToImmutable(), collision, NavRoutes.Verify(collision, CandidateGraph(collision)));
         var spawns = ImmutableArray.CreateBuilder<SpawnPoint>();
         var pickups = ImmutableArray.CreateBuilder<ItemView>();
         foreach (var team in new[] { Team.T, Team.CT })
