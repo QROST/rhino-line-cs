@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../GameCore/GameCore.csproj" /><ProjectReference Include="../MapCompiler/MapCompiler.csproj" /></ItemGroup></Project>
