@@ -62,7 +62,7 @@ public sealed class GoldSrcMap
             else deferred.Add(entity);
         }
         Plane[] planes = reader.Planes();
-        var collision = new BspCollision(reader, models, planes, solids.ToArray());
+        var collision = new BspCollision(reader, models, planes, solids.ToArray(), hash);
         var edges = new List<Edge>();
         var triangles = new List<Triangle>();
         var floors = new List<Vector3>();

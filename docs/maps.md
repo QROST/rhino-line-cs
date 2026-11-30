@@ -13,7 +13,7 @@ dotnet run -c Release --project tests/MapCompilerChecks
 供上层调用的入口是 `GoldSrcMap.Load(path, source, version, expectedSha256)`。构建器校验小端版本 30、15 个 lump 的区间以及所用记录的尺寸、索引和拓扑。文件长度至多 64 MiB。贴图、光照和可见集的内容不参与本版输出。来源和版本说明由提供者填写。首次未指定摘要时，生成的身份供选型审核。
 
 - `Geometry.VisibleEdges` 从面边界创建，保留非共面折线、合并相同端点和共享共面接缝。遮挡网格来自凸面三角扇，三角扇内部对角线不进入线稿。
-- `Geometry.Collision` 保留模型 BSP 树。射线走 hull 0 节点及 leaf contents，站姿与蹲姿走 hull 1/3 clipnodes。角色中心、模型平移和命中分数均保留原坐标。编译器只将世界和无旋转的静态 `func_wall` 计入实体墙。梯子、购买区、爆点等 brush volume 存入 `TriggerVolumes`，通过 `InsideTrigger` 以模型真实平面查询。点型爆点等实体保留在 `Entities`。动态门、可破坏物等未接入规则的 brush 单列 `DeferredBrushModels`；审核真实通路前须处理阻路项。带旋转的触发器列入 deferred，待接入其坐标转换。
+- `Geometry.Collision` 保留模型 BSP 树。射线走 hull 0 节点及 leaf contents，站姿与蹲姿走 hull 1/3 clipnodes。角色中心与模型平移使用原坐标。体积扫掠以 1/32 个地图单位保留碰撞皮肤间隙，射线输出几何交点。碰撞摘要绑定原文件 SHA-256 和后端版本，写入回放身份。编译器只将世界和无旋转的静态 `func_wall` 计入实体墙。梯子、购买区、爆点等 brush volume 存入 `TriggerVolumes`，通过 `InsideTrigger` 以模型真实平面查询。点型爆点等实体保留在 `Entities`。动态门、可破坏物等未接入规则的 brush 单列 `DeferredBrushModels`；审核真实通路前须处理阻路项。带旋转的触发器列入 deferred，待接入其坐标转换。
 - `Geometry.Navigation` 从可站立面中心生成空间候选点，按三维距离与站姿连线扫掠生成候选有向边。坡道、台阶、蹲行、落差与跨空隙需要 P06/P09 控制器验证。候选边初始为 `TraversalVerified=false`。编译器不给真实地图预置 A/B 或出生点坐标。
 - 地图单位、Z 轴及原点由读取到的 BSP 决定，显示映射比例为 1。每次宿主测试应携带加载版本、地图指纹，以及使用的规则 profile。
 

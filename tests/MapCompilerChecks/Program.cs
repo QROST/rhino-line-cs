@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Security.Cryptography;
 using LineCs.Contracts;
 using LineCs.MapCompiler;
+using LineCs.Movement;
 
 int checks = 0;
 void Check(bool pass, string name)
@@ -28,14 +29,19 @@ Check(!scene.VisibleEdges.Any(e => e.A == new Vector3(64,0,0) && e.B == new Vect
 Check(map.Entities.Length == 3 && map.TriggerVolumes.Length == 1 && map.DeferredBrushModels.Length == 0, "brush trigger and spawn are distinct");
 Check(map.InsideTrigger(0,new(32,32,60)) && !map.InsideTrigger(0,new(0,0,60)), "translated trigger checks its actual hull");
 var collision = scene.Collision;
+float skin = CharacterShapeProfile.GoldSrc.Skin;
+var fingerprint = ((ICollisionIdentity)collision).CollisionSha256;
+Check(fingerprint.Length == 64 && fingerprint != scene.Identity.Sha256 &&
+    fingerprint == ((ICollisionIdentity)Compile(fixture).Geometry.Collision).CollisionSha256,
+    "collision provenance binds BSP and backend version");
 Check(collision.TraceRay(new(-60,32,60),new(70,32,60)) == Trace.Clear, "trigger does not block sight");
 Check(collision.TraceHull(new(-60,32,60),new(70,32,60),Stance.Stand) == Trace.Clear, "trigger does not obstruct walking");
 Vector3 start = new(0,0,72), target = Vector3.Zero;
-Check(Near(collision.TraceHull(start,target,Stance.Stand).Fraction,.5f), "pre-expanded standing hull hit Z=36");
-Check(Near(collision.TraceHull(start,target,Stance.Crouch).Fraction,.75f), "pre-expanded crouch hull hit Z=18");
+Check(Near(collision.TraceHull(start,target,Stance.Stand).Fraction,(36-skin)/72), "pre-expanded standing hull stops at Z=36 plus skin");
+Check(Near(collision.TraceHull(start,target,Stance.Crouch).Fraction,(54-skin)/72), "pre-expanded crouch hull stops at Z=18 plus skin");
 Check(Near(collision.TraceRay(start,new(0,0,-72)).Fraction,.5f), "point hull hits geometry at Z=0");
 var overhead = collision.TraceHull(start,new(0,0,200),Stance.Stand);
-Check(Near(overhead.Fraction,12f/128) && overhead.Normal == -Vector3.UnitZ, "3D overhead collision and entering normal");
+Check(Near(overhead.Fraction,(12f-skin)/128) && overhead.Normal == -Vector3.UnitZ, "3D overhead collision and entering normal");
 Check(collision.TraceHull(new(0,0,36),new(0,0,20),Stance.Stand) is {StartSolid:false, Fraction:0}, "move into touching floor");
 Check(collision.TraceHull(new(0,0,35),new(0,0,60),Stance.Stand) is {StartSolid:true,AllSolid:false}, "escape solid interval");
 Check(collision.TraceHull(new(0,0,35),new(0,0,25),Stance.Stand) is {StartSolid:true,AllSolid:true}, "fully solid sweep");
@@ -44,6 +50,17 @@ Check(scene.Navigation.Nodes.Length == 3 && scene.Navigation.Links.Length == 2 &
 var wall = Compile(Fixture.Create("func_wall"));
 Check(wall.Geometry.VisibleEdges.Length == 14 && wall.TriggerVolumes.Length == 0 &&
       Near(wall.Geometry.Collision.TraceRay(new(0,32,60),new(100,32,60)).Fraction,.22f), "translated static brush occludes and collides");
+Check(fingerprint != ((ICollisionIdentity)wall.Geometry.Collision).CollisionSha256, "different brush collision digest");
+Trace endpoint = wall.Geometry.Collision.TraceHull(new(0,32,36),new(6,32,36),Stance.Stand);
+Check(endpoint.Fraction < 1 && endpoint.Normal == -Vector3.UnitX, "front-solid contact exactly at endpoint");
+var actor = new CharacterState(new(-30,32,36), Vector3.Zero, Stance.Stand, true);
+for (int i=0;i<24;i++) actor = CharacterController.Step(wall.Geometry.Collision,actor,new(180,0),false,false);
+Vector3 contact = actor.Center;
+Console.WriteLine($"wall contact={contact} solid={wall.Geometry.Collision.TraceHull(contact,contact,Stance.Stand).StartSolid}");
+for (int i=0;i<6;i++) actor = CharacterController.Step(wall.Geometry.Collision,actor,new(0,180),false,false);
+for (int i=0;i<6;i++) actor = CharacterController.Step(wall.Geometry.Collision,actor,new(-180,0),false,false);
+Check(MathF.Abs(contact.X - 6) < .04f && !wall.Geometry.Collision.TraceHull(contact,contact,Stance.Stand).StartSolid
+    && actor.Center.Y > 45 && actor.Center.X < -8 && actor.Grounded, "real controller slides and backs away after BSP front-solid wall contact");
 var door = Compile(Fixture.Create("func_door_rotating"));
 Check(door.DeferredBrushModels.Length == 1 && door.Geometry.VisibleEdges.Length == 10, "unsupported movable brush reported");
 Reject(() => GoldSrcMap.Compile(fixture, "layered-quads", "synthetic","fixture-v1",new string('0',64)), "different variant fingerprint refused");

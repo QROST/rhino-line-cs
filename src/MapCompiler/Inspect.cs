@@ -14,6 +14,7 @@ try
     {
         schema = 1,
         scene.Identity,
+        collisionSha256 = ((LineCs.Contracts.ICollisionIdentity)scene.Collision).CollisionSha256,
         dialect = "GoldSrc BSP v30",
         coordinateSystem = "native X/Y/Z-up, unit scale 1",
         visibleEdges = scene.VisibleEdges.Length,

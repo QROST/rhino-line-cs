@@ -1,19 +1,26 @@
 using LineCs.Contracts;
 using System.Numerics;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace LineCs.MapCompiler;
 
 internal readonly record struct Brush(int Model, Vector3 Origin);
 
-internal sealed class BspCollision : ICollision
+internal sealed class BspCollision : ICollision, ICollisionIdentity
 {
     private readonly Plane[] planes;
     private readonly Cut[] pointCuts, hullCuts;
     private readonly Model[] models;
     private readonly Brush[] solids;
 
-    internal BspCollision(BspReader reader, Model[] models, Plane[] planes, Brush[] solids)
+    public string CollisionSha256 { get; }
+
+    internal BspCollision(BspReader reader, Model[] models, Plane[] planes, Brush[] solids, string fileSha256)
     {
+        // Version covers solid-brush policy, hull selection and contact tolerances.
+        CollisionSha256 = Convert.ToHexString(SHA256.HashData(
+            Encoding.ASCII.GetBytes("goldsrc-v30-hulls-2:" + fileSha256))).ToLowerInvariant();
         this.models = models;
         this.planes = planes;
         this.solids = solids;
@@ -102,7 +109,7 @@ internal sealed class BspCollision : ICollision
             id = Vector3.Dot(a, p.Normal) >= p.Distance ? c.Front : c.Back;
         }
         bool startsInSolid = Blocked(id), sawClear = false;
-        float first = startsInSolid ? 0 : 1;
+        float first = startsInSolid ? 0 : float.PositiveInfinity;
         Vector3 normal = Vector3.Zero;
         void Visit(int node, float lo, float hi, Vector3 entering)
         {
@@ -128,6 +135,15 @@ internal sealed class BspCollision : ICollision
                 Visit(frontFirst ? cut.Back : cut.Front, middle, hi, frontFirst ? plane.Normal : -plane.Normal);
         }
         Visit(root, 0, 1, Vector3.Zero);
+        if (float.IsPositiveInfinity(first)) return Trace.Clear;
+        // A cut assigns an exact plane point to its front subtree. When that
+        // subtree is solid, returning the mathematical impact can embed the
+        // controller on the following tick (also on a hit exactly at the end).
+        if (hull != 0 && !startsInSolid && first > 0)
+        {
+            float intoPlane = -Vector3.Dot(delta, normal);
+            if (intoPlane > 0) first = Math.Max(0, first - CharacterShapeProfile.GoldSrc.Skin / intoPlane);
+        }
         return new Trace(first, normal, startsInSolid, startsInSolid && !sawClear);
     }
 }
