@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MapCompiler/MapCompiler.csproj" />
+    <ProjectReference Include="../../src/Navigation/Navigation.csproj" />
+  </ItemGroup>
+</Project>

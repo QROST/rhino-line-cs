@@ -53,6 +53,20 @@ Check(wall.Geometry.VisibleEdges.Length == 14 && wall.TriggerVolumes.Length == 0
 Check(fingerprint != ((ICollisionIdentity)wall.Geometry.Collision).CollisionSha256, "different brush collision digest");
 Trace endpoint = wall.Geometry.Collision.TraceHull(new(0,32,36),new(6,32,36),Stance.Stand);
 Check(endpoint.Fraction < 1 && endpoint.Normal == -Vector3.UnitX, "front-solid contact exactly at endpoint");
+var visual = Compile(Fixture.Create("func_illusionary"));
+Check(visual.VisualOnlyBrushes.Length == 1 && visual.Geometry.VisibleEdges.Length == 14 &&
+    visual.Geometry.Navigation.Nodes.Length == 3 && visual.Geometry.Collision.TraceRay(new(0,32,60),new(100,32,60)) == Trace.Clear,
+    "illusionary brush rendered with no collision or phantom waypoint");
+string breakFields = "\"targetname\" \"crateA\" \"spawnflags\" \"1\"";
+string site = "{\"classname\" \"func_bomb_target\" \"target\" \"crateA\"}";
+var crate = Compile(Fixture.Create("func_breakable",breakFields,site));
+Check(crate.RoundEndBreakables.Length == 1 && crate.Geometry.VisibleEdges.Length == 14 &&
+    Near(crate.Geometry.Collision.TraceRay(new(0,32,60),new(100,32,60)).Fraction,.22f), "round-ending site crate is solid during live play");
+var ordinaryCrate = Compile(Fixture.Create("func_breakable",breakFields));
+Check(ordinaryCrate.RoundEndBreakables.IsEmpty && ordinaryCrate.DeferredBrushModels.Length==1,
+    "breakable without matching site target deferred");
+var shared = Compile(Fixture.Create("func_breakable",breakFields,site+"{\"classname\" \"trigger_once\" \"target\" \"crateA\"}"));
+Check(shared.DeferredBrushModels.Length==1,"midround target excludes static crate");
 var actor = new CharacterState(new(-30,32,36), Vector3.Zero, Stance.Stand, true);
 for (int i=0;i<24;i++) actor = CharacterController.Step(wall.Geometry.Collision,actor,new(180,0),false,false);
 Vector3 contact = actor.Center;
