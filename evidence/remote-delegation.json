@@ -1,12 +1,12 @@
 {
   "source": "LocalLLM remote delegation gateway; usage is provider-reported; null means unknown",
-  "tasks": 8,
-  "providerAttempts": 13,
-  "gatewayFallbacks": 5,
+  "tasks": 10,
+  "providerAttempts": 16,
+  "gatewayFallbacks": 6,
   "complete": 0,
-  "knownInput": 9700,
-  "knownOutput": 21515,
-  "unknownUsageAttempts": 5,
+  "knownInput": 10246,
+  "knownOutput": 23300,
+  "unknownUsageAttempts": 6,
   "incrementalCost": null,
   "requests": [
     {
@@ -220,6 +220,58 @@
             "prompt_tokens": 1364,
             "completion_tokens": 1078,
             "total_tokens": 2442
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 4,
+      "id": "rhcs-1130-final-evidence-1",
+      "task": "Review this final viewport pixel gate as a test reviewer. Return one concrete false-pass input and one stronger bounded check under 120 words.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 19.347,
+          "queueSeconds": 0,
+          "usage": {
+            "prompt_tokens": 282,
+            "completion_tokens": 590,
+            "total_tokens": 872
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 4,
+      "id": "rhcs-1130-final-evidence-2",
+      "task": "Review this pre-release build receipt for stale assemblies. Give one check to tell whether the managed file was replaced after it was loaded and one check relevant to native dependencies. Keep it brief.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/grok-4.7",
+          "status": "failed",
+          "error": "provider_unavailable",
+          "elapsedSeconds": 8.761,
+          "queueSeconds": 1.076,
+          "usage": null
+        },
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 48.062,
+          "queueSeconds": 20.095,
+          "usage": {
+            "prompt_tokens": 264,
+            "completion_tokens": 1195,
+            "total_tokens": 1459
           }
         }
       ],
