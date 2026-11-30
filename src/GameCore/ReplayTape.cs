@@ -40,6 +40,7 @@ internal static class CanonicalDigest
         w.Write(map.Bytes ?? -1);
         w.Write(map.Sha256 ?? "");
         w.Write(match.RulesId);
+        match.Rules.Write(w);
         w.Write(match.LocalActorId);
         w.Write(match.Spawns.Length);
         foreach (var spawn in match.Spawns)

@@ -10,3 +10,12 @@ ReplayTape.Record 从 tick 0 的 session 录制。调用 Save / Read 将录制�
 dotnet build tests/GameCore.Checks -c Release --disable-build-servers -m:1 -p:BuildInParallel=false
 dotnet tests/GameCore.Checks/bin/Release/net8.0/GameCore.Checks.dll
 ```
+
+## 合成团队对局
+
+TrainingArena.Create(seed) 生成独立的 Grid Yard 测试场。十个出生位分成两队，玩家 ID 默认为 0。初始地面配给由规则和出生配置提供，人物走近且中间无遮挡时拾取。移动调用同一个 P06 控制器。站蹲体积、场景遮挡和队友遮挡都会影响游戏命中。每 tick 先移动与拾取，再按稳定 actor ID 计算射击，随后同时提交伤害，最后结算。双方都失去最后成员时判平，普通回合超时且双方存活也判平。回合间暂停后重置位置、生命、弹药、物品、冷却和按键。规则数据见 ArenaRules，合成场的配给不代表实际 Iceworld 变体。
+
+```sh
+dotnet build tests/GameCore.ArenaChecks -c Release --disable-build-servers -m:1 -p:BuildInParallel=false
+dotnet tests/GameCore.ArenaChecks/bin/Release/net8.0/GameCore.ArenaChecks.dll
+```
