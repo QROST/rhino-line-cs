@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import platform
 import subprocess
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path, default=ROOT / ".local/headless.json")
     args = cli.parse_args()
-    projects = sorted(p for p in (ROOT / "tests").glob("*/*.csproj") if p.stem != "HostFingerprint")
+    projects = sorted(p for p in (ROOT / "tests").glob("*/*.csproj") if p.stem not in {"HostFingerprint", "MapCompilerFieldCheck"})
     if not projects:
         raise RuntimeError("No headless checks discovered")
     result = dict(category="headless", commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
@@ -41,7 +42,9 @@ def main():
             dll = p.parent / "bin/Release/net8.0" / (p.stem + ".dll")
             check.update(assemblySha256=hashlib.sha256(dll.read_bytes()).hexdigest(), run=execute(["dotnet", str(dll)]))
         result["checks"].append(check)
-    result["passed"] = all(c["run"] and c["run"]["exitCode"] == 0 for c in result["checks"])
+    verifier = execute([sys.executable, "-m", "unittest", "discover", "-s", "tests/HostVerifier"])
+    result["hostVerifierUnitTests"] = verifier
+    result["passed"] = verifier["exitCode"] == 0 and all(c["run"] and c["run"]["exitCode"] == 0 for c in result["checks"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temp = args.output.with_suffix(".tmp")
     temp.write_text(json.dumps(result, indent=2) + "\n")

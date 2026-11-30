@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a Mac Yak locally and verify every runtime file in its archive."""
+import hashlib
 import json
 from pathlib import Path
 import platform
@@ -22,9 +23,10 @@ def main():
     for identity, node in resolved.items():
         if spec["libraries"][identity]["type"] == "project":
             payload.update(node.get("runtime", {}))
+    payload.update(p.name for p in plugin.parent.glob("*.deps.json"))
     if plugin.name not in payload:
         raise RuntimeError("The compiled plugin is absent from its runtime manifest")
-    version = "0.1.0-preview." + manifest["commit"][:12]
+    version = "0.1.0-preview.g" + manifest["commit"][:12]
     out = ROOT / ".local/packages"
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as temp:
@@ -40,14 +42,22 @@ def main():
         yak, = stage.glob("*.yak")
         payload_hashes = {name: digest(stage / name) for name in sorted(payload)}
         with zipfile.ZipFile(yak) as archive:
-            import hashlib
             if archive.testzip() or set(archive.namelist()) != payload | {"manifest.yml"}:
                 raise RuntimeError("Unexpected package contents")
             for name, expected in payload_hashes.items():
                 if hashlib.sha256(archive.read(name)).hexdigest() != expected:
                     raise RuntimeError("Packaged bytes differ: " + name)
         receipt = dict(build=manifest, package=yak.name, bytes=yak.stat().st_size, sha256=digest(yak),
-                       files=payload_hashes, platform="mac-arm64", scope="synthetic preview")
+                       files=payload_hashes, platform="mac-arm64", scope="offline two-map preview; maps supplied separately")
+        # Load tests use files read back from the package, together with the independent build manifest.
+        extracted = out / yak.stem
+        extracted.mkdir(exist_ok=True)
+        with zipfile.ZipFile(yak) as archive:
+            for name in sorted(payload):
+                (extracted / name).write_bytes(archive.read(name))
+        if manifest.get("runtimeSha256", payload_hashes) != payload_hashes:
+            raise RuntimeError("The build manifest and packaged runtime file list differ.")
+        (extracted / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         ready = out / yak.name
         yak.replace(ready)
         (out / (ready.name + ".json")).write_text(json.dumps(receipt, indent=2)+"\n")
