@@ -86,3 +86,19 @@ var shield = new GameSession(Map([Spawn(Team.CT,18),Spawn(Team.T,-18)],1,quick w
 for (int i = 0; i < 14 && shield.Snapshot.Outcome == ""; i++) shield.Step(use);
 Check(shield.Snapshot.Outcome == "T" && shield.ObjectiveState!.Result == RoundResult.Exploded, "nearby CT cannot defuse through a solid wall");
 Console.WriteLine("PASS solid wall excludes a CT inside use radius");
+
+var rescueMap = Map([Spawn(Team.CT,42,0,MathF.PI),Spawn(Team.T,-18)],1,slow with
+    { RoundTicks=8, UseRange=80 },a:-18,b:120);
+var rescue = new GameSession(rescueMap,0);
+for (int i = 0; i < 4; i++) rescue.Step(default);
+Check(rescue.ObjectiveState!.Phase == DevicePhase.Planted, "bot planted with last T alive");
+rescue.Step(new InputCommand(Buttons.Fire | Buttons.Use,0,0));
+Check(rescue.Snapshot.Phase == "live" && rescue.Snapshot.Actors[1].Health == 0, "planted round remains live when last T is removed");
+for (int i = 0; i < 5; i++) rescue.Step(use);
+Check(rescue.ObjectiveState.Result == RoundResult.Defused && rescue.Snapshot.Outcome == "CT", "CT finishes past normal deadline");
+Console.WriteLine("PASS last T eliminated after plant; CT continues using and defuses past ordinary deadline");
+var tie = new GameSession(rescueMap,0);
+for (int i = 0; i < 3; i++) tie.Step(default);
+tie.Step(new InputCommand(Buttons.Fire,0,0));
+Check(tie.ObjectiveState!.Result == RoundResult.CTElimination && tie.ObjectiveState.FuseDeadline == null, "lethal game hit precedes plant completion on same tick");
+Console.WriteLine("PASS same-tick lethal hit interrupts final plant step");

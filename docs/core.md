@@ -30,3 +30,14 @@ dotnet tests/GameCore.BotChecks/bin/Release/net8.0/GameCore.BotChecks.dll
 ```
 
 BotChecks 的 seed 22 脚本让玩家向前拾取后持续射击，覆盖胜负、回合重置和完整输入回放，另用墙体绕行和临时关门测试验证寻路与脱困。其结果属于合成场无界面验收。真实 Iceworld / Dust2 的路线覆盖、玩家操作、难度体验和帧率仍需单独实测。
+
+## Dust2 目标接口
+
+在 MatchDefinition 指定 DemolitionSetup 会启用爆破结算。装配器传入 A/B 的可达站立中心、实际触发体查询、稳定的区域 SHA-256、ObjectiveProfile 和初始持有者。装备由 ArenaRules.SpawnAmmo 和可选的 CT 工具包名单确定。负数物品 ID 用于两处地面标记与 C4。快照的 ObjectiveHud 显示持有者、操作进度、爆点和倒数，ObjectiveState 提供结构化规则状态。玩家在区域内持续按 Use 安放，在已安放目标附近持续按 Use 拆除。释放、失去资格或中途死亡会中断。角色与物体之间的地图遮挡参与拾取和拆除判断。
+
+每个模拟 tick 先更新角色和伤害，再将本 tick 所有玩家的实际状态交给 DemolitionRound。回合只按目标结果结算。已安放时继续处理拆除或引爆；下一局重新创建 C4、装备和计时状态。Bot 携带者用导航抵达明确的 A/B 目标并持续操作，掉落后 T 追取，安放后 CT 前往装置并持续拆除。对局回放绑定触发体 SHA-256、站点、规则、工具包分配和全部目标计时状态。
+
+```sh
+dotnet build tests/GameCore.DemolitionChecks -c Release --disable-build-servers -m:1 -p:BuildInParallel=false
+dotnet tests/GameCore.DemolitionChecks/bin/Release/net8.0/GameCore.DemolitionChecks.dll
+```
