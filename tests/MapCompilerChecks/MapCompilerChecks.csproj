@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../src/MapCompiler/MapCompiler.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../src/MapCompiler/MapCompiler.csproj" /><ProjectReference Include="../../src/Movement/Movement.csproj" /></ItemGroup>
 </Project>
