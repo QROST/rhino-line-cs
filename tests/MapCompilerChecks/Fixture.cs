@@ -4,7 +4,7 @@ using System.Text;
 // Authored from primitive boxes and polygons. No commercial map bytes or layout.
 internal static class Fixture
 {
-    internal static byte[] Create(string brushClass = "func_bomb_target", string brushFields = "", string extraEntities = "")
+    internal static byte[] Create(string brushClass = "func_bomb_target", string brushFields = "", string extraEntities = "", float surfaceScale = 1)
     {
         byte[][] lumps = Enumerable.Range(0, 15).Select(_ => Array.Empty<byte>()).ToArray();
         byte[] Pack(Action<BinaryWriter> emit)
@@ -80,7 +80,7 @@ internal static class Fixture
         Polygon(floorPlane, new(64,0,0), new(128,0,0), new(128,64,0), new(64,64,0));
         Polygon(0, new(0,0,128), new(64,0,128), new(64,64,128), new(0,64,128));
         Polygon(floorPlane, new(-10,-10,0), new(10,-10,0), new(10,10,0), new(-10,10,0));
-        lumps[3] = Pack(w => { foreach (var p in vertices) Vec(w,p); });
+        lumps[3] = Pack(w => { foreach (var p in vertices) Vec(w,new Vector3(p.X*surfaceScale,p.Y*surfaceScale,p.Z)); });
         lumps[7] = Pack(w =>
         {
             foreach (var f in faces) { w.Write(f.Plane); w.Write((short)0); w.Write(f.Start); w.Write(f.Count); w.Write(new byte[10]); }

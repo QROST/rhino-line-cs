@@ -90,7 +90,7 @@ public sealed class GoldSrcMap
         var decorations = visualOnly.Select(e => new Brush(e.Model!.Value,e.Origin)).ToArray();
         ExtractGeometry(reader, models, planes, solids, decorations, edges, triangles, floors);
         var geometry = new SceneGeometry(identity, edges.ToImmutableArray(), triangles.ToImmutableArray(),
-            collision, MakeNavigation(floors, collision));
+            collision, MapNavigation.Build(floors, collision));
         return new GoldSrcMap(geometry, collision, entities, triggers.ToImmutable(), deferred.ToImmutable(),
             visualOnly.ToImmutable(), breakables.ToImmutable());
     }
@@ -159,7 +159,7 @@ public sealed class GoldSrcMap
                     triangles.Add(winding > 0 ? new Triangle(loop[0], a, b) : new Triangle(loop[0], b, a));
                 }
                 if (normal.Z >= CharacterShapeProfile.GoldSrc.WalkableNormalZ && solids.Contains(brush))
-                    floors.Add(sum / loop.Length);
+                    MapNavigation.SampleFloor(floors, loop, sum / loop.Length, normal);
             }
         }
         foreach (var (edge, facesAtEdge) in adjacency)
@@ -173,42 +173,4 @@ public sealed class GoldSrcMap
         return value != 0 ? value : a.Z.CompareTo(b.Z);
     }
 
-    private static NavGraph MakeNavigation(List<Vector3> floors, ICollision collision)
-    {
-        var nodes = ImmutableArray.CreateBuilder<NavNode>();
-        var links = ImmutableArray.CreateBuilder<NavLink>();
-        const float reach = 256;
-        var cells = new Dictionary<(int, int, int), List<NavNode>>();
-        var positions = new HashSet<Vector3>();
-        foreach (Vector3 floor in floors)
-        {
-            Vector3 center = floor + Vector3.UnitZ * (CharacterShapeProfile.GoldSrc.StandHalfHeight + .125f);
-            if (!positions.Add(center) || collision.TraceHull(center, center, Stance.Stand).StartSolid) continue;
-            var cell = ((int)MathF.Floor(center.X/reach), (int)MathF.Floor(center.Y/reach), (int)MathF.Floor(center.Z/reach));
-            var node = new NavNode(nodes.Count, center);
-            var neighbors = new List<(NavNode Node, float Distance)>();
-            for (int x = -1; x <= 1; x++)
-            for (int y = -1; y <= 1; y++)
-            for (int z = -1; z <= 1; z++)
-            {
-                if (!cells.TryGetValue((cell.Item1+x, cell.Item2+y, cell.Item3+z), out var bucket)) continue;
-                foreach (var other in bucket)
-                {
-                    float d = Vector3.DistanceSquared(other.Center, center);
-                    if (d <= reach*reach) neighbors.Add((other, d));
-                }
-            }
-            foreach (var (other, _) in neighbors.OrderBy(n => n.Distance).ThenBy(n => n.Node.Id).Take(8))
-            {
-                Trace tr = collision.TraceHull(center, other.Center, Stance.Stand);
-                if (tr.StartSolid || tr.Fraction < 1) continue;
-                links.Add(new NavLink(node.Id, other.Id, Stance.Stand, false));
-                links.Add(new NavLink(other.Id, node.Id, Stance.Stand, false));
-            }
-            nodes.Add(node);
-            if (!cells.TryGetValue(cell, out var local)) cells.Add(cell, local = new());
-            local.Add(node);
-        }
-        return new NavGraph(nodes.ToImmutable(), links.ToImmutable());
-    }
 }
