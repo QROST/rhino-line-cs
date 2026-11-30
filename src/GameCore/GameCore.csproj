@@ -3,5 +3,6 @@
     <ProjectReference Include="../Contracts/Contracts.csproj" />
     <ProjectReference Include="../Movement/Movement.csproj" />
     <ProjectReference Include="../Navigation/Navigation.csproj" />
+    <ProjectReference Include="../Objective/Objective.csproj" />
   </ItemGroup>
 </Project>

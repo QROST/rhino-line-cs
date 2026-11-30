@@ -53,7 +53,9 @@ public sealed partial class GameSession
             return new InputCommand(Buttons.Back | ((id & 1) == 0 ? Buttons.Left : Buttons.Right), 0, 0);
         }
 
-        if (actor.Ammo > 0)
+        var objective = ObjectiveOrder(id);
+        if (objective.Use) return new InputCommand(Buttons.Use, 0, 0);
+        if (actor.Ammo > 0 && !objective.Priority)
         {
             int enemy = VisibleOpponent(id);
             if (enemy >= 0)
@@ -72,7 +74,7 @@ public sealed partial class GameSession
             }
         }
         m.EnemyId = -1;
-        Vector3? goal = actor.Ammo == 0 ? NearestPickup(center) : PatrolGoal(id);
+        Vector3? goal = objective.Goal ?? (actor.Ammo == 0 ? NearestPickup(center) : PatrolGoal(id));
         if (goal == null) return default;
         if (Vector3.DistanceSquared(m.Goal, goal.Value) > 9)
         {
@@ -91,7 +93,7 @@ public sealed partial class GameSession
         while (m.Index < m.Route.Length && Reached(center, m.Route[m.Index].Center)) m.Index++;
         if (m.Index == m.Route.Length)
         {
-            if (actor.Ammo > 0 && Reached(center, goal.Value))
+            if (objective.Goal == null && actor.Ammo > 0 && Reached(center, goal.Value))
             {
                 m.Patrol++;
                 m.SeenAt = -1000;
