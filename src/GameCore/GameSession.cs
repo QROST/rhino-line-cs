@@ -8,7 +8,7 @@ namespace LineCs.GameCore;
 public readonly record struct MatchEvent(string Kind, int ActorId, int SubjectId = -1);
 public sealed partial class GameSession
 {
-    public const int SimulationVersion = 5;
+    public const int SimulationVersion = 6;
     private const Buttons KnownButtons = Buttons.Forward | Buttons.Back | Buttons.Left | Buttons.Right |
         Buttons.Fire | Buttons.Jump | Buttons.Crouch | Buttons.Use;
     private readonly Fighter[] fighters;
@@ -127,6 +127,14 @@ public sealed partial class GameSession
         bool crouch = b.HasFlag(Buttons.Crouch);
         bool jump = b.HasFlag(Buttons.Jump) && !a.Held.HasFlag(Buttons.Jump);
         float speed = Definition.Rules.MoveSpeed * (crouch ? 0.45f : 1);
+        if (id != Definition.LocalActorId && botMemory[id].WasWalking)
+        {
+            var m = botMemory[id];
+            var target = m.Route[m.Index].Center;
+            var remaining = new Vector2(target.X - a.Motion.Center.X, target.Y - a.Motion.Center.Y).Length();
+            // Match the verified traversal pace and land the last fractional step on the waypoint.
+            speed = MathF.Min(MathF.Min(speed, 180), remaining * FixedTickClock.TicksPerSecond);
+        }
         a.Motion = CharacterController.Step(Definition.Scene.Collision, a.Motion, wish * speed, jump, crouch);
         a.Held = b;
     }

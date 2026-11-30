@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../GameCore/GameCore.csproj" /></ItemGroup>
+</Project>

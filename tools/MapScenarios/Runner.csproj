@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>MapScenarioRunner</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MapScenarios/MapScenarios.csproj" />
+    <ProjectReference Include="../../src/MapPlay/MapPlay.csproj" />
+  </ItemGroup>
+</Project>
