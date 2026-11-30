@@ -6,10 +6,13 @@ namespace LineCs.GameCore;
 
 public readonly record struct SpawnPoint(Team Team, Vector3 Center, float Yaw);
 public sealed record MatchDefinition(SceneGeometry Scene, string RulesId, ImmutableArray<SpawnPoint> Spawns,
-    ImmutableArray<ItemView> Pickups, int LocalActorId = 0)
+    ImmutableArray<ItemView> Pickups, int LocalActorId = 0, ArenaRules? RuleProfile = null)
 {
+    public ArenaRules Rules => RuleProfile ?? ArenaRules.Training;
+
     internal void Validate()
     {
+        Rules.Validate();
         ArgumentNullException.ThrowIfNull(Scene);
         ArgumentException.ThrowIfNullOrWhiteSpace(RulesId);
         ArgumentException.ThrowIfNullOrWhiteSpace(Scene.Identity.Version);
