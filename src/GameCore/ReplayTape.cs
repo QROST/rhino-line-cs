@@ -35,6 +35,10 @@ internal static class CanonicalDigest
     {
         var scene = match.Scene;
         var map = scene.Identity;
+        if (scene.Collision is not ICollisionIdentity identity || identity.CollisionSha256 is not { Length: 64 } hash
+            || !hash.All(Uri.IsHexDigit))
+            throw new InvalidDataException("Replay needs a collision backend with a 64-digit SHA-256 fingerprint.");
+        w.Write(hash.ToUpperInvariant());
         w.Write(map.Name);
         w.Write(map.Version);
         w.Write(map.Bytes ?? -1);
@@ -92,6 +96,7 @@ public sealed record ReplayTape(int Schema, int SimulationVersion, int TickRate,
         ArgumentNullException.ThrowIfNull(commands);
         if (session.Snapshot.Tick != 0)
             throw new ArgumentException("Replay recording must start at tick zero.", nameof(session));
+        var matchHash = CanonicalDigest.Definition(session.Definition);
         var frames = ImmutableArray.CreateBuilder<ReplayFrame>();
         string state = CanonicalDigest.Hash(session.WriteState);
         foreach (var input in commands)
@@ -101,7 +106,7 @@ public sealed record ReplayTape(int Schema, int SimulationVersion, int TickRate,
             frames.Add(new ReplayFrame(frame.Tick, input, state));
         }
         return new ReplayTape(1, GameSession.SimulationVersion, FixedTickClock.TicksPerSecond, session.Seed,
-            CanonicalDigest.Definition(session.Definition), session.Snapshot.Tick, state, frames.ToImmutable());
+            matchHash, session.Snapshot.Tick, state, frames.ToImmutable());
     }
 
     public GameSession Verify(MatchDefinition match)

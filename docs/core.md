@@ -19,3 +19,14 @@ TrainingArena.Create(seed) 生成独立的 Grid Yard 测试场。十个出生位
 dotnet build tests/GameCore.ArenaChecks -c Release --disable-build-servers -m:1 -p:BuildInParallel=false
 dotnet tests/GameCore.ArenaChecks/bin/Release/net8.0/GameCore.ArenaChecks.dll
 ```
+
+## 九个 Bot
+
+Grid Yard 自动使用九个 Bot。它们从地面取得游戏装备，在能看见对手且队友未挡住时转向，等待明确的首次反应时间后开火。失去视线时先调查最后一次看见的位置，随后轮巡对方出生区域。直达和首尾连接都通过角色控制器验证；有障碍时走已验证的有向 A* 边，并读取站蹲条件。移动停滞触发短暂后退、侧移与重新寻路。节奏参数位于 ArenaRules。规则、物理后端 SHA-256、Seed、Bot 路线、决策计时和物品状态均参与回放核对。
+
+```sh
+dotnet build tests/GameCore.BotChecks -c Release --disable-build-servers -m:1 -p:BuildInParallel=false
+dotnet tests/GameCore.BotChecks/bin/Release/net8.0/GameCore.BotChecks.dll
+```
+
+BotChecks 的 seed 22 脚本让玩家向前拾取后持续射击，覆盖胜负、回合重置和完整输入回放，另用墙体绕行和临时关门测试验证寻路与脱困。其结果属于合成场无界面验收。真实 Iceworld / Dust2 的路线覆盖、玩家操作、难度体验和帧率仍需单独实测。

@@ -6,12 +6,15 @@ using LineCs.Movement;
 namespace LineCs.GameCore;
 
 public readonly record struct MatchEvent(string Kind, int ActorId, int SubjectId = -1);
-public sealed class GameSession
+public sealed partial class GameSession
 {
-    public const int SimulationVersion = 2;
+    public const int SimulationVersion = 3;
     private const Buttons KnownButtons = Buttons.Forward | Buttons.Back | Buttons.Left | Buttons.Right |
         Buttons.Fire | Buttons.Jump | Buttons.Crouch | Buttons.Use;
     private readonly Fighter[] fighters;
+    private readonly BotMemory[] botMemory;
+    private readonly BotNavigator navigator;
+    private readonly Dictionary<Team, Vector3[]> opposingSpawns;
     private readonly InputCommand[] commands;
     private readonly int[] damage;
     private readonly bool[] available;
@@ -41,6 +44,10 @@ public sealed class GameSession
         Definition = definition;
         Seed = seed;
         fighters = definition.Spawns.Select(_ => new Fighter()).ToArray();
+        botMemory = new BotMemory[fighters.Length];
+        navigator = new BotNavigator(definition.Scene);
+        opposingSpawns = Enum.GetValues<Team>().ToDictionary(team => team, team => definition.Spawns
+            .Where(s => s.Team != team).Select(s => s.Center).ToArray());
         commands = new InputCommand[fighters.Length];
         damage = new int[fighters.Length];
         available = new bool[definition.Pickups.Length];
@@ -71,7 +78,7 @@ public sealed class GameSession
     {
         Array.Clear(damage);
         for (int id = 0; id < fighters.Length; id++)
-            commands[id] = id == Definition.LocalActorId ? local : default;
+            commands[id] = id == Definition.LocalActorId ? local : BotCommand(id);
         for (int id = 0; id < fighters.Length; id++)
         {
             if (fighters[id].Health <= 0) continue;
@@ -153,7 +160,8 @@ public sealed class GameSession
         var a = fighters[id];
         if (a.Ammo == 0 || tick < a.NextShot) return;
         a.Ammo--;
-        a.NextShot = tick + Definition.Rules.ShotIntervalTicks;
+        a.NextShot = tick + (id == Definition.LocalActorId ? Definition.Rules.ShotIntervalTicks
+            : Math.Max(Definition.Rules.ShotIntervalTicks, Definition.Rules.BotShotIntervalTicks));
         var eye = Eye(a.Motion);
         var direction = new Vector3(MathF.Cos(a.Pitch) * MathF.Cos(a.Yaw), MathF.Cos(a.Pitch) * MathF.Sin(a.Yaw), MathF.Sin(a.Pitch));
         float nearest = GameCoreGeometry.WorldHitDistance(Definition.Scene.Collision, eye, direction);
@@ -196,6 +204,7 @@ public sealed class GameSession
             a.Ammo = 0;
             a.NextShot = 0;
             a.Held = Buttons.None;
+            botMemory[i] = new BotMemory { LastCenter = spawn.Center };
         }
     }
 
@@ -237,6 +246,7 @@ public sealed class GameSession
             w.Write(a.NextShot);
             w.Write((int)a.Held);
         }
+        foreach (var memory in botMemory) memory.Write(w);
         w.Write(available.Length);
         foreach (bool visible in available) w.Write(visible);
     }

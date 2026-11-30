@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Numerics;
 using LineCs.Contracts;
 using LineCs.GameCore;
+using LineCs.Movement;
 
 var tests = new (string Name, Action Test)[]
 {
@@ -21,7 +22,7 @@ foreach (var (name, test) in tests)
 static MatchDefinition Match()
 {
     var scene = new SceneGeometry(new MapIdentity("test-plane", "generated", "fixture-v1", null, null),
-        [], [], new EmptyCollision(), new NavGraph([], []));
+        [], [], new BoxWorld([]), new NavGraph([], []));
     return new MatchDefinition(scene, "fixture", [new(Team.T, new Vector3(0, 0, 36), 0),
         new(Team.CT, new Vector3(96, 0, 36), MathF.PI)], []);
 }
@@ -91,6 +92,11 @@ static void ReplayBinding()
     var tape = Tape();
     var m = Match();
     Reject<InvalidDataException>(() => tape.Verify(m with { RulesId = "other" }));
+    var obstacle = new BoxWorld([new(new(-20, -20, 0), new(20, 20, 80))]);
+    Reject<InvalidDataException>(() => tape.Verify(m with { Scene = m.Scene with { Collision = obstacle } }));
+    var unsupported = new GameSession(m with { Scene = m.Scene with { Collision = new EmptyCollision() } }, 5);
+    Reject<InvalidDataException>(() => ReplayTape.Record(unsupported, [default]));
+    Check(unsupported.Snapshot.Tick == 0);
     Reject<InvalidDataException>(() => tape.Verify(m with { LocalActorId = 1 }));
     Reject<InvalidDataException>(() => tape.Verify(m with { Scene = m.Scene with { Identity = m.Scene.Identity with { Version = "v2" } } }));
 }
