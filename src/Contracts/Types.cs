@@ -1,0 +1,38 @@
+using System.Collections.Immutable;
+using System.Numerics;
+
+namespace LineCs.Contracts;
+
+// Positions are native BSP units (X,Y,Z-up). Actor positions are standing/crouched hull centers.
+public enum Stance { Stand, Crouch }
+public readonly record struct CharacterShapeProfile(float Radius, float StandHalfHeight,
+    float CrouchHalfHeight, float StepHeight, float WalkableNormalZ, float Skin)
+{
+    public static CharacterShapeProfile GoldSrc => new(16, 36, 18, 18, 0.7f, 0.03125f);
+    public float HalfHeight(Stance posture) => posture == Stance.Stand ? StandHalfHeight : CrouchHalfHeight;
+}
+public readonly record struct Trace(float Fraction, Vector3 Normal, bool StartSolid, bool AllSolid)
+{
+    public static Trace Clear => new(1, Vector3.Zero, false, false);
+}
+public interface ICollision
+{
+    Trace TraceHull(Vector3 start, Vector3 end, Stance posture);
+    Trace TraceRay(Vector3 start, Vector3 end);
+}
+public readonly record struct Edge(Vector3 A, Vector3 B);
+public readonly record struct Triangle(Vector3 A, Vector3 B, Vector3 C);
+public sealed record MapIdentity(string Name, string Source, string Version, long? Bytes, string? Sha256);
+public readonly record struct NavNode(int Id, Vector3 Center);
+public readonly record struct NavLink(int From, int To, Stance Posture, bool TraversalVerified);
+public sealed record NavGraph(ImmutableArray<NavNode> Nodes, ImmutableArray<NavLink> Links);
+public sealed record SceneGeometry(MapIdentity Identity, ImmutableArray<Edge> VisibleEdges,
+    ImmutableArray<Triangle> DepthMesh, ICollision Collision, NavGraph Navigation);
+[Flags]
+public enum Buttons { None=0, Forward=1, Back=2, Left=4, Right=8, Fire=16, Jump=32, Crouch=64, Use=128 }
+public readonly record struct InputCommand(Buttons Held, float YawDelta, float PitchDelta);
+public enum Team { T, CT }
+public readonly record struct ActorView(int Id, Team Team, Vector3 Center, float Yaw, Stance Posture, int Health);
+public readonly record struct ItemView(int Id, Vector3 Center, string Kind);
+public sealed record RenderSnapshot(long Tick, int Round, string Phase, ImmutableArray<ActorView> Actors,
+    ImmutableArray<ItemView> Items, int LocalActorId, float Pitch, int Ammo, string Outcome);
