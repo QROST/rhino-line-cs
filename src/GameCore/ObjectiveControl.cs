@@ -23,7 +23,10 @@ public sealed partial class GameSession
             var name = setup.SiteAt(center);
             return name is "A" or "B" ? name : null;
         }
-        demolition = new DemolitionRound(setup.Profile, AuthorizedSite, Participants(setup), setup.CarrierId, CanReach);
+        var attackers = Enumerable.Range(0, fighters.Length).Where(i => Definition.Spawns[i].Team == Team.T).ToArray();
+        int initial = Array.IndexOf(attackers, setup.CarrierId);
+        int carrier = attackers[(int)(((long)initial + round - 1) % attackers.Length)];
+        demolition = new DemolitionRound(setup.Profile, AuthorizedSite, Participants(setup), carrier, CanReach);
     }
     private bool CanReach(Vector3 a, Vector3 b)
     {

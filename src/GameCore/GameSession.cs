@@ -8,7 +8,7 @@ namespace LineCs.GameCore;
 public readonly record struct MatchEvent(string Kind, int ActorId, int SubjectId = -1);
 public sealed partial class GameSession
 {
-    public const int SimulationVersion = 4;
+    public const int SimulationVersion = 5;
     private const Buttons KnownButtons = Buttons.Forward | Buttons.Back | Buttons.Left | Buttons.Right |
         Buttons.Fire | Buttons.Jump | Buttons.Crouch | Buttons.Use;
     private readonly Fighter[] fighters;

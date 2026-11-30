@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Numerics;
 using System.Text.Json;
 using LineCs.Contracts;
@@ -11,11 +12,14 @@ if (args.Length != 4)
     Console.Error.WriteLine("Usage: MapCompilerFieldCheck map.bsp source version expected-sha256");
     return 2;
 }
+var clock=Stopwatch.StartNew();
 var map = GoldSrcMap.Load(args[0],args[1],args[2],args[3]);
 var scene = map.Geometry;
+long compileMs=clock.ElapsedMilliseconds;
 var nav = NavRoutes.Verify(scene.Collision,scene.Navigation);
+long verifyMs=clock.ElapsedMilliseconds-compileMs;
 var planner = new RoutePlanner(nav);
-var attached = new List<(string Team, int Node)>();
+var attached = new List<(string Team, int Node, CharacterState Spawn)>();
 int blockedSpawns = 0, groundedSpawns = 0, unattachedSpawns = 0;
 foreach (var e in map.Entities.Where(e => e.ClassName is "info_player_start" or "info_player_deathmatch"))
 {
@@ -31,7 +35,7 @@ foreach (var e in map.Entities.Where(e => e.ClassName is "info_player_start" or 
     {
         if (!NavRoutes.CanWalk(scene.Collision,actor.Center,node.Center,Stance.Stand) ||
             !NavRoutes.CanWalk(scene.Collision,node.Center,actor.Center,Stance.Stand)) continue;
-        attached.Add((e.ClassName == "info_player_start" ? "CT" : "T", node.Id));
+        attached.Add((e.ClassName == "info_player_start" ? "CT" : "T", node.Id, actor));
         ok = true;
         break;
     }
@@ -44,6 +48,10 @@ foreach (var ct in attached.Where(a=>a.Team=="CT"))
     pairs++;
     if (planner.Find(t.Node,ct.Node).Length>0 && planner.Find(ct.Node,t.Node).Length>0) connected++;
 }
+var sites = SiteChecks.Measure(map,nav,planner,attached);
+var passed = pairs>0 && connected==pairs && blockedSpawns==0 && unattachedSpawns==0 &&
+    groundedSpawns==map.Entities.Count(e=>e.ClassName is "info_player_start" or "info_player_deathmatch") &&
+    sites.All(s=>s.AllSpawnsReachAndReturn && s.Routes.All(r=>r.Arrived));
 var drops = map.Entities.Where(e=>e.ClassName=="armoury_entity").Select(e=>
 {
     var target = e.Origin - Vector3.UnitZ*512;
@@ -52,7 +60,9 @@ var drops = map.Entities.Where(e=>e.ClassName=="armoury_entity").Select(e=>
 }).ToArray();
 Console.WriteLine(JsonSerializer.Serialize(new
 {
-    mapSha256=scene.Identity.Sha256,
+    passed, mapSha256=scene.Identity.Sha256,
+    mapCompileMs=compileMs, controllerValidationMs=verifyMs, totalMs=clock.ElapsedMilliseconds,
+    sites,
     collisionSha256=((ICollisionIdentity)scene.Collision).CollisionSha256,
     visibleEdges=scene.VisibleEdges.Length, depthTriangles=scene.DepthMesh.Length, waypoints=nav.Nodes.Length,
     candidateDirectedLinks=nav.Links.Length, verifiedDirectedLinks=nav.Links.Count(l=>l.TraversalVerified),
@@ -65,4 +75,4 @@ Console.WriteLine(JsonSerializer.Serialize(new
     triggerVolumes=map.TriggerVolumes.Length, deferredBrushes=map.DeferredBrushModels.Length,
     visualOnlyBrushes=map.VisualOnlyBrushes.Length, roundEndBreakables=map.RoundEndBreakables.Length
 },new JsonSerializerOptions { WriteIndented=true }));
-return 0;
+return passed ? 0 : 1;
