@@ -34,9 +34,11 @@ public sealed class HostProbe : Command
         using var file = File.OpenRead(assembly.Location);
         var render = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE") == "render"
             ? RenderProbe.Measure(doc, request) : null;
+        var scene = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE");
+        var play = scene is "play" or "soak" ? PlayProbe.Measure(doc, request, scene == "soak") : null;
         var evidence = new
         {
-            nonce, buildId, render, mvid = assembly.ManifestModule.ModuleVersionId,
+            nonce, buildId, render, play, mvid = assembly.ManifestModule.ModuleVersionId,
             artifactSha256 = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant(),
             pid = Environment.ProcessId, rhino = RhinoApp.Version.ToString(),
             dotnet = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
