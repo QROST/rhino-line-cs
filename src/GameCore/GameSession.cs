@@ -8,7 +8,7 @@ namespace LineCs.GameCore;
 public readonly record struct MatchEvent(string Kind, int ActorId, int SubjectId = -1);
 public sealed partial class GameSession
 {
-    public const int SimulationVersion = 3;
+    public const int SimulationVersion = 4;
     private const Buttons KnownButtons = Buttons.Forward | Buttons.Back | Buttons.Left | Buttons.Right |
         Buttons.Fire | Buttons.Jump | Buttons.Crouch | Buttons.Use;
     private readonly Fighter[] fighters;
@@ -102,9 +102,12 @@ public sealed partial class GameSession
             if (Definition.Spawns[id].Team == Team.T) tAlive = true;
             else ctAlive = true;
         }
-        if (!tAlive || !ctAlive || tick - roundStart >= Definition.Rules.RoundTicks)
-        {
+        if (demolition != null)
+            outcome = UpdateObjective();
+        else if (!tAlive || !ctAlive || tick - roundStart >= Definition.Rules.RoundTicks)
             outcome = tAlive == ctAlive ? "draw" : tAlive ? "T" : "CT";
+        if (outcome.Length > 0)
+        {
             restartAt = tick + Definition.Rules.IntermissionTicks;
             events.Add(new MatchEvent("round-end", -1));
         }
@@ -201,11 +204,12 @@ public sealed partial class GameSession
             a.Yaw = spawn.Yaw;
             a.Pitch = 0;
             a.Health = 100;
-            a.Ammo = 0;
+            a.Ammo = Definition.Rules.SpawnAmmo;
             a.NextShot = 0;
             a.Held = Buttons.None;
             botMemory[i] = new BotMemory { LastCenter = spawn.Center };
         }
+        StartObjective();
     }
 
     private RenderSnapshot Publish()
@@ -219,9 +223,10 @@ public sealed partial class GameSession
         var items = ImmutableArray.CreateBuilder<ItemView>();
         for (int i = 0; i < available.Length; i++)
             if (available[i]) items.Add(Definition.Pickups[i]);
+        AddObjectiveItems(items);
         var local = fighters[Definition.LocalActorId];
         return new RenderSnapshot(tick, round, outcome.Length == 0 ? "live" : "round-over", actors.MoveToImmutable(),
-            items.ToImmutable(), Definition.LocalActorId, local.Pitch, local.Ammo, outcome);
+            items.ToImmutable(), Definition.LocalActorId, local.Pitch, local.Ammo, outcome) { ObjectiveHud = ObjectiveHud() };
     }
 
     internal void WriteState(BinaryWriter w)
@@ -246,6 +251,7 @@ public sealed partial class GameSession
             w.Write(a.NextShot);
             w.Write((int)a.Held);
         }
+        WriteObjectiveState(w);
         foreach (var memory in botMemory) memory.Write(w);
         w.Write(available.Length);
         foreach (bool visible in available) w.Write(visible);

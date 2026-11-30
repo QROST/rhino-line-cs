@@ -6,7 +6,8 @@ namespace LineCs.GameCore;
 
 public readonly record struct SpawnPoint(Team Team, Vector3 Center, float Yaw);
 public sealed record MatchDefinition(SceneGeometry Scene, string RulesId, ImmutableArray<SpawnPoint> Spawns,
-    ImmutableArray<ItemView> Pickups, int LocalActorId = 0, ArenaRules? RuleProfile = null)
+    ImmutableArray<ItemView> Pickups, int LocalActorId = 0, ArenaRules? RuleProfile = null,
+    DemolitionSetup? Demolition = null)
 {
     public ArenaRules Rules => RuleProfile ?? ArenaRules.Training;
 
@@ -23,6 +24,7 @@ public sealed record MatchDefinition(SceneGeometry Scene, string RulesId, Immuta
         if (Pickups.Any(i => !Finite(i.Center) || string.IsNullOrWhiteSpace(i.Kind))
             || Pickups.DistinctBy(i => i.Id).Count() != Pickups.Length)
             throw new ArgumentException("Item IDs must be unique and item specifications valid.");
+        Demolition?.Validate(this);
     }
 
     private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
