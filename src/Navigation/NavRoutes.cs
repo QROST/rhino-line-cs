@@ -28,6 +28,8 @@ public static class NavRoutes
         start -= shift;
         target -= shift;
         if (!Finite(start) || !Finite(target)) return false;
+        var arrival = world.TraceHull(target,target-Vector3.UnitZ*2,posture);
+        if (arrival.StartSolid || arrival.AllSolid || arrival.Fraction>=1 || arrival.Normal.Z<shape.WalkableNormalZ) return false;
         var support = world.TraceHull(start,start-Vector3.UnitZ*2,posture);
         if (support.StartSolid || support.AllSolid || support.Fraction>=1 || support.Normal.Z<shape.WalkableNormalZ) return false;
         var state = new CharacterState(start,Vector3.Zero,posture,true);
