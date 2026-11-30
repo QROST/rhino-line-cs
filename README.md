@@ -4,7 +4,7 @@
 
 ## 运行与复测
 
-先按[本机构建与游玩说明](docs/build-and-play.md)取得固定地图与 Mac 预览包。在 Rhino 模型视口输入 `LineCsIceworld` 或 `LineCsDust2` 后选择匹配的 BSP。`LineCsPlay` 可直接打开随包的 Grid Yard。实际测试身份由 `LineCsHostProbe` 打印。
+当前候选与剩余验收门见 [STATUS.md](STATUS.md)。先按[本机构建与游玩说明](docs/build-and-play.md)取得固定地图与 Mac 预览包。在 Rhino 模型视口输入 `LineCsIceworld` 或 `LineCsDust2` 后选择匹配的 BSP。`LineCsPlay` 可直接打开随包的 Grid Yard。实际测试身份由 `LineCsHostProbe` 打印。
 
 - [地图的版本选择与布局核验](docs/maps.md)
 - [已落盘并逐 tick 校验的实图回放](evidence/map-replays.json)

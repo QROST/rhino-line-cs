@@ -1,0 +1,29 @@
+# Rhino Line CS · 2026-11-30 本机预览
+
+[macOS arm64 安装包](releases/line-cs-0.1.0-preview.g730aaf13ff78-rh8_32-mac.yak) · [包及逐文件指纹](releases/line-cs-0.1.0-preview.g730aaf13ff78-rh8_32-mac.yak.json) · [安装、地图与操作](docs/build-and-play.md)
+
+候选源码提交 `730aaf13ff7861929e0359829f00775a5394d914`。Mac 使用 macOS 27.3、Rhino 8.37.26307.15002、Rhino 内 .NET 10.0.8、.NET SDK 8.0.129。首批同时保留了真实地图、无界面对局、已执行的真实 Rhino 探针和待执行的宿主门。
+
+| 任务 | 已取得的证据 | 剩余验收 |
+|---|---|---|
+| P01 合同 | 目录、统一形状、坐标、tick、地图/渲染/碰撞身份及 P01–P12 依赖已冻结 | 后续规则版本随回放一起升级 |
+| P02 构建与 runner | 专用空白文档的真实 Rhino 回读 PID、随机挑战、加载 MVID 和 RHP SHA。最终 Yak 经干净 checkout 独立重建，20/20 成员和整包逐字一致 | 最终包的新宿主回执 |
+| P03 模拟与回放 | 两图完整输入已保存，独立进程校验 Iceworld 952 tick、Dust2 3,986 tick；错误回放 SHA 被拒绝 | 人类玩家操作样本 |
+| P04 线稿 | 原生遮挡测试的暴露线与遮挡前线各 22 个像素，挡板后为 0 | 旧游戏相机截图中结构线像素为 0；已改共面线深度偏移、裁切和 HUD。候选须在两张真图玩家视角各取两帧重验 |
+| P05 输入恢复 | 已运行同进程 Cocoa 键鼠事件、菜单/焦点通知、20 次进入退出及相机恢复 | 物理键鼠、最终构建的第二文档关闭、异常后建模与恢复 |
+| P06 运动 / P07 导入 | 两张固定 SHA 的 v30 BSP 均生成四种表示。真实 Dust2 同 XY 两层相隔 224 单位，实际控制器上下往返各走 22 段，垂直射线命中楼板 | 在实际 Rhino 中复核玩家高差通行 |
+| P08 Iceworld / P09 Bot | 实图 24 个装备位、5 对 5；包内 DLL 跑出 9 次拾取、27 次射击、8 人淘汰，CT 胜后进入第 2 局。两队出生组合 144/144 双向可达 | 该 profile 将装备位统一为一种虚拟步枪；实机交互与可读性待验 |
+| P10 Rhino 完整 Iceworld 局 | runner 已接指定地图、事件与重开检查 | 桌面锁定，真实地图未取得成功宿主回执 |
+| P11 Dust2 | 两种真实爆点的 13 个边界场景通过。普通 seed 1 在 B 安放并引爆，2 和 22 在 A 安放后 CT 拆除。400/400 组出生组合双向连通，代表性 T/CT 出生点连续走到两爆点 | 实际 Rhino 操作、完整局和换图 |
+| P12 包与稳定性 | 最终包 146,322 字节，独立重建用时 8.068 秒。包内实际 DLL 已完成双图无界面重开。已发现并修复旧候选的 SourceLink 构建路径差异 | 最终版 30 分钟连续宿主、实显帧间隔、长帧和 GPU 开销；60/120 fps 未验收 |
+
+Iceworld 与 Dust2 的两份公共来源各自逐字匹配。Iceworld 的 16+16 同名变体已排除；选用版本为 12+12 中每队取五个出生点。Dust2 采用社区分发的 CS 1.6 字节，未与 Valve depot 做逐字比对。地图包体留在本地缓存，Yak 含源码构建的插件及其依赖。[Iceworld 来源](evidence/maps-iceworld.json) · [Dust2 来源](evidence/maps-dust2-source.json)
+
+## 复核与消耗
+
+- 八个 C# 无界面测试项目共 89 项检查通过，另有两个 Python 宿主收据反例通过。最终包的正常对局、13 项实图边界和各次耗时均在回执中。[无界面测试](evidence/release-headless.json) · [包内 DLL 对局](evidence/release-gameplay.json) · [独立打包](evidence/release-reproduction.json)
+- 父仓 `make test` 运行 490.817 秒，50 项中 1 失败、1 跳过。失败断言要求已由 `5f45d95` 删除的归档文件；工作基线也缺该文件，单项独立复现。[父仓回执](evidence/parent-tests.json)
+- LocalLLM remote delegate 共 4 批、10 项任务、16 次上游尝试，其中 6 次为网关 fallback；完整返回 0 项。有回报的输入 10,246 token、输出 23,300 token，其余 6 次用量未知。增量费用、主模型与本地 agent 的计费 token 均未知。[逐次计量](evidence/remote-delegation.json)
+- 9 次真实 Rhino runner 测试合计占用 628.316 秒，包括 3 次成功探针与 6 次失败诊断。实显采样数为 0。用户量表、主动复玩与付费行为尚无数据。[加载](evidence/host-probe.json) · [遮挡](evidence/host-render.json) · [输入与进出](evidence/host-play.json) · [实显采样](evidence/presented-frames.json)
+
+下一次可用的已解锁桌面先用最终 Yak 的解包目录复核实际加载字节，执行双图视角与 20 次恢复门，再在同一构建做整局、换图和 30 分钟长测。首个像素或生命周期失败会留下原始收据，供修正后重新验收。[复测步骤](docs/host-runner.md)

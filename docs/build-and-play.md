@@ -8,7 +8,7 @@ python3 scripts/host_build.py
 python3 scripts/package.py
 ```
 
-第一条会执行每个无界面测试项目，输出包含耗时、构建/运行退出码、测试程序集摘要和控制台记录的 .local/headless.json。第二条将 .rhp、依赖库和构建清单写到 .local/host/<buildID>/。第三条在 .local/packages/ 生成可安装的 Mac Yak 预览包和逐文件摘要。校验包的 SHA-256 后可将 .yak 拖入 Rhino，或解压到同一文件夹，在 PlugInManager 中选择该文件夹内的 LineCs.RhinoHost.rhp。所有伴随的 DLL 与 dylib 应保持在同一目录。启动前可用 LineCsHostProbe 查看加载身份。宿主复核步骤见 host-runner.md。
+第一条会执行每个无界面测试项目，输出包含耗时、构建/运行退出码、测试程序集摘要和控制台记录的 .local/headless.json。第二条将 .rhp、依赖库和构建清单写到 .local/host/<buildID>/。第三条在 .local/packages/ 生成可安装的 Mac Yak 预览包和逐文件摘要。校验包的 SHA-256 后可用 Rhino 自带的 Yak 安装本地文件，重启 Rhino 后执行命令。也可解压到同一文件夹，在 PlugInManager 中选择该文件夹内的 LineCs.RhinoHost.rhp。所有伴随的 DLL 与 dylib 应保持在同一目录。启动前可用 LineCsHostProbe 查看加载身份。宿主复核步骤见 host-runner.md。
 
 原型默认练习场为 Grid Yard。地图只读导入流程见 maps.md；独立规则、固定步长与回放见 core.md 和 objective.md。
 
@@ -36,3 +36,9 @@ dotnet run -c Release --project tools/MapRun -- de_dust2 "/path/to/de_dust2.bsp"
 dotnet run -c Release --project tests/MapCompilerFieldCheck -- "/path/to/de_dust2.bsp" "local copy" "CS 1.6" 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286
 LINECS_ICEWORLD_BSP="/path/to/fy_iceworld.bsp" LINECS_DUST2_BSP="/path/to/de_dust2.bsp" python3 scripts/host_probe.py --scene maps --timeout 300
 ```
+
+## 复验交付包
+
+预览包随附同名 .yak.json，记录完整包和 19 个运行文件的摘要。Mac 的本地安装命令示例为 `"/Applications/Rhino 8.app/Contents/Resources/bin/yak" install "/path/to/line-cs.yak"`。[McNeel Yak CLI 参考](https://developer.rhino3d.com/en/guides/yak/yak-cli-reference/)
+
+`python3 scripts/verify_release.py "/path/to/line-cs.yak" "/path/to/fy_iceworld.bsp" "/path/to/de_dust2.bsp"` 会在新的临时目录解包，只复制两个控制台入口，然后用包中的实际托管 DLL 验证双地图玩法。发布候选的实机门记录在 [STATUS.md](../STATUS.md)。

@@ -1,0 +1,225 @@
+{
+  "category": "headless",
+  "commit": "730aaf13ff7861929e0359829f00775a5394d914",
+  "utc": "2026-11-30T15:21:18.484206+00:00",
+  "os": "macOS-27.3-arm64-arm-64bit",
+  "arch": "arm64",
+  "sdk": "8.0.129",
+  "checks": [
+    {
+      "project": "tests/GameCore.ArenaChecks/GameCore.ArenaChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 4.187
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.06,
+        "log": [
+          "PASS synthetic ten-actor spawn, ground pickup and posture",
+          "PASS pickup, damage, team result and automatic clean restart",
+          "PASS solid cover stops shots; unresolved time limit draws",
+          "PASS full-round replay includes cooldown, inventory and movement state"
+        ]
+      },
+      "assemblySha256": "22e4213b7b1b52b1788ff849dc90fce3e64ee5267438fc6166a3535d586ba54e"
+    },
+    {
+      "project": "tests/GameCore.BotChecks/GameCore.BotChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.355
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.099,
+        "log": [
+          "PASS Grid Yard seed 22: 10 collected, 9 fired, 8 eliminated, T at tick 326",
+          "PASS complete 1+9 input replay and restart: F443570FC40B884295458914EE99634AD07A180EB49F1BF926C75D2B0E7D0046",
+          "PASS occluded pickup reached along verified waypoints",
+          "PASS stalled actor recovers, replans and reaches item",
+          "PASS precise waypoint arrival permits interaction inside a narrow volume"
+        ]
+      },
+      "assemblySha256": "cb36f11a749167b7f12043bb69ed503b73798413648e2984ce955024a55c3063"
+    },
+    {
+      "project": "tests/GameCore.Checks/GameCore.Checks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.356
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.079,
+        "log": [
+          "PASS 60 ticks per second under uneven host intervals",
+          "PASS bounded catch-up, dropped ticks and focus reset",
+          "PASS immutable actor snapshots and finite angular input",
+          "PASS persisted input replay and authoritative state digest",
+          "PASS replay rejects wrong map, rules and local actor",
+          "PASS replay rejects changed, reordered, truncated and foreign-version data"
+        ]
+      },
+      "assemblySha256": "4a9d9f2d7a14dbf0bbcc82316a7cd1b795627e0536cf1c57c0f85b044c315b01"
+    },
+    {
+      "project": "tests/GameCore.DemolitionChecks/GameCore.DemolitionChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.364
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.075,
+        "log": [
+          "PASS player Use, interruption, site A, armed timer, explosion and new loadout",
+          "PASS bot walked to B, planted at tick 84, CT travelled 156 units and defused at tick 142; replay 33F002453ADF7759BB8DECC04C8E5B9B1C6C9F1F76059B601A0802DC1002F3FC",
+          "PASS shot removes carrier, visible dropped C4 is collected by a moving teammate",
+          "PASS solid wall excludes a CT inside use radius",
+          "PASS last T eliminated after plant; CT continues using and defuses past ordinary deadline",
+          "PASS same-tick lethal hit interrupts final plant step",
+          "PASS round carrier rotates across T players in stable roster order"
+        ]
+      },
+      "assemblySha256": "e41f7e890663ce6d44d0bf714a70e92fd85f3cb55ad2a1d06e56538e25be0253"
+    },
+    {
+      "project": "tests/MapCompilerChecks/MapCompilerChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.917
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.062,
+        "log": [
+          "PASS raw bytes and SHA-256",
+          "PASS 3 quads, perimeter only and 6 depth triangles",
+          "PASS consistent depth winding with negative surfedges",
+          "PASS coplanar seam eliminated across duplicated vertices",
+          "PASS brush trigger and spawn are distinct",
+          "PASS translated trigger checks its actual hull",
+          "PASS collision provenance binds BSP and backend version",
+          "PASS trigger does not block sight",
+          "PASS trigger does not obstruct walking",
+          "PASS pre-expanded standing hull stops at Z=36 plus skin",
+          "PASS pre-expanded crouch hull stops at Z=18 plus skin",
+          "PASS point hull hits geometry at Z=0",
+          "PASS 3D overhead collision and entering normal",
+          "PASS move into touching floor",
+          "PASS escape solid interval",
+          "PASS fully solid sweep",
+          "PASS candidate navigation separates overlapping floors",
+          "PASS walkable interiors sampled on both stacked layers before verification",
+          "PASS translated static brush occludes and collides",
+          "PASS different brush collision digest",
+          "PASS front-solid contact exactly at endpoint",
+          "PASS illusionary brush rendered with no collision or phantom waypoint",
+          "PASS round-ending site crate is solid during live play",
+          "PASS breakable without matching site target deferred",
+          "PASS midround target excludes static crate",
+          "wall contact=<5.968751, 32, 36> solid=False",
+          "PASS real controller slides and backs away after BSP front-solid wall contact",
+          "PASS unsupported movable brush reported",
+          "PASS different variant fingerprint refused",
+          "PASS short header refused",
+          "PASS BSP variant refused",
+          "PASS invalid lump extent refused",
+          "PASS invalid signed edge refused",
+          "PASS cyclic point tree refused",
+          "PASS read-only path import with pinned provenance",
+          "PASS 34 checks; synthetic fixture 1760 bytes SHA-256 b22b9d7998cbbe79181ca0db95c6e566ea780f0b77de3fc501515d298e4392b8"
+        ]
+      },
+      "assemblySha256": "bebc43cd41c402624c15b695f6123fb38ff8d6ec6cb88ffcdb00b199c4e1ce7e"
+    },
+    {
+      "project": "tests/MovementChecks/MovementChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.152
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.032,
+        "log": [
+          "PASS body sweep and tangential sliding",
+          "PASS thin wall blocks fast actor",
+          "PASS ray and body use separate extents",
+          "PASS step 17",
+          "PASS step 18",
+          "PASS step 19",
+          "PASS low ceiling blocks stand",
+          "PASS upper stacked level",
+          "PASS jump and land",
+          "PASS walkable slope",
+          "PASS steep slope blocks ascent"
+        ]
+      },
+      "assemblySha256": "d466f8b28080b5fee6a7998d03a09f0eb7253fff75541f85d360b0d2c93a7501"
+    },
+    {
+      "project": "tests/NavigationChecks/NavigationChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.225
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.038,
+        "log": [
+          "PASS candidate flags recomputed through standing and crouching controllers",
+          "PASS verified directed A* route incl. tunnel",
+          "PASS same XY upper level unreachable",
+          "PASS reverse link requires separate traversal",
+          "PASS unknown node",
+          "PASS gap rejected without support",
+          "PASS endpoint inside wall rejected despite arrival tolerance"
+        ]
+      },
+      "assemblySha256": "02b90ece6ab25fd2b4696139309f1097fa87610a74c99f7b9dc24439e47cb741"
+    },
+    {
+      "project": "tests/ObjectiveChecks/ObjectiveChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.17
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.034,
+        "log": [
+          "PASS death precedes plant completion and nearby T picks up",
+          "PASS death drops at last position",
+          "PASS pickup on later tick",
+          "PASS release interrupts plant",
+          "PASS switching site restarts progress",
+          "PASS plant completes on ordinary round deadline",
+          "PASS planted and T eliminated past timeout",
+          "PASS defuse wins same tick as fuse",
+          "PASS release interrupts defuse",
+          "PASS fuse expires",
+          "PASS death precedes kit completion",
+          "PASS stacked floor outside site; ordinary timeout",
+          "PASS kit completes sooner",
+          "PASS fresh round drops old fuse, progress and dead roster",
+          "PASS last T before plant"
+        ]
+      },
+      "assemblySha256": "7c98c3ea51fce5654734ed47b5bf922364db7f0dea1ad040821004c2ce8fb64e"
+    }
+  ],
+  "hostVerifierUnitTests": {
+    "exitCode": 0,
+    "seconds": 0.042,
+    "log": [
+      "..",
+      "----------------------------------------------------------------------",
+      "Ran 2 tests in 0.000s",
+      "",
+      "OK"
+    ]
+  },
+  "passed": true
+}
