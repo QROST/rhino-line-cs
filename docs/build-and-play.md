@@ -14,6 +14,8 @@ python3 scripts/package.py
 
 ## 游玩
 
+运行 `python3 scripts/fetch_maps.py` 可将固定版本下载到 `.local/maps/`，已有文件会先核对字节数与 SHA-256。也可以选择自己已有、摘要相同的 BSP。
+
 在普通模型视口输入以下 Rhino 命令。命令接受本地文件选择，并在进入前比对固定 SHA-256。
 
 | 命令 | 结果 |
