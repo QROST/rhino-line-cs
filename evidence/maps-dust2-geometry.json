@@ -2,17 +2,17 @@
   "schema": 1,
   "category": "pinned-real-map-headless",
   "environment": {
-    "codeCommit": "a2809446783dda87d1615749d370539e9bbc1cb3",
+    "codeCommit": "0f80779bd56f17a404221dc062848563571851e2",
     "sdk": "8.0.129",
     "os": "27.3",
     "architecture": "arm64",
-    "fieldCheckAssemblySha256": "036506d4d2e50a926807e58f32144f9326a86f2ad694e6399ce47e5bbf21c173",
+    "fieldCheckAssemblySha256": "f9f5244f02c6d78da7ffcd8fcda179a1eca1d4288535cc9dd715bcfe9b49593d",
     "assemblySha256": {
-      "Contracts.dll": "5f7bcbc1532311645080a405bbbbcbb5bc5b92445241d6826a56cdb1b05190d9",
-      "MapCompiler.dll": "fbe40fb01b7ef316d117a56a693c2f4f5ca46ec3cbe227e9d3dd10704c1e5051",
-      "MapCompilerFieldCheck.dll": "036506d4d2e50a926807e58f32144f9326a86f2ad694e6399ce47e5bbf21c173",
-      "Movement.dll": "f33dd75d0cb69f1df77ccd8dd56cfd347386d80fc752ad2cb488a541a99cd08c",
-      "Navigation.dll": "2afb6ae2ac71eaeeeba9b49c4feb91fc29675cb6347ca90e5282a05597f90041"
+      "Contracts.dll": "37b798902e2fe55056a7ea81388652d0d5079bd73e8271b2b7f0d8033f04a596",
+      "MapCompiler.dll": "ce82538ceb81d8be90029843e30ba6f5eb86cfe0ce32d5cf8d656a6c77d5b255",
+      "MapCompilerFieldCheck.dll": "f9f5244f02c6d78da7ffcd8fcda179a1eca1d4288535cc9dd715bcfe9b49593d",
+      "Movement.dll": "9524419fa31a8e98bfc49880040fed4f1c3750b95f146301c3dd6003355d2109",
+      "Navigation.dll": "b41f4140069f60e127b81bc49fe0115c6f8fbdc606bd395ac8a40d130b435574"
     }
   },
   "compile": {
@@ -70,9 +70,9 @@
   "headless": {
     "passed": true,
     "mapSha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
-    "mapCompileMs": 303,
-    "controllerValidationMs": 1405,
-    "totalMs": 2191,
+    "mapCompileMs": 253,
+    "controllerValidationMs": 953,
+    "totalMs": 1604,
     "sites": [
       {
         "Target": "tgt_b",
@@ -89,6 +89,9 @@
             "Ticks": 930,
             "LowestCenterZ": -91.96875,
             "HighestCenterZ": 36.03125,
+            "RampSupportTicks": 124,
+            "RaisedSteps": 1,
+            "LoweredSteps": 0,
             "StoppedAtNode": null
           },
           {
@@ -99,6 +102,9 @@
             "Ticks": 1591,
             "LowestCenterZ": 36.03125,
             "HighestCenterZ": 164.03125,
+            "RampSupportTicks": 168,
+            "RaisedSteps": 2,
+            "LoweredSteps": 2,
             "StoppedAtNode": null
           }
         ]
@@ -118,6 +124,9 @@
             "Ticks": 688,
             "LowestCenterZ": -91.96875,
             "HighestCenterZ": 164.03125,
+            "RampSupportTicks": 347,
+            "RaisedSteps": 2,
+            "LoweredSteps": 0,
             "StoppedAtNode": null
           },
           {
@@ -128,11 +137,49 @@
             "Ticks": 1766,
             "LowestCenterZ": 36.031246,
             "HighestCenterZ": 164.03125,
+            "RampSupportTicks": 167,
+            "RaisedSteps": 8,
+            "LoweredSteps": 2,
             "StoppedAtNode": null
           }
         ]
       }
     ],
+    "stacked": {
+      "LowerNode": 245,
+      "UpperNode": 294,
+      "X": 480.00003,
+      "Y": 2320.0002,
+      "LowerCenterZ": -91.96875,
+      "UpperCenterZ": 132.03125,
+      "VerticalRayFraction": 0.69628906,
+      "Up": {
+        "Team": "out",
+        "Arrived": true,
+        "CrossedLegs": 22,
+        "PlannedLegs": 22,
+        "Ticks": 845,
+        "LowestCenterZ": -91.96875,
+        "HighestCenterZ": 164.03125,
+        "RampSupportTicks": 343,
+        "RaisedSteps": 2,
+        "LoweredSteps": 2,
+        "StoppedAtNode": null
+      },
+      "Back": {
+        "Team": "return",
+        "Arrived": true,
+        "CrossedLegs": 22,
+        "PlannedLegs": 22,
+        "Ticks": 827,
+        "LowestCenterZ": -91.96876,
+        "HighestCenterZ": 164.03125,
+        "RampSupportTicks": 296,
+        "RaisedSteps": 2,
+        "LoweredSteps": 0,
+        "StoppedAtNode": null
+      }
+    },
     "collisionSha256": "7d2b50b2ce5f5e7e5eaf21476790355dfaf81b67a86cf21ee417aefc321bfd21",
     "visibleEdges": 7827,
     "depthTriangles": 12680,
