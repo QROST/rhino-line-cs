@@ -2,17 +2,24 @@
   "schema": 1,
   "category": "pinned-real-map-headless",
   "environment": {
-    "codeCommit": "cb558e184bc70fdec8766dd35b9b60ccbf218ddc",
+    "codeCommit": "a2809446783dda87d1615749d370539e9bbc1cb3",
     "sdk": "8.0.129",
     "os": "27.3",
     "architecture": "arm64",
-    "fieldCheckAssemblySha256": "7733935b4e1fadee04e3e96e6ecbf80691ec5894b721e73c95c1147340af197f"
+    "fieldCheckAssemblySha256": "036506d4d2e50a926807e58f32144f9326a86f2ad694e6399ce47e5bbf21c173",
+    "assemblySha256": {
+      "Contracts.dll": "5f7bcbc1532311645080a405bbbbcbb5bc5b92445241d6826a56cdb1b05190d9",
+      "MapCompiler.dll": "fbe40fb01b7ef316d117a56a693c2f4f5ca46ec3cbe227e9d3dd10704c1e5051",
+      "MapCompilerFieldCheck.dll": "036506d4d2e50a926807e58f32144f9326a86f2ad694e6399ce47e5bbf21c173",
+      "Movement.dll": "f33dd75d0cb69f1df77ccd8dd56cfd347386d80fc752ad2cb488a541a99cd08c",
+      "Navigation.dll": "2afb6ae2ac71eaeeeba9b49c4feb91fc29675cb6347ca90e5282a05597f90041"
+    }
   },
   "compile": {
     "schema": 1,
     "Identity": {
       "Name": "de_dust2",
-      "Source": "pinned local copy",
+      "Source": "selected local map",
       "Version": "CS 1.6",
       "Bytes": 2057288,
       "Sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
@@ -22,8 +29,8 @@
     "coordinateSystem": "native X/Y/Z-up, unit scale 1",
     "visibleEdges": 7827,
     "depthTriangles": 12680,
-    "candidateWaypoints": 623,
-    "candidateDirectedLinks": 2878,
+    "candidateWaypoints": 1982,
+    "candidateDirectedLinks": 21682,
     "controllerVerifiedLinks": 0,
     "entities": {
       "worldspawn": 1,
@@ -61,19 +68,83 @@
     "deferredBrushes": []
   },
   "headless": {
+    "passed": true,
     "mapSha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+    "mapCompileMs": 303,
+    "controllerValidationMs": 1405,
+    "totalMs": 2191,
+    "sites": [
+      {
+        "Target": "tgt_b",
+        "Model": 16,
+        "InsideNodes": 22,
+        "Endpoint": 537,
+        "AllSpawnsReachAndReturn": true,
+        "Routes": [
+          {
+            "Team": "CT",
+            "Arrived": true,
+            "CrossedLegs": 24,
+            "PlannedLegs": 24,
+            "Ticks": 930,
+            "LowestCenterZ": -91.96875,
+            "HighestCenterZ": 36.03125,
+            "StoppedAtNode": null
+          },
+          {
+            "Team": "T",
+            "Arrived": true,
+            "CrossedLegs": 34,
+            "PlannedLegs": 34,
+            "Ticks": 1591,
+            "LowestCenterZ": 36.03125,
+            "HighestCenterZ": 164.03125,
+            "StoppedAtNode": null
+          }
+        ]
+      },
+      {
+        "Target": "tgt_a",
+        "Model": 42,
+        "InsideNodes": 13,
+        "Endpoint": 146,
+        "AllSpawnsReachAndReturn": true,
+        "Routes": [
+          {
+            "Team": "CT",
+            "Arrived": true,
+            "CrossedLegs": 16,
+            "PlannedLegs": 16,
+            "Ticks": 688,
+            "LowestCenterZ": -91.96875,
+            "HighestCenterZ": 164.03125,
+            "StoppedAtNode": null
+          },
+          {
+            "Team": "T",
+            "Arrived": true,
+            "CrossedLegs": 42,
+            "PlannedLegs": 42,
+            "Ticks": 1766,
+            "LowestCenterZ": 36.031246,
+            "HighestCenterZ": 164.03125,
+            "StoppedAtNode": null
+          }
+        ]
+      }
+    ],
     "collisionSha256": "7d2b50b2ce5f5e7e5eaf21476790355dfaf81b67a86cf21ee417aefc321bfd21",
     "visibleEdges": 7827,
     "depthTriangles": 12680,
-    "waypoints": 623,
-    "candidateDirectedLinks": 2878,
-    "verifiedDirectedLinks": 2866,
+    "waypoints": 1982,
+    "candidateDirectedLinks": 21682,
+    "verifiedDirectedLinks": 20419,
     "blockedSpawns": 0,
     "groundedSpawns": 40,
     "unattachedSpawns": 0,
     "attachedSpawns": 40,
     "attachedOpposingSpawnPairs": 400,
-    "mutuallyReachableOpposingSpawnPairs": 0,
+    "mutuallyReachableOpposingSpawnPairs": 400,
     "armouryCount": 0,
     "armouriesWithFloorBelow": 0,
     "minArmouryPointToSurfaceDistance": null,
@@ -83,5 +154,13 @@
     "visualOnlyBrushes": 28,
     "roundEndBreakables": 10
   },
-  "rhinoAcceptance": null
+  "rhinoAcceptance": null,
+  "priorFaceCenterGraph": {
+    "sourceCommit": "cb558e1",
+    "candidateDirectedLinks": 2878,
+    "verifiedDirectedLinks": 2866,
+    "mutuallyReachableOpposingSpawnPairs": 0,
+    "attachedOpposingSpawnPairs": 400
+  },
+  "routeCheck": "One actual spawn per team, same controller state across all legs and inside the final brush. The all-spawn counts use verified directed graph connectivity. Named corridors outside these routes require separate checks."
 }
