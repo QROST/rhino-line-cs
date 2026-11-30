@@ -5,6 +5,7 @@ using LineCs.Contracts;
 using LineCs.GameCore;
 using LineCs.MapCompiler;
 using LineCs.Navigation;
+using LineCs.Objective;
 
 namespace LineCs.MapPlay;
 
@@ -64,6 +65,33 @@ public static partial class SelectedMaps
         return Vector3.Lerp(start,end,floor.Fraction);
     }
 
-    private static GameSession MakeDust(GoldSrcMap map,SceneGeometry scene,ImmutableArray<SpawnPoint> spawns,ulong seed) =>
-        throw new InvalidOperationException("Dust2 objective integration pending.");
+    private static GameSession MakeDust(GoldSrcMap map, SceneGeometry scene, ImmutableArray<SpawnPoint> spawns, ulong seed)
+    {
+        var zones = map.TriggerVolumes.Select((entity, index) => (entity, index))
+            .Where(t => t.entity.ClassName == "func_bomb_target")
+            .Select(t => (Name: t.entity.Properties.GetValueOrDefault("target") switch {
+                "tgt_a" => "A", "tgt_b" => "B", _ => throw new InvalidDataException("Unknown bomb target")
+            }, t.index)).OrderBy(t => t.Name).ToArray();
+        if (!zones.Select(z => z.Name).SequenceEqual(new[] { "A", "B" }))
+            throw new InvalidDataException("Expected the two selected target volumes.");
+        string? Inside(Vector3 center)
+        {
+            foreach (var z in zones)
+                if (map.InsideTrigger(z.index,center)) return z.Name;
+            return null;
+        }
+
+        var sites = ImmutableArray.CreateBuilder<SiteTarget>();
+        foreach (var zone in zones)
+        {
+            var candidates=scene.Navigation.Nodes.Where(n => map.InsideTrigger(zone.index,n.Center)).ToArray();
+            if (candidates.Length==0) throw new InvalidDataException($"No standing waypoint inside {zone.Name}.");
+            var mean=candidates.Aggregate(Vector3.Zero,(sum,n)=>sum+n.Center)/candidates.Length;
+            var center=candidates.OrderBy(n=>Vector3.DistanceSquared(n.Center,mean)).ThenBy(n=>n.Id).First().Center;
+            sites.Add(new SiteTarget(zone.Name,center));
+        }
+        var setup = new DemolitionSetup(DustHash,sites.ToImmutable(),Inside,ObjectiveProfile.Standard,CarrierId:1,KitActorIds:[5,7]);
+        var rules = ArenaRules.Training with { SpawnAmmo=30, RoundTicks=ObjectiveProfile.Standard.RoundTicks };
+        return new GameSession(new(scene,"dust2-demolition-v1",spawns,[],0,rules,setup),seed);
+    }
 }

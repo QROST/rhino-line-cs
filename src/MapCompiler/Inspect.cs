@@ -23,6 +23,8 @@ try
         candidateDirectedLinks = scene.Navigation.Links.Length,
         controllerVerifiedLinks = scene.Navigation.Links.Count(l => l.TraversalVerified),
         entities = map.Entities.GroupBy(e => e.ClassName).ToDictionary(g => g.Key, g => g.Count()),
+        visualOnlyBrushes = map.VisualOnlyBrushes.Length,
+        roundEndBreakables = map.RoundEndBreakables.Length,
         triggers = map.TriggerVolumes.Select(e => new { e.ClassName, e.Model }),
         deferredBrushes = map.DeferredBrushModels.Select(e => new { e.ClassName, e.Model })
     }, new JsonSerializerOptions { WriteIndented = true }));

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "category": "pinned-real-map-headless",
+  "environment": {
+    "codeCommit": "cb558e184bc70fdec8766dd35b9b60ccbf218ddc",
+    "sdk": "8.0.129",
+    "os": "27.3",
+    "architecture": "arm64",
+    "fieldCheckAssemblySha256": "7733935b4e1fadee04e3e96e6ecbf80691ec5894b721e73c95c1147340af197f"
+  },
+  "selected": {
+    "name": "fy_iceworld",
+    "dialect": "GoldSrc BSP v30",
+    "source": "https://www.half-life.fr/cs/maps/fy_/fy_iceworld.zip",
+    "index": "https://www.half-life.fr/cs/maps/fy_/",
+    "archive": {
+      "bytes": 57205,
+      "sha256": "163bbc558277b55d8bcea76c8ed9fa239d3ba118c3e69ce2cf216fec1a323824"
+    },
+    "member": "fy_iceworld.bsp",
+    "memberLocalZipTime": "2001-11-25T22:59:04",
+    "bundledReadmeCredit": "RD",
+    "bsp": {
+      "bytes": 124792,
+      "sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481"
+    }
+  },
+  "directSecondCopy": {
+    "page": "https://www.csboost.eu/cs-boost-counter-strike-1-6-download-view-maps.php?name=fy_iceworld",
+    "url": "https://www.csboost.eu/downloads/maps/fy_iceworld.bsp",
+    "bytes": 124792,
+    "sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481",
+    "byteEqual": true
+  },
+  "historicalListing": {
+    "page": "https://www.gamefront.com/games/counter-strike/file/fy-iceworld",
+    "listedUploadDate": "2003-05-26",
+    "listedUploader": "Squid",
+    "downloadCompared": false
+  },
+  "rejectedSameName": {
+    "url": "https://fastdl.cs2zone.ro/cstrike/maps/fy_iceworld.bsp",
+    "bytes": 125836,
+    "sha256": "af6c685b1b8c5b3d88be9e48d200019db1ad9b6339875930fc892cc97d485228",
+    "differentLumpIndices": [
+      0
+    ],
+    "spawnsPerTeam": 16
+  },
+  "entities": {
+    "worldspawn": 1,
+    "info_player_start": 12,
+    "info_player_deathmatch": 12,
+    "light": 13,
+    "func_buyzone": 1,
+    "armoury_entity": 24,
+    "light_environment": 1
+  },
+  "armouryItemFieldCounts": {
+    "omitted": 2,
+    "4": 2,
+    "5": 2,
+    "7": 2,
+    "6": 2,
+    "2": 2,
+    "1": 2,
+    "11": 2,
+    "12": 2,
+    "13": 2,
+    "10": 2,
+    "3": 2
+  },
+  "worldModelMinsMaxs": [
+    -384.0,
+    -1536.0,
+    -258.0,
+    1152.0,
+    256.0,
+    128.0
+  ],
+  "headless": {
+    "mapSha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481",
+    "collisionSha256": "ea95f22ca8806e85cdf841401cf68db02f918087aa1ec66075723c524000dbed",
+    "visibleEdges": 446,
+    "depthTriangles": 745,
+    "waypoints": 107,
+    "candidateDirectedLinks": 448,
+    "verifiedDirectedLinks": 448,
+    "blockedSpawns": 0,
+    "groundedSpawns": 24,
+    "unattachedSpawns": 0,
+    "attachedSpawns": 24,
+    "attachedOpposingSpawnPairs": 144,
+    "mutuallyReachableOpposingSpawnPairs": 144,
+    "armouryCount": 24,
+    "armouriesWithFloorBelow": 24,
+    "minArmouryPointToSurfaceDistance": 64,
+    "maxArmouryPointToSurfaceDistance": 64,
+    "triggerVolumes": 1,
+    "deferredBrushes": 0,
+    "visualOnlyBrushes": 0,
+    "roundEndBreakables": 0
+  },
+  "rhinoAcceptance": null
+}
