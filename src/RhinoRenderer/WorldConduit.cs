@@ -1,0 +1,175 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Drawing;
+using Vector3 = System.Numerics.Vector3;
+using LineCs.Contracts;
+using Rhino.Display;
+using Rhino.Geometry;
+using Point = System.Drawing.Point;
+using Edge = LineCs.Contracts.Edge;
+
+namespace LineCs.RhinoHost;
+
+// Lifetime and all Rhino calls belong to the UI thread. Only Publish crosses threads.
+internal sealed class WorldConduit : DisplayConduit, IDisposable
+{
+    internal static readonly Color Structure = Color.FromArgb(22, 166, 205);
+    private readonly uint document;
+    private readonly Guid viewport;
+    private readonly (BoundingBox Bounds, Line[] Lines)[] edges;
+    private readonly (BoundingBox Bounds, Mesh Surface)[] surfaces;
+    private readonly BoundingBox bounds;
+    private readonly DisplayMaterial depth = new(Color.Gray);
+    private readonly Mesh actorBody = new();
+    private readonly List<Line> actorLines = new();
+    private readonly Line[] pickupLines;
+    private RenderSnapshot? latest;
+    private RenderSnapshot? drawing;
+    internal long ScenePasses { get; private set; }
+    internal long HudPasses { get; private set; }
+    internal long LastCpuSubmitTicks { get; private set; }
+
+    public WorldConduit(uint document, Guid viewport, ImmutableArray<Edge> lines, ImmutableArray<Triangle> triangles)
+    {
+        this.document = document;
+        this.viewport = viewport;
+        edges = lines.GroupBy(e => Cell((e.A + e.B) / 2))
+            .Select(g => g.Select(e => new Line(ToPoint(e.A), ToPoint(e.B))).ToArray())
+            .Select(batch => (new BoundingBox(batch.SelectMany(l => new[] { l.From, l.To })), batch)).ToArray();
+        surfaces = triangles.GroupBy(t => Cell((t.A + t.B + t.C) / 3))
+            .Select(g =>
+            {
+                var mesh = new Mesh();
+                foreach (var t in g)
+                {
+                    var i = mesh.Vertices.Count;
+                    mesh.Vertices.Add(ToPoint(t.A)); mesh.Vertices.Add(ToPoint(t.B)); mesh.Vertices.Add(ToPoint(t.C));
+                    mesh.Faces.AddFace(i, i + 1, i + 2);
+                }
+                mesh.Normals.ComputeNormals();
+                mesh.Compact();
+                return (mesh.GetBoundingBox(true), mesh);
+            }).ToArray();
+        var world = BoundingBox.Empty;
+        foreach (var group in edges) world.Union(group.Bounds);
+        foreach (var group in surfaces) world.Union(group.Bounds);
+        world.Inflate(80); // Actors and pickups can extend above a flat map.
+        bounds = world;
+
+        // One local model shared by all avatars, +X faces forward.
+        AddBodyBox(-7, -10, -6, 7, 10, 17);
+        AddBodyBox(-5, -6, 18, 8, 6, 31);
+        AddBodyBox(-5, -9, -34, 4, -2, -6);
+        AddBodyBox(-5, 2, -34, 4, 9, -6);
+        AddBodyBox(-4, -14, 0, 10, -10, 15);
+        AddBodyBox(-4, 10, 0, 10, 14, 15);
+        actorBody.Normals.ComputeNormals(); actorBody.Compact();
+        pickupLines = new BoundingBox(-8, -3, 0, 8, 3, 4).GetEdges();
+    }
+
+    private static (int, int, int) Cell(Vector3 p) =>
+        ((int)MathF.Floor(p.X / 512), (int)MathF.Floor(p.Y / 512), (int)MathF.Floor(p.Z / 256));
+    internal static Point3d ToPoint(Vector3 p) => new(p.X, p.Y, p.Z);
+
+    private void AddBodyBox(double x0, double y0, double z0, double x1, double y1, double z1)
+    {
+        var box = new BoundingBox(x0, y0, z0, x1, y1, z1);
+        using var mesh = Mesh.CreateFromBox(box, 1, 1, 1);
+        actorBody.Append(mesh);
+        actorLines.AddRange(box.GetEdges());
+    }
+
+    public void Publish(RenderSnapshot frame) => Volatile.Write(ref latest, frame);
+    private bool Matches(DrawEventArgs e) => e.RhinoDoc?.RuntimeSerialNumber == document && e.Viewport.Id == viewport;
+
+    protected override void CalculateBoundingBox(CalculateBoundingBoxEventArgs e)
+    {
+        if (Matches(e)) e.IncludeBoundingBox(bounds);
+    }
+
+    protected override void PostDrawObjects(DrawEventArgs e)
+    {
+        if (!Matches(e)) return;
+        var begin = Stopwatch.GetTimestamp();
+        drawing = Volatile.Read(ref latest);
+        var d = e.Display;
+        d.PushDepthTesting(true);
+        try
+        {
+            d.PushDepthWriting(true);
+            try
+            {
+                d.EnableColorWriting(false);
+                try
+                {
+                    foreach (var group in surfaces)
+                        if (d.IsVisible(group.Bounds)) d.DrawMeshShaded(group.Surface, depth);
+                    DrawActors(d, true);
+                }
+                finally { d.EnableColorWriting(true); }
+            }
+            finally { d.PopDepthWriting(); }
+            d.PushDepthWriting(false);
+            try
+            {
+                foreach (var group in edges)
+                    if (d.IsVisible(group.Bounds)) d.DrawLines(group.Lines, Structure, 2);
+                DrawActors(d, false);
+                if (drawing is { } frame)
+                    foreach (var item in frame.Items)
+                    {
+                        d.PushModelTransform(Transform.Translation(item.Center.X, item.Center.Y, item.Center.Z));
+                        try { d.DrawLines(pickupLines, Color.Goldenrod, 2); }
+                        finally { d.PopModelTransform(); }
+                    }
+            }
+            finally { d.PopDepthWriting(); }
+        }
+        finally { d.PopDepthTesting(); }
+        LastCpuSubmitTicks = Stopwatch.GetTimestamp() - begin;
+        ScenePasses++;
+    }
+
+    private void DrawActors(DisplayPipeline d, bool depthOnly)
+    {
+        if (drawing is not { } frame) return;
+        foreach (var actor in frame.Actors)
+        {
+            if (actor.Id == frame.LocalActorId || actor.Health <= 0) continue;
+            var move = Transform.Translation(actor.Center.X, actor.Center.Y, actor.Center.Z);
+            var rotate = Transform.Rotation(actor.Yaw, Vector3d.ZAxis, Point3d.Origin);
+            var pose = Transform.Scale(Plane.WorldXY, 1, 1, actor.Posture == Stance.Crouch ? .5 : 1);
+            d.PushModelTransform(move * rotate * pose);
+            try
+            {
+                if (depthOnly) d.DrawMeshShaded(actorBody, depth);
+                else d.DrawLines(actorLines, actor.Team == Team.T ? Color.OrangeRed : Color.DodgerBlue, 2);
+            }
+            finally { d.PopModelTransform(); }
+        }
+    }
+
+    protected override void DrawForeground(DrawEventArgs e)
+    {
+        if (!Matches(e) || drawing is not { } frame) return;
+        var width = e.Viewport.Size.Width;
+        var height = e.Viewport.Size.Height;
+        var x = width / 2;
+        var y = height / 2;
+        e.Display.Draw2dLine(new Point(x - 6, y), new Point(x + 6, y), Color.LimeGreen, 2);
+        e.Display.Draw2dLine(new Point(x, y - 6), new Point(x, y + 6), Color.LimeGreen, 2);
+        var player = frame.Actors.FirstOrDefault(a => a.Id == frame.LocalActorId);
+        var label = $"Round {frame.Round}  {frame.Phase}  HP {player.Health}  Ammo {frame.Ammo}  {frame.Outcome}";
+        e.Display.Draw2dRectangle(new Rectangle(8, 6, Math.Min(560, width - 16), 30), Color.Black, 0, Color.FromArgb(32, 32, 36));
+        e.Display.Draw2dText(label, Color.White, new Point2d(15, 29), false, 16);
+        HudPasses++;
+    }
+
+    public void Dispose()
+    {
+        Enabled = false;
+        foreach (var group in surfaces) group.Surface.Dispose();
+        actorBody.Dispose();
+        depth.Dispose();
+    }
+}

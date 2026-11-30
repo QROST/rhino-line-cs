@@ -26,7 +26,7 @@ def verify(expected, loaded, nonce, pid):
         raise ValueError("dedicated viewport/document check failed")
 
 
-def probe(output, timeout):
+def probe(output, timeout, scene):
     plugin, expected = build()
     report = dict(schema=1, category="real-rhino-build-probe", expected=expected, result="failed",
                   started=datetime.datetime.now(datetime.timezone.utc).isoformat())
@@ -40,6 +40,7 @@ def probe(output, timeout):
         shutil.copyfile(RESOURCES / "en.lproj/Template Files/Small Objects - Millimeters.3dm", doc)
         original = digest(doc)
         env = dict(os.environ, LINE_CS_PROBE_DIR=str(request), LINE_CS_PROBE_PLUGIN=str(plugin))
+        env["LINE_CS_PROBE_SCENE"] = scene
         bootstrap = ROOT / "scripts/host_bootstrap.py"
         start = time.monotonic()
         proc = None
@@ -60,6 +61,8 @@ def probe(output, timeout):
                 loaded = json.loads((request / "loaded.json").read_text())
                 report["loaded"] = loaded
                 verify(expected, loaded, nonce, proc.pid)
+                if scene == "render" and not (loaded.get("render") or {}).get("passed"):
+                    raise ValueError("Rhino occlusion/HUD pixel test failed")
             if digest(doc) != original:
                 raise ValueError("scratch document file changed during probe")
             report["result"] = "passed"
@@ -85,6 +88,10 @@ def probe(output, timeout):
                 if (request / name).exists():
                     report[name] = (request / name).read_text()[-1800:]
             output.parent.mkdir(parents=True, exist_ok=True)
+            if (request / "render.png").exists():
+                screenshot = output.with_suffix(".png")
+                shutil.copyfile(request / "render.png", screenshot)
+                report["capture"] = dict(file=screenshot.name, sha256=digest(screenshot))
             output.write_text(json.dumps(report, indent=2) + "\n")
     print(output)
     return report["result"] == "passed"
@@ -93,12 +100,13 @@ def probe(output, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / ".local/host/probe.json")
+    parser.add_argument("--scene", choices=["load", "render"], default="load")
     parser.add_argument("--timeout", type=float, default=95)
     args = parser.parse_args()
     # Cross-worktree kernel lock; a dead process releases the lock automatically.
     with (Path(tempfile.gettempdir()) / ("line-cs-host-%s.lock" % os.getuid())).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return 0 if probe(args.output.resolve(), args.timeout) else 1
+        return 0 if probe(args.output.resolve(), args.timeout, args.scene) else 1
 
 
 if __name__ == "__main__":
