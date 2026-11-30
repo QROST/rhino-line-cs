@@ -75,11 +75,14 @@ static NSEvent *handle(NSEvent *e) {
 }
 
 int linecs_input_begin(void) {
-    if (!NSThread.isMainThread) return 0;
+    if (!NSThread.isMainThread) return -1;
     linecs_input_end();
     window = NSApp.keyWindow;
-    if (!NSApp.isActive || !window || NSApp.modalWindow || window.attachedSheet) return 0;
-    if (CGAssociateMouseAndMouseCursorPosition(false) != kCGErrorSuccess) return 0;
+    if (!NSApp.isActive) return -2;
+    if (!window) return -3;
+    if (NSApp.modalWindow || window.attachedSheet) return -4;
+    CGError err = CGAssociateMouseAndMouseCursorPosition(false);
+    if (err != kCGErrorSuccess) return -(10000 + (int)err);
     active = YES;
     mouseMovesBefore = window.acceptsMouseMovedEvents;
     window.acceptsMouseMovedEvents = YES;

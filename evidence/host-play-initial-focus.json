@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "f1a6116eb5c4c147d5abefb22d20d9fdec2bdaed",
+    "buildId": "f1a6116eb5c4c147d5abefb22d20d9fdec2bdaed-fd3fe6dc5d2459a2ad95",
+    "mvid": "d67eeb0e-9738-4322-8d01-ccd6dee1dfca",
+    "artifactSha256": "fb373939b8d0deacbb46eb4513b403989d4cab2228daf4d974f8fd82c5ed9c12",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a"
+  },
+  "result": "failed",
+  "started": "2026-11-30T14:32:07.659857+00:00",
+  "loaded": {
+    "nonce": "d138f145e945490682acfb948bdb2afd",
+    "buildId": "f1a6116eb5c4c147d5abefb22d20d9fdec2bdaed-fd3fe6dc5d2459a2ad95",
+    "render": null,
+    "play": {
+      "passed": false,
+      "checks": {},
+      "diagnostics": {
+        "error": "InvalidOperationException: Activate the Rhino document window and retry."
+      },
+      "passes": 0,
+      "completedRounds": 0,
+      "elapsedSeconds": 0.324325,
+      "fixture": "Grid Yard (synthetic)",
+      "input": "in-process Cocoa event queue; simulated focus/menu notifications",
+      "physicalKeyboardAndMouse": "unverified",
+      "actualPresentedFrameIntervals": "unknown",
+      "gpuTime": "unknown"
+    },
+    "mvid": "d67eeb0e-9738-4322-8d01-ccd6dee1dfca",
+    "artifactSha256": "fb373939b8d0deacbb46eb4513b403989d4cab2228daf4d974f8fd82c5ed9c12",
+    "pid": 74572,
+    "rhino": "8.37.26307.15002",
+    "dotnet": ".NET 10.0.8",
+    "os": "macOS 27.3.0",
+    "architecture": "Arm64",
+    "documentSerial": 268435457,
+    "documentObjectCount": 0,
+    "documentModified": false,
+    "uiThread": true,
+    "viewport": "dbbd5486-1628-4357-a33c-c2f58e093de9",
+    "utc": "2026-11-30T14:32:17.34445+00:00"
+  },
+  "error": "Rhino native gameplay/session check failed",
+  "hostOccupancySeconds": 9.887,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true,
+  "bootstrap.txt": "Success 00000000-0000-0000-0000-000000000000\n"
+}

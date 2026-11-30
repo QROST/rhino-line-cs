@@ -23,6 +23,10 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     private readonly Mesh actorBody = new();
     private readonly List<Line> actorLines = new();
     private readonly Line[] pickupLines;
+    private readonly Line[] siteA = [new(-14,-12,3, 0,16,3), new(0,16,3,14,-12,3), new(-8,0,3,8,0,3)];
+    private readonly Line[] siteB = [new(-10,-14,3,-10,15,3), new(-10,15,3,4,15,3), new(4,15,3,11,8,3),
+        new(11,8,3,4,1,3), new(4,1,3,-10,1,3), new(4,1,3,12,-6,3), new(12,-6,3,4,-14,3), new(4,-14,3,-10,-14,3)];
+    private readonly Line[] objective = new BoundingBox(-6,-6,0,6,6,9).GetEdges();
     private RenderSnapshot? latest;
     private RenderSnapshot? drawing;
     internal long ScenePasses { get; private set; }
@@ -119,7 +123,17 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
                     foreach (var item in frame.Items)
                     {
                         d.PushModelTransform(Transform.Translation(item.Center.X, item.Center.Y, item.Center.Z));
-                        try { d.DrawLines(pickupLines, Color.Goldenrod, 2); }
+                        try
+                        {
+                            var (model, color) = item.Kind switch
+                            {
+                                "site-A" => (siteA, Color.Magenta),
+                                "site-B" => (siteB, Color.LimeGreen),
+                                _ when item.Kind.StartsWith("c4-", StringComparison.Ordinal) => (objective, Color.Red),
+                                _ => (pickupLines, Color.Goldenrod)
+                            };
+                            d.DrawLines(model, color, 2);
+                        }
                         finally { d.PopModelTransform(); }
                     }
             }
@@ -162,6 +176,11 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         var label = $"Round {frame.Round}  {frame.Phase}  HP {player.Health}  Ammo {frame.Ammo}  {frame.Outcome}";
         e.Display.Draw2dRectangle(new Rectangle(8, 6, Math.Min(560, width - 16), 30), Color.Black, 0, Color.FromArgb(32, 32, 36));
         e.Display.Draw2dText(label, Color.White, new Point2d(15, 29), false, 16);
+        if (frame.ObjectiveHud.Length > 0)
+        {
+            e.Display.Draw2dRectangle(new Rectangle(8, 36, Math.Min(720, width - 16), 26), Color.Black, 0, Color.FromArgb(32, 32, 36));
+            e.Display.Draw2dText(frame.ObjectiveHud, Color.Gold, new Point2d(15, 56), false, 15);
+        }
         HudPasses++;
     }
 

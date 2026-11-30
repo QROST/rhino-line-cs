@@ -40,3 +40,10 @@ void linecs_test_event(int kind, int a, int b) {
     }
     if (e) [NSApp postEvent:e atStart:NO];
 }
+
+const char *linecs_test_window_info(void) {
+    NSWindow *w = NSApp.keyWindow, *m = NSApp.modalWindow, *sheet = w.attachedSheet;
+    static NSString *answer;
+    answer = [NSString stringWithFormat:@"active=%d; key=%@; modal=%@/%@; sheet=%@/%@; keyIsModal=%d", NSApp.isActive, NSStringFromClass(w.class), NSStringFromClass(m.class), m.title, NSStringFromClass(sheet.class), sheet.title, w==m];
+    return answer.UTF8String;
+}

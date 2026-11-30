@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "b0e6c3b5a3046ac47db901ff6d84f165a3d7570a",
+    "buildId": "b0e6c3b5a3046ac47db901ff6d84f165a3d7570a-d8d4e66fa3c28938da66",
+    "mvid": "d2f7023f-8c1b-4ad2-9a46-ca7af11508fc",
+    "artifactSha256": "75d61a5e9bee1cfc5ea23c0779e559684a6e0432747e431fdd033cbd4bd0f026",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a",
+    "runtimeSha256": {
+      "Contracts.deps.json": "ef5c48004106e27b42f79a0dcdd2c88ccd7c0c3b2f1fc2b3a7a548295638a3b9",
+      "Contracts.dll": "f44a8504a2077fc4857f30e92b95602827f482e93892237ac407e72554bfd6dc",
+      "GameCore.deps.json": "48fc319e8bed8191f94fa20bd57338ecdfd9d66ca1bea1655393cfcb20cb166b",
+      "GameCore.dll": "e6273a0cb34441d1ecd1e325ab55fa79cb69a674ffa19500b4905affc4009dae",
+      "LineCs.RhinoHost.deps.json": "c74ccb31007df455c96fd88d4274119e1974a240634c9b73d3070ba7ee2a1fbf",
+      "LineCs.RhinoHost.rhp": "75d61a5e9bee1cfc5ea23c0779e559684a6e0432747e431fdd033cbd4bd0f026",
+      "Movement.deps.json": "63254f61ea0fb09efff2d78a14441b7874e0a6bc384e170c3be0fb7df63ecd9c",
+      "Movement.dll": "254b2fcb35f986ff6bb77c38b1270e98329f53b116c8a5e0552301551f3cd5fa",
+      "Navigation.deps.json": "4b540d8ac55ed06c80ed2ddfb67ca3a6ede173d6246ba9d5c9ddee35707d1763",
+      "Navigation.dll": "69cc5619b2a8952bf82ff4002745d4f5e6bce0dde408d637df4e6adccedd0874",
+      "liblinecsinput.dylib": "c41d6fe2e505242c54ab322b84ec616651ddee9dc070ec9eec743d27217a5458"
+    }
+  },
+  "result": "failed",
+  "started": "2026-11-30T14:33:51.248253+00:00",
+  "loaded": {
+    "nonce": "32da6725748e4de5bc87fac0841966c1",
+    "buildId": "b0e6c3b5a3046ac47db901ff6d84f165a3d7570a-d8d4e66fa3c28938da66",
+    "render": null,
+    "play": {
+      "passed": false,
+      "checks": {},
+      "diagnostics": {
+        "error": "InvalidOperationException: Could not capture the active Rhino document window (input status -4)."
+      },
+      "passes": 0,
+      "completedRounds": 0,
+      "elapsedSeconds": 0.348565,
+      "fixture": "Grid Yard (synthetic)",
+      "input": "in-process Cocoa event queue; simulated focus/menu notifications",
+      "physicalKeyboardAndMouse": "unverified",
+      "actualPresentedFrameIntervals": "unknown",
+      "gpuTime": "unknown"
+    },
+    "mvid": "d2f7023f-8c1b-4ad2-9a46-ca7af11508fc",
+    "artifactSha256": "75d61a5e9bee1cfc5ea23c0779e559684a6e0432747e431fdd033cbd4bd0f026",
+    "pid": 78509,
+    "rhino": "8.37.26307.15002",
+    "dotnet": ".NET 10.0.8",
+    "os": "macOS 27.3.0",
+    "architecture": "Arm64",
+    "documentSerial": 268435457,
+    "documentObjectCount": 0,
+    "documentModified": false,
+    "uiThread": true,
+    "viewport": "dbbd5486-1628-4357-a33c-c2f58e093de9",
+    "utc": "2026-11-30T14:34:01.777037+00:00"
+  },
+  "error": "Rhino native gameplay/session check failed",
+  "hostOccupancySeconds": 10.628,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true,
+  "bootstrap.txt": "Success 00000000-0000-0000-0000-000000000000\n"
+}

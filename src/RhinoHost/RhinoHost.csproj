@@ -7,12 +7,13 @@
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="LineCsBuildId" Value="$(LineCsBuildId)" />
+    <ProjectReference Include="../MapPlay/MapPlay.csproj" />
     <ProjectReference Include="../GameCore/GameCore.csproj" />
     <ProjectReference Include="../Contracts/Contracts.csproj" />
     <Compile Include="../RhinoRenderer/*.cs" Link="RhinoRenderer/%(Filename)%(Extension)" />
     <PackageReference Include="RhinoCommon" Version="8.32.26160.13001" IncludeAssets="compile;build" PrivateAssets="all" />
   </ItemGroup>
   <Target Name="BuildMacInput" AfterTargets="Build" Condition="$([MSBuild]::IsOSPlatform('OSX'))" Inputs="$(MSBuildProjectDirectory)/Mac/Input.m" Outputs="$(TargetDir)liblinecsinput.dylib">
-    <Exec Command="xcrun clang -fobjc-arc -O2 -dynamiclib -framework AppKit -framework CoreGraphics -o &quot;$(TargetDir)liblinecsinput.dylib&quot; &quot;$(MSBuildProjectDirectory)/Mac/Input.m&quot;" />
+    <Exec Command="xcrun clang -fobjc-arc -O2 -dynamiclib -Wl,-install_name,@rpath/liblinecsinput.dylib -framework AppKit -framework CoreGraphics -o &quot;$(TargetDir)liblinecsinput.dylib&quot; &quot;$(MSBuildProjectDirectory)/Mac/Input.m&quot;" />
   </Target>
 </Project>

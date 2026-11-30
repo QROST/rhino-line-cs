@@ -35,10 +35,11 @@ public sealed class HostProbe : Command
         var render = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE") == "render"
             ? RenderProbe.Measure(doc, request) : null;
         var scene = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE");
-        var play = scene is "play" or "soak" ? PlayProbe.Measure(doc, request, scene == "soak") : null;
+        var play = scene == "play" ? PlayProbe.Measure(doc, request) : null;
+        var maps = scene is "maps" or "iceworld" or "soak" ? MapProbe.Measure(doc, request, scene) : null;
         var evidence = new
         {
-            nonce, buildId, render, play, mvid = assembly.ManifestModule.ModuleVersionId,
+            nonce, buildId, render, play, maps, mvid = assembly.ManifestModule.ModuleVersionId,
             artifactSha256 = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant(),
             pid = Environment.ProcessId, rhino = RhinoApp.Version.ToString(),
             dotnet = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,

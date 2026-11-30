@@ -34,8 +34,18 @@ def verify(expected, loaded, nonce, pid):
         raise ValueError("dedicated viewport/document check failed")
 
 
-def probe(output, timeout, scene):
-    plugin, expected = build()
+def probe(output, timeout, scene, artifact_dir=None):
+    if artifact_dir:
+        archive = artifact_dir.resolve()
+        plugin = archive / "LineCs.RhinoHost.rhp"
+        expected = json.loads((archive / "manifest.json").read_text())
+        if digest(plugin) != expected["artifactSha256"]:
+            raise ValueError("provided RHP differs from the build manifest")
+        for name, expected_hash in expected.get("runtimeSha256", {}).items():
+            if Path(name).name != name or digest(archive / name) != expected_hash:
+                raise ValueError("provided runtime file differs: " + name)
+    else:
+        plugin, expected = build()
     report = dict(schema=1, category="real-rhino-build-probe", expected=expected, result="failed",
                   started=datetime.datetime.now(datetime.timezone.utc).isoformat())
     nonce = uuid.uuid4().hex
@@ -48,8 +58,14 @@ def probe(output, timeout, scene):
         shutil.copyfile(RESOURCES / "en.lproj/Template Files/Small Objects - Millimeters.3dm", doc)
         original = digest(doc)
         env = dict(os.environ, LINE_CS_PROBE_DIR=str(request), LINE_CS_PROBE_PLUGIN=str(plugin))
+        # On this host the installed Aholo panel opens a first-run modal in all new
+        # documents. Give this process a disposable empty state via its supported override.
+        panel_state = base / "isolated-panel"
+        panel_state.mkdir()
+        (panel_state / "first-run.json").write_text('{"Dismissed":true}')
+        env["AHOLO3D_RHINO_STATE_DIR"] = str(panel_state)
         env["LINE_CS_PROBE_SCENE"] = scene
-        if scene in ("play", "soak"):
+        if scene in ("play", "soak", "maps", "iceworld"):
             subprocess.run(["xcrun", "clang", "-fobjc-arc", "-dynamiclib", "-framework", "AppKit",
                             "-framework", "CoreGraphics", "-o", str(request / "liblinecstestevents.dylib"),
                             str(ROOT / "tests/HostScenario/LocalEvents.m")], check=True)
@@ -73,7 +89,9 @@ def probe(output, timeout, scene):
                 loaded = json.loads((request / "loaded.json").read_text())
                 report["loaded"] = loaded
                 verify(expected, loaded, nonce, proc.pid)
-                if scene in ("play", "soak") and not (loaded.get("play") or {}).get("passed"):
+                if scene in ("soak", "maps", "iceworld") and not (loaded.get("maps") or {}).get("passed"):
+                    raise ValueError("real-map match or document restoration failed")
+                if scene == "play" and not (loaded.get("play") or {}).get("passed"):
                     raise ValueError("Rhino native gameplay/session check failed")
                 if scene == "render" and not (loaded.get("render") or {}).get("passed"):
                     raise ValueError("Rhino occlusion/HUD pixel test failed")
@@ -108,6 +126,12 @@ def probe(output, timeout, scene):
                 screenshot = output.with_suffix(".png")
                 shutil.copyfile(request / "render.png", screenshot)
                 report["capture"] = dict(file=screenshot.name, sha256=digest(screenshot))
+            for key in ("fy_iceworld", "de_dust2"):
+                capture = request / (key + ".png")
+                if capture.exists():
+                    target = output.with_name(output.stem + "-" + key + ".png")
+                    shutil.copyfile(capture, target)
+                    report.setdefault("mapCaptures", {})[key] = dict(file=target.name, sha256=digest(target))
             output.write_text(json.dumps(report, indent=2) + "\n")
     print(output)
     return report["result"] == "passed"
@@ -115,14 +139,15 @@ def probe(output, timeout, scene):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--artifact-dir", type=Path, help="Prebuilt or unpacked package with adjacent build manifest")
     parser.add_argument("--output", type=Path, default=ROOT / ".local/host/probe.json")
-    parser.add_argument("--scene", choices=["load", "render", "play", "soak"], default="load")
+    parser.add_argument("--scene", choices=["load", "render", "play", "soak", "maps", "iceworld"], default="load")
     parser.add_argument("--timeout", type=float, default=95)
     args = parser.parse_args()
     # Cross-worktree kernel lock; a dead process releases the lock automatically.
     with (Path(tempfile.gettempdir()) / ("line-cs-host-%s.lock" % os.getuid())).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return 0 if probe(args.output.resolve(), max(args.timeout, 1900) if args.scene == "soak" else args.timeout, args.scene) else 1
+        return 0 if probe(args.output.resolve(), max(args.timeout, 1900) if args.scene == "soak" else args.timeout, args.scene, args.artifact_dir) else 1
 
 
 if __name__ == "__main__":

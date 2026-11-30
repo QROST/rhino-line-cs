@@ -12,7 +12,10 @@ internal static class PlayProbe
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void LocalEvent(int kind, int a, int b);
 
-    private static void Pump(double seconds)
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate nint WindowInfo();
+
+    internal static void Pump(double seconds)
     {
         long start = Stopwatch.GetTimestamp();
         while (Stopwatch.GetElapsedTime(start).TotalSeconds < seconds)
@@ -22,7 +25,7 @@ internal static class PlayProbe
         }
     }
 
-    internal static object Measure(RhinoDoc doc, string request, bool soak)
+    internal static object Measure(RhinoDoc doc, string request)
     {
         var checks = new Dictionary<string, bool>();
         var diagnostics = new Dictionary<string, object>();
@@ -38,7 +41,6 @@ internal static class PlayProbe
         var originallyModified = doc.Modified;
         var initialLens = vp.Camera35mmLensLength;
         int passes = 0;
-        int completedRounds = 0;
         long elapsedStart = Stopwatch.GetTimestamp();
         nint library = 0;
         try
@@ -48,6 +50,8 @@ internal static class PlayProbe
                 NativeLibrary.GetExport(library, "linecs_test_event"));
             send(7, 0, 0);
             Pump(.25);
+            var info = Marshal.GetDelegateForFunctionPointer<WindowInfo>(NativeLibrary.GetExport(library, "linecs_test_window_info"));
+            diagnostics["testWindow"] = Marshal.PtrToStringUTF8(info()) ?? "unknown";
             var s = PlaySession.Start(doc);
             var start = s.Snapshot.Actors[0];
             send(0, 13, 0); // W + D
@@ -101,19 +105,6 @@ internal static class PlayProbe
             checks["resume"] = s.Resume(doc);
             using (var capture = view.CaptureToBitmap(false, false, false))
                 capture.Save(Path.Combine(request, "render.png"), ImageFormat.Png);
-            if (soak)
-            {
-                long startTime = Stopwatch.GetTimestamp();
-                while (Stopwatch.GetElapsedTime(startTime).TotalMinutes < 30)
-                {
-                    if (s.Paused || PlaySession.Current == null) throw new InvalidOperationException("soak interrupted");
-                    Pump(.25);
-                }
-                completedRounds = s.Snapshot.Round - 1;
-                checks["thirtyMinutes"] = true;
-                checks["completedRound"] = completedRounds >= 1;
-                diagnostics["soakSeconds"] = Stopwatch.GetElapsedTime(startTime).TotalSeconds;
-            }
             diagnostics["tick"] = s.Snapshot.Tick;
             diagnostics["sceneCallbacks"] = s.ScenePasses;
             diagnostics["droppedSimulationTicks"] = s.DroppedTicks;
@@ -143,7 +134,7 @@ internal static class PlayProbe
             if (library != 0) NativeLibrary.Free(library);
         }
         return new { passed = checks.Count >= 14 && checks.Values.All(v => v) && !diagnostics.ContainsKey("error"),
-            checks, diagnostics, passes, completedRounds, elapsedSeconds = Stopwatch.GetElapsedTime(elapsedStart).TotalSeconds,
+            checks, diagnostics, passes, elapsedSeconds = Stopwatch.GetElapsedTime(elapsedStart).TotalSeconds,
             fixture = "Grid Yard (synthetic)", input = "in-process Cocoa event queue; simulated focus/menu notifications",
             physicalKeyboardAndMouse = "unverified", actualPresentedFrameIntervals = "unknown", gpuTime = "unknown" };
     }

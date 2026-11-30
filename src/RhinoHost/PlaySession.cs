@@ -28,12 +28,17 @@ internal sealed class PlaySession : IDisposable
     private bool inPulse, disposed, paused;
     internal RenderSnapshot Snapshot => game.Snapshot;
     internal bool Paused => paused;
+    internal MapIdentity Map => game.Definition.Scene.Identity;
+    internal string LastRoundOutcome { get; private set; } = "";
+    internal int Eliminations { get; private set; }
+    internal int Pickups { get; private set; }
+    internal int Shots { get; private set; }
     internal long DroppedTicks { get; private set; }
     internal long SimulatedTicks { get; private set; }
     internal long SimulationCpuTicks { get; private set; }
     internal long ScenePasses => conduit.ScenePasses;
 
-    private PlaySession(RhinoDoc document)
+    private PlaySession(RhinoDoc document, GameSession? selectedGame)
     {
         this.document = document;
         view = document.Views.ActiveView ?? throw new InvalidOperationException("Select a modeling view.");
@@ -45,25 +50,27 @@ internal sealed class PlaySession : IDisposable
         grid = vp.ConstructionGridVisible;
         axes = vp.ConstructionAxesVisible;
         worldAxes = vp.WorldAxesVisible;
-        game = TrainingArena.Create();
+        game = selectedGame ?? TrainingArena.Create();
         var scene = game.Definition.Scene;
         conduit = new WorldConduit(document.RuntimeSerialNumber, viewportId, scene.VisibleEdges, scene.DepthMesh);
     }
 
-    internal static PlaySession Start(RhinoDoc doc)
+    internal static PlaySession Start(RhinoDoc doc, GameSession? selectedGame = null)
     {
         if (!OperatingSystem.IsMacOS()) throw new PlatformNotSupportedException("The input adapter requires macOS.");
         if (Current != null) throw new InvalidOperationException("A Line CS session is already open.");
-        var s = new PlaySession(doc);
+        var s = new PlaySession(doc, selectedGame);
         try
         {
-            if (MacInput.Begin() == 0) throw new InvalidOperationException("Activate the Rhino document window and retry.");
+            var capture = MacInput.Begin();
+            if (capture != 1) throw new InvalidOperationException($"Could not capture the active Rhino document window (input status {capture}).");
             var vp = s.view.ActiveViewport;
             vp.ChangeToPerspectiveProjection(true, 35);
             vp.ConstructionGridVisible = vp.ConstructionAxesVisible = vp.WorldAxesVisible = false;
             s.conduit.Publish(s.Snapshot);
             s.conduit.Enabled = true;
             s.ApplyCamera();
+            RhinoApp.Closing += s.OnAppClosing;
             RhinoDoc.CloseDocument += s.OnClose;
             RhinoDoc.ActiveDocumentChanged += s.OnChangeDocument;
             s.timer.Elapsed += s.Pulse;
@@ -75,6 +82,8 @@ internal sealed class PlaySession : IDisposable
         }
         catch { s.Dispose(); throw; }
     }
+
+    private void OnAppClosing(object? sender, EventArgs args) => Dispose();
 
     private void OnClose(object? sender, DocumentEventArgs e)
     {
@@ -98,7 +107,7 @@ internal sealed class PlaySession : IDisposable
     internal bool Resume(RhinoDoc doc)
     {
         if (!paused || disposed || doc.RuntimeSerialNumber != document.RuntimeSerialNumber ||
-            doc.Views.ActiveView?.ActiveViewport.Id != viewportId || MacInput.Begin() == 0) return false;
+            doc.Views.ActiveView?.ActiveViewport.Id != viewportId || MacInput.Begin() != 1) return false;
         previous = Stopwatch.GetTimestamp();
         clock.Reset();
         paused = false;
@@ -115,7 +124,7 @@ internal sealed class PlaySession : IDisposable
             if (status < 0) { Dispose(); return; }
             if (status == 0 || document.Views.ActiveView?.ActiveViewport.Id != viewportId) { Pause(); return; }
             long now = Stopwatch.GetTimestamp();
-            var step = clock.Advance(Stopwatch.GetElapsedTime(previous, now), () => game.Step(MacInput.Consume()));
+            var step = clock.Advance(Stopwatch.GetElapsedTime(previous, now), Step);
             previous = now;
             SimulatedTicks += step.ExecutedTicks;
             DroppedTicks += step.DroppedTicks;
@@ -131,6 +140,18 @@ internal sealed class PlaySession : IDisposable
             RhinoApp.WriteLine("Line CS session stopped: " + e.Message);
         }
         finally { inPulse = false; }
+    }
+
+    private void Step()
+    {
+        var snapshot = game.Step(MacInput.Consume());
+        if (snapshot.Outcome.Length > 0) LastRoundOutcome = snapshot.Outcome;
+        foreach (var ev in game.LastEvents)
+        {
+            if (ev.Kind == "pickup") Pickups++;
+            if (ev.Kind == "shot") Shots++;
+            if (ev.Kind == "eliminated") Eliminations++;
+        }
     }
 
     private void ApplyCamera()
@@ -152,6 +173,7 @@ internal sealed class PlaySession : IDisposable
         if (ReferenceEquals(this, Current)) Current = null;
         timer.Stop();
         timer.Elapsed -= Pulse;
+        RhinoApp.Closing -= OnAppClosing;
         RhinoDoc.CloseDocument -= OnClose;
         RhinoDoc.ActiveDocumentChanged -= OnChangeDocument;
         try { MacInput.End(); }

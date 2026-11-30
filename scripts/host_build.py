@@ -38,6 +38,8 @@ def build():
     manifest = dict(commit=oid, buildId=build_id, mvid=mvid, artifactSha256=digest(pe),
                     sdk=subprocess.check_output(["dotnet", "--version"], text=True).strip(),
                     rhinoCommonSha256=digest(RESOURCES / "RhinoCommon.dll"))
+    manifest["runtimeSha256"] = {p.name: digest(p) for p in sorted(archive.iterdir())
+                                 if p.suffix in (".dll", ".rhp", ".dylib") or p.name.endswith(".deps.json")}
     (archive / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return pe, manifest
 
