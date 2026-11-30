@@ -4,8 +4,8 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+import subprocess
 import tempfile
-import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
@@ -28,11 +28,9 @@ def fetch(folder, relative, url, size, sha):
             raise ValueError(f"Existing file differs from selected map: {dest}")
         return dest
     with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=".map-") as temp:
-        with urllib.request.urlopen(url, timeout=45) as response:
-            if response.geturl().split(":", 1)[0] != "https":
-                raise ValueError("The download left HTTPS.")
-            temp.write(response.read(size + 1))
-        temp.flush()
+        subprocess.run(["curl", "--silent", "--show-error", "--fail", "--location",
+                        "--proto", "=https", "--proto-redir", "=https", "--max-time", "100",
+                        "--max-filesize", str(size), "--output", temp.name, url], check=True)
         if not matches(Path(temp.name), size, sha):
             raise ValueError(f"Downloaded map differs from the pinned file: {url}")
         # A concurrent invocation may win; never overwrite a different local variant.
