@@ -17,6 +17,14 @@ from host_build import APP, RESOURCES, ROOT, build, digest
 
 
 def verify(expected, loaded, nonce, pid):
+    if not isinstance(loaded, dict) or loaded.get("uiThread") is not True or loaded.get("documentModified") is not False:
+        raise ValueError("missing or invalid UI/document flags")
+    if type(loaded.get("pid")) is not int or type(loaded.get("documentObjectCount")) is not int:
+        raise ValueError("missing or invalid process/document counts")
+    if type(loaded.get("documentSerial")) is not int or loaded["documentSerial"] <= 0:
+        raise ValueError("invalid document serial")
+    if not isinstance(loaded.get("viewport"), str) or not uuid.UUID(loaded["viewport"]).int:
+        raise ValueError("invalid viewport identity")
     for field in ("mvid", "artifactSha256", "buildId"):
         if loaded.get(field) != expected[field]:
             raise ValueError("stale or mismatched loaded artifact: " + field)
@@ -41,6 +49,10 @@ def probe(output, timeout, scene):
         original = digest(doc)
         env = dict(os.environ, LINE_CS_PROBE_DIR=str(request), LINE_CS_PROBE_PLUGIN=str(plugin))
         env["LINE_CS_PROBE_SCENE"] = scene
+        if scene in ("play", "soak"):
+            subprocess.run(["xcrun", "clang", "-fobjc-arc", "-dynamiclib", "-framework", "AppKit",
+                            "-framework", "CoreGraphics", "-o", str(request / "liblinecstestevents.dylib"),
+                            str(ROOT / "tests/HostScenario/LocalEvents.m")], check=True)
         bootstrap = ROOT / "scripts/host_bootstrap.py"
         start = time.monotonic()
         proc = None
@@ -61,6 +73,8 @@ def probe(output, timeout, scene):
                 loaded = json.loads((request / "loaded.json").read_text())
                 report["loaded"] = loaded
                 verify(expected, loaded, nonce, proc.pid)
+                if scene in ("play", "soak") and not (loaded.get("play") or {}).get("passed"):
+                    raise ValueError("Rhino native gameplay/session check failed")
                 if scene == "render" and not (loaded.get("render") or {}).get("passed"):
                     raise ValueError("Rhino occlusion/HUD pixel test failed")
             if digest(doc) != original:
@@ -83,6 +97,8 @@ def probe(output, timeout, scene):
                     proc.wait()
             report.update(hostOccupancySeconds=round(time.monotonic() - start, 3),
                           fixtureSha256=original, fixtureFileUnchanged=digest(doc) == original)
+            if not report["fixtureFileUnchanged"]:
+                report.update(result="failed", error="scratch document changed on disk before host exit")
             # Preserve only runner/plugin messages; Rhino may log unrelated plug-in/user details.
             for name in ("bootstrap.txt", "error.txt"):
                 if (request / name).exists():
@@ -100,13 +116,13 @@ def probe(output, timeout, scene):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / ".local/host/probe.json")
-    parser.add_argument("--scene", choices=["load", "render"], default="load")
+    parser.add_argument("--scene", choices=["load", "render", "play", "soak"], default="load")
     parser.add_argument("--timeout", type=float, default=95)
     args = parser.parse_args()
     # Cross-worktree kernel lock; a dead process releases the lock automatically.
     with (Path(tempfile.gettempdir()) / ("line-cs-host-%s.lock" % os.getuid())).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return 0 if probe(args.output.resolve(), args.timeout, args.scene) else 1
+        return 0 if probe(args.output.resolve(), max(args.timeout, 1900) if args.scene == "soak" else args.timeout, args.scene) else 1
 
 
 if __name__ == "__main__":

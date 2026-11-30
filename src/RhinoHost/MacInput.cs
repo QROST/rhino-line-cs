@@ -1,0 +1,26 @@
+using System.Runtime.InteropServices;
+using LineCs.Contracts;
+
+namespace LineCs.RhinoHost;
+
+internal static class MacInput
+{
+    static MacInput()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(MacInput).Assembly, (name, assembly, _) =>
+            name == "linecsinput" ? NativeLibrary.Load(Path.Combine(
+                Path.GetDirectoryName(assembly.Location)!, "liblinecsinput.dylib")) : 0);
+    }
+
+    [DllImport("linecsinput", EntryPoint = "linecs_input_begin")] internal static extern int Begin();
+    [DllImport("linecsinput", EntryPoint = "linecs_input_end")] internal static extern void End();
+    [DllImport("linecsinput", EntryPoint = "linecs_input_status")] internal static extern int Status();
+    [DllImport("linecsinput", EntryPoint = "linecs_input_read")]
+    private static extern void Read(out int buttons, out double dx, out double dy);
+
+    internal static InputCommand Consume()
+    {
+        Read(out var buttons, out var dx, out var dy);
+        return new((Buttons)buttons, (float)(-dx * .003), (float)(-dy * .003));
+    }
+}

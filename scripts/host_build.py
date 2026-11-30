@@ -29,9 +29,9 @@ def build():
     archive = OUT / build_id
     archive.mkdir(parents=True, exist_ok=True)
     subprocess.run(["dotnet", "build", "src/RhinoHost/RhinoHost.csproj", "-c", "Release", "-o", str(archive),
-                    "-p:LineCsBuildId=" + build_id, "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
+                    "-p:LineCsBuildId=" + build_id, "-m:1", "-nr:false", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
     inspector = ROOT / "tests/HostFingerprint/HostFingerprint.csproj"
-    subprocess.run(["dotnet", "build", str(inspector), "-c", "Release", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
+    subprocess.run(["dotnet", "build", str(inspector), "-c", "Release", "-m:1", "-nr:false", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
     pe = archive / PLUGIN
     mvid = subprocess.check_output(["dotnet", str(inspector.parent / "bin/Release/net8.0/HostFingerprint.dll"),
                                     str(pe)], text=True).strip()

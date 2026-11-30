@@ -1,0 +1,208 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using UITimer = Eto.Forms.UITimer;
+using LineCs.Contracts;
+using LineCs.GameCore;
+using Rhino;
+using Rhino.Commands;
+using Rhino.Display;
+using Rhino.DocObjects;
+using Rhino.Geometry;
+
+namespace LineCs.RhinoHost;
+
+internal sealed class PlaySession : IDisposable
+{
+    internal static PlaySession? Current { get; private set; }
+    private readonly RhinoDoc document;
+    private readonly RhinoView view;
+    private readonly Guid viewportId;
+    private readonly ViewportInfo saved;
+    private readonly Point3d savedTarget;
+    private readonly bool grid, axes, worldAxes;
+    private readonly GameSession game;
+    private readonly WorldConduit conduit;
+    private readonly FixedTickClock clock = new();
+    private readonly UITimer timer = new() { Interval = 1.0 / 60 };
+    private long previous;
+    private bool inPulse, disposed, paused;
+    internal RenderSnapshot Snapshot => game.Snapshot;
+    internal bool Paused => paused;
+    internal long DroppedTicks { get; private set; }
+    internal long SimulatedTicks { get; private set; }
+    internal long SimulationCpuTicks { get; private set; }
+    internal long ScenePasses => conduit.ScenePasses;
+
+    private PlaySession(RhinoDoc document)
+    {
+        this.document = document;
+        view = document.Views.ActiveView ?? throw new InvalidOperationException("Select a modeling view.");
+        if (view is RhinoPageView) throw new InvalidOperationException("Select a model viewport.");
+        var vp = view.ActiveViewport;
+        viewportId = vp.Id;
+        saved = new ViewportInfo(vp);
+        savedTarget = vp.CameraTarget;
+        grid = vp.ConstructionGridVisible;
+        axes = vp.ConstructionAxesVisible;
+        worldAxes = vp.WorldAxesVisible;
+        game = TrainingArena.Create();
+        var scene = game.Definition.Scene;
+        conduit = new WorldConduit(document.RuntimeSerialNumber, viewportId, scene.VisibleEdges, scene.DepthMesh);
+    }
+
+    internal static PlaySession Start(RhinoDoc doc)
+    {
+        if (!OperatingSystem.IsMacOS()) throw new PlatformNotSupportedException("The input adapter requires macOS.");
+        if (Current != null) throw new InvalidOperationException("A Line CS session is already open.");
+        var s = new PlaySession(doc);
+        try
+        {
+            if (MacInput.Begin() == 0) throw new InvalidOperationException("Activate the Rhino document window and retry.");
+            var vp = s.view.ActiveViewport;
+            vp.ChangeToPerspectiveProjection(true, 35);
+            vp.ConstructionGridVisible = vp.ConstructionAxesVisible = vp.WorldAxesVisible = false;
+            s.conduit.Publish(s.Snapshot);
+            s.conduit.Enabled = true;
+            s.ApplyCamera();
+            RhinoDoc.CloseDocument += s.OnClose;
+            RhinoDoc.ActiveDocumentChanged += s.OnChangeDocument;
+            s.timer.Elapsed += s.Pulse;
+            s.previous = Stopwatch.GetTimestamp();
+            Current = s;
+            s.timer.Start();
+            s.view.Redraw();
+            return s;
+        }
+        catch { s.Dispose(); throw; }
+    }
+
+    private void OnClose(object? sender, DocumentEventArgs e)
+    {
+        if (e.DocumentSerialNumber == document.RuntimeSerialNumber) Dispose();
+    }
+
+    private void OnChangeDocument(object? sender, DocumentEventArgs e)
+    {
+        if (e.DocumentSerialNumber != document.RuntimeSerialNumber) Pause();
+    }
+
+    private void Pause()
+    {
+        if (disposed || paused) return;
+        paused = true;
+        MacInput.End();
+        clock.Reset();
+        RhinoApp.WriteLine("Line CS paused. Use LineCsResume to capture input again or LineCsStop to exit.");
+    }
+
+    internal bool Resume(RhinoDoc doc)
+    {
+        if (!paused || disposed || doc.RuntimeSerialNumber != document.RuntimeSerialNumber ||
+            doc.Views.ActiveView?.ActiveViewport.Id != viewportId || MacInput.Begin() == 0) return false;
+        previous = Stopwatch.GetTimestamp();
+        clock.Reset();
+        paused = false;
+        return true;
+    }
+
+    private void Pulse(object? sender, EventArgs args)
+    {
+        if (disposed || inPulse || paused) return;
+        inPulse = true;
+        try
+        {
+            int status = MacInput.Status();
+            if (status < 0) { Dispose(); return; }
+            if (status == 0 || document.Views.ActiveView?.ActiveViewport.Id != viewportId) { Pause(); return; }
+            long now = Stopwatch.GetTimestamp();
+            var step = clock.Advance(Stopwatch.GetElapsedTime(previous, now), () => game.Step(MacInput.Consume()));
+            previous = now;
+            SimulatedTicks += step.ExecutedTicks;
+            DroppedTicks += step.DroppedTicks;
+            SimulationCpuTicks += Stopwatch.GetTimestamp() - now;
+            if (step.ExecutedTicks == 0) return;
+            ApplyCamera();
+            conduit.Publish(game.Snapshot);
+            view.Redraw();
+        }
+        catch (Exception e)
+        {
+            Dispose();
+            RhinoApp.WriteLine("Line CS session stopped: " + e.Message);
+        }
+        finally { inPulse = false; }
+    }
+
+    private void ApplyCamera()
+    {
+        var s = game.Snapshot;
+        var a = s.Actors.First(actor => actor.Id == s.LocalActorId);
+        var eye = WorldConduit.ToPoint(a.Center) + Vector3d.ZAxis * (a.Posture == Stance.Crouch ? 10 : 22);
+        var look = new Vector3d(Math.Cos(s.Pitch) * Math.Cos(a.Yaw),
+            Math.Cos(s.Pitch) * Math.Sin(a.Yaw), Math.Sin(s.Pitch));
+        var vp = view.ActiveViewport;
+        vp.SetCameraLocations(eye + look * 128, eye);
+        vp.CameraUp = Vector3d.ZAxis;
+    }
+
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        if (ReferenceEquals(this, Current)) Current = null;
+        timer.Stop();
+        timer.Elapsed -= Pulse;
+        RhinoDoc.CloseDocument -= OnClose;
+        RhinoDoc.ActiveDocumentChanged -= OnChangeDocument;
+        try { MacInput.End(); }
+        finally
+        {
+            conduit.Dispose();
+            try
+            {
+                if (RhinoView.FromRuntimeSerialNumber(view.RuntimeSerialNumber) is { } live &&
+                    live.ActiveViewport.Id == viewportId)
+                {
+                    var vp = live.ActiveViewport;
+                    vp.SetViewProjection(saved, false);
+                    vp.SetCameraTarget(savedTarget, false);
+                    vp.ConstructionGridVisible = grid;
+                    vp.ConstructionAxesVisible = axes;
+                    vp.WorldAxesVisible = worldAxes;
+                    live.Redraw();
+                }
+            }
+            finally { saved.Dispose(); timer.Dispose(); }
+        }
+    }
+}
+
+[Guid("6969B7E6-5465-466C-934A-31C46CCD4A83")]
+public sealed class PlayCommand : Command
+{
+    public override string EnglishName => "LineCsPlay";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    {
+        try { PlaySession.Start(doc); RhinoApp.WriteLine("Grid Yard: WASD, mouse, click, Space jump, C crouch, E use, Esc exit."); return Result.Success; }
+        catch (Exception e) { RhinoApp.WriteLine(e.Message); return Result.Failure; }
+    }
+}
+
+[Guid("255A0AB9-649A-47C7-A54D-AE9F8AF105DB")]
+public sealed class ResumeCommand : Command
+{
+    public override string EnglishName => "LineCsResume";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode) =>
+        PlaySession.Current?.Resume(doc) == true ? Result.Success : Result.Nothing;
+}
+
+[Guid("77842CCF-49F3-4F58-8B72-7CD47075626D")]
+public sealed class StopCommand : Command
+{
+    public override string EnglishName => "LineCsStop";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    {
+        PlaySession.Current?.Dispose();
+        return Result.Success;
+    }
+}
