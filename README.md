@@ -2,6 +2,17 @@
 
 独立的离线 Rhino 原生视口游戏子项目。首版按 GoldSrc CS 1.6 的经典 fy_iceworld 与 de_dust2 两张经过指纹核对的地图组织。先交付 Iceworld 的 1 名玩家与 9 个 Bot，再交付 Dust2 高程通行及 A/B 游戏目标。合成场景使用独立名称。
 
+## 运行与复测
+
+先按[本机构建与游玩说明](docs/build-and-play.md)取得固定地图与 Mac 预览包。在 Rhino 模型视口输入 `LineCsIceworld` 或 `LineCsDust2` 后选择匹配的 BSP。`LineCsPlay` 可直接打开随包的 Grid Yard。实际测试身份由 `LineCsHostProbe` 打印。
+
+- [地图的版本选择与布局核验](docs/maps.md)
+- [已落盘并逐 tick 校验的实图回放](evidence/map-replays.json)
+- [Dust2 角色走过的高差与 A/B 通路](evidence/maps-dust2-geometry.json)
+- [Dust2 普通对局和两爆点边界测试](evidence/dust2-scenarios-headless.json)
+- [真实 Rhino 验证与复现方式](docs/host-runner.md)
+- [远程委托用量、失败与各次耗时](evidence/remote-delegation.json)
+
 ## 首版合同与任务
 
 | 包 | 依赖 | 写入负责人及范围 | 验收门 |
