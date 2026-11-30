@@ -90,7 +90,7 @@ public sealed partial class GameSession
             if (m.Route.Length > 1) events.Add(new MatchEvent("bot-route", id));
             if (m.Route.IsEmpty) m.Patrol++;
         }
-        while (m.Index < m.Route.Length && Reached(center, m.Route[m.Index].Center)) m.Index++;
+        while (m.Index < m.Route.Length && actor.Motion.Grounded && Reached(center, m.Route[m.Index].Center)) m.Index++;
         if (m.Index == m.Route.Length)
         {
             if (objective.Goal == null && actor.Ammo > 0 && Reached(center, goal.Value))
@@ -183,5 +183,5 @@ public sealed partial class GameSession
     private static Vector3 StandingCenter(CharacterState motion) =>
         motion.Center + Vector3.UnitZ * (CharacterShapeProfile.GoldSrc.StandHalfHeight - CharacterShapeProfile.GoldSrc.HalfHeight(motion.Posture));
     private static bool Reached(Vector3 current, Vector3 target) =>
-        MathF.Abs(current.Z - target.Z) < 3 && new Vector2(current.X - target.X, current.Y - target.Y).LengthSquared() <= 16;
+        MathF.Abs(current.Z - target.Z) <= 2 && new Vector2(current.X - target.X, current.Y - target.Y).LengthSquared() <= 0.1f * 0.1f;
 }

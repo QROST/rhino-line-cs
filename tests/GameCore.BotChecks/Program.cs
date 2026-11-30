@@ -3,6 +3,7 @@ using LineCs.Contracts;
 using LineCs.GameCore;
 using LineCs.Movement;
 using LineCs.Navigation;
+using LineCs.Objective;
 
 static void Check(bool v, string msg) { if (!v) throw new Exception(msg); }
 static InputCommand Demo(int i) => new((i < 12 ? Buttons.Forward : Buttons.None) | Buttons.Fire, 0, 0);
@@ -64,6 +65,26 @@ for (int i = 0; i < 200 && !pickup; i++)
 }
 Check(recovered && pickup, "recover and replan after blocked route opens");
 Console.WriteLine("PASS stalled actor recovers, replans and reaches item");
+// A narrow authored interaction region exposes navigation that stops several units short.
+var exactWorld = new BoxWorld([floor]);
+var exactSites = new[] { new SiteTarget("A",new(1.37f,0,36)), new SiteTarget("B",new(10.25f,80,36)) };
+string? AtExact(Vector3 point)
+{
+    foreach (var s in exactSites) if (Vector3.DistanceSquared(point,s.Center) < 0.02f) return s.Name;
+    return null;
+}
+var exactMap = BotFixture(exactWorld,new([],[])) with
+{
+    Spawns = [new(Team.CT,new(198,104,36),0), new(Team.T,new(-96,0,36),0)],
+    Pickups = [], Demolition = new DemolitionSetup(new string('A',64),[.. exactSites],AtExact,new ObjectiveProfile(200,2,90,30,20,24,36),1)
+};
+var exactGame = new GameSession(exactMap,0);
+for (int i=0; i<80 && exactGame.ObjectiveState!.Phase==DevicePhase.Carried; i++) exactGame.Step(default);
+Check(exactGame.ObjectiveState is { Phase:DevicePhase.Planted, Site:"A" }
+    && Vector3.Distance(exactGame.Snapshot.Actors[1].Center,exactSites[0].Center) <= 0.1f,
+    "the bot must take the final fractional step");
+Console.WriteLine("PASS precise waypoint arrival permits interaction inside a narrow volume");
+
 sealed class SwitchWorld(ICollision open, ICollision shut) : ICollision
 {
     public bool Blocked { get; set; }
