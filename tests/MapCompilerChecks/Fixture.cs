@@ -4,7 +4,7 @@ using System.Text;
 // Authored from primitive boxes and polygons. No commercial map bytes or layout.
 internal static class Fixture
 {
-    internal static byte[] Create(string brushClass = "func_bomb_target")
+    internal static byte[] Create(string brushClass = "func_bomb_target", string brushFields = "", string extraEntities = "")
     {
         byte[][] lumps = Enumerable.Range(0, 15).Select(_ => Array.Empty<byte>()).ToArray();
         byte[] Pack(Action<BinaryWriter> emit)
@@ -16,7 +16,7 @@ internal static class Fixture
         }
         static void Vec(BinaryWriter w, Vector3 p) { w.Write(p.X); w.Write(p.Y); w.Write(p.Z); }
         lumps[0] = Encoding.ASCII.GetBytes("{\"classname\" \"worldspawn\"}\n{\"classname\" \"" + brushClass +
-            "\" \"model\" \"*1\" \"origin\" \"32 32 0\"}\n{\"classname\" \"info_player_start\" \"origin\" \"32 32 36\"}\0");
+            "\" \"model\" \"*1\" \"origin\" \"32 32 0\"" + (brushFields.Length == 0 ? "" : " " + brushFields) + "}\n{\"classname\" \"info_player_start\" \"origin\" \"32 32 36\"}" + extraEntities + "\0");
         var planes = new List<(Vector3 Normal, float Offset)>();
         List<(int Plane, short Front, short Back)> nodes = new(), clips = new();
         int Add(List<(int, short, short)> cuts, Vector3 normal, float offset, int front, int back)

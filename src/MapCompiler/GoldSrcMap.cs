@@ -11,16 +11,21 @@ public sealed class GoldSrcMap
     public ImmutableArray<MapEntity> Entities { get; }
     public ImmutableArray<MapEntity> TriggerVolumes { get; }
     public ImmutableArray<MapEntity> DeferredBrushModels { get; }
+    public ImmutableArray<MapEntity> VisualOnlyBrushes { get; }
+    public ImmutableArray<MapEntity> RoundEndBreakables { get; }
     private readonly BspCollision collision;
 
     private GoldSrcMap(SceneGeometry geometry, BspCollision collision, ImmutableArray<MapEntity> entities,
-        ImmutableArray<MapEntity> triggers, ImmutableArray<MapEntity> deferred)
+        ImmutableArray<MapEntity> triggers, ImmutableArray<MapEntity> deferred,
+        ImmutableArray<MapEntity> visualOnly, ImmutableArray<MapEntity> roundEndBreakables)
     {
         Geometry = geometry;
         this.collision = collision;
         Entities = entities;
         TriggerVolumes = triggers;
         DeferredBrushModels = deferred;
+        VisualOnlyBrushes = visualOnly;
+        RoundEndBreakables = roundEndBreakables;
     }
 
     public bool InsideTrigger(int index, Vector3 point)
@@ -54,11 +59,27 @@ public sealed class GoldSrcMap
         var solids = new List<Brush> { new(0, Vector3.Zero) };
         var triggers = ImmutableArray.CreateBuilder<MapEntity>();
         var deferred = ImmutableArray.CreateBuilder<MapEntity>();
+        var visualOnly = ImmutableArray.CreateBuilder<MapEntity>();
+        var breakables = ImmutableArray.CreateBuilder<MapEntity>();
+        // Only bomb-site completion targets qualify as solid, round-long scenery.
+        var roundEndTargets = entities.Where(e => e.ClassName == "func_bomb_target")
+            .Select(e => e.Properties.GetValueOrDefault("target", "")).Where(s => s.Length > 0).ToHashSet();
+        roundEndTargets.ExceptWith(entities.Where(e => e.ClassName != "func_bomb_target")
+            .Select(e => e.Properties.GetValueOrDefault("target", "")));
         foreach (var entity in entities.Where(e => e.Model.HasValue))
         {
-            if (IsTrigger(entity.ClassName) && !HasRotation(entity)) triggers.Add(entity);
-            else if (entity.ClassName == "func_wall" && !HasRotation(entity))
+            if (HasRotation(entity)) { deferred.Add(entity); continue; }
+            if (IsTrigger(entity.ClassName)) triggers.Add(entity);
+            else if (entity.ClassName == "func_illusionary") visualOnly.Add(entity);
+            else if (entity.ClassName == "func_wall")
                 solids.Add(new Brush(entity.Model!.Value, entity.Origin));
+            else if (entity.ClassName == "func_breakable" && roundEndTargets.Contains(
+                entity.Properties.GetValueOrDefault("targetname", "")) && int.TryParse(
+                entity.Properties.GetValueOrDefault("spawnflags", ""), out int flags) && (flags & 1) != 0)
+            {
+                solids.Add(new Brush(entity.Model!.Value, entity.Origin));
+                breakables.Add(entity);
+            }
             else deferred.Add(entity);
         }
         Plane[] planes = reader.Planes();
@@ -66,10 +87,12 @@ public sealed class GoldSrcMap
         var edges = new List<Edge>();
         var triangles = new List<Triangle>();
         var floors = new List<Vector3>();
-        ExtractGeometry(reader, models, planes, solids, edges, triangles, floors);
+        var decorations = visualOnly.Select(e => new Brush(e.Model!.Value,e.Origin)).ToArray();
+        ExtractGeometry(reader, models, planes, solids, decorations, edges, triangles, floors);
         var geometry = new SceneGeometry(identity, edges.ToImmutableArray(), triangles.ToImmutableArray(),
             collision, MakeNavigation(floors, collision));
-        return new GoldSrcMap(geometry, collision, entities, triggers.ToImmutable(), deferred.ToImmutable());
+        return new GoldSrcMap(geometry, collision, entities, triggers.ToImmutable(), deferred.ToImmutable(),
+            visualOnly.ToImmutable(), breakables.ToImmutable());
     }
 
     private static bool IsTrigger(string name) => name.StartsWith("trigger_", StringComparison.Ordinal)
@@ -80,7 +103,7 @@ public sealed class GoldSrcMap
         e.Properties.TryGetValue("angles", out string? a) && a != "0 0 0" ||
         e.Properties.TryGetValue("angle", out string? yaw) && yaw != "0";
 
-    private static void ExtractGeometry(BspReader reader, Model[] models, Plane[] planes, List<Brush> solids,
+    private static void ExtractGeometry(BspReader reader, Model[] models, Plane[] planes, List<Brush> solids, Brush[] decorations,
         List<Edge> edges, List<Triangle> triangles, List<Vector3> floors)
     {
         Vector3[] vertices = reader.Vertices();
@@ -89,7 +112,7 @@ public sealed class GoldSrcMap
         int[] surf = reader.SurfEdges();
         foreach (var model in models) BspReader.CheckRange(model.FirstFace, model.Faces, faces.Length, "model faces");
         var adjacency = new Dictionary<Edge, (Vector3 Normal, bool Forward, bool Seam, bool Crease)>();
-        foreach (var brush in solids)
+        foreach (var brush in solids.Concat(decorations))
         {
             Model model = models[brush.Model];
             for (int f = model.FirstFace; f < model.FirstFace + model.Faces; f++)
@@ -135,7 +158,7 @@ public sealed class GoldSrcMap
                     if (winding == 0) continue;
                     triangles.Add(winding > 0 ? new Triangle(loop[0], a, b) : new Triangle(loop[0], b, a));
                 }
-                if (normal.Z >= CharacterShapeProfile.GoldSrc.WalkableNormalZ)
+                if (normal.Z >= CharacterShapeProfile.GoldSrc.WalkableNormalZ && solids.Contains(brush))
                     floors.Add(sum / loop.Length);
             }
         }

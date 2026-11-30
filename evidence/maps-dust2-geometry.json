@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "category": "pinned-real-map-headless",
+  "environment": {
+    "codeCommit": "cb558e184bc70fdec8766dd35b9b60ccbf218ddc",
+    "sdk": "8.0.129",
+    "os": "27.3",
+    "architecture": "arm64",
+    "fieldCheckAssemblySha256": "7733935b4e1fadee04e3e96e6ecbf80691ec5894b721e73c95c1147340af197f"
+  },
+  "compile": {
+    "schema": 1,
+    "Identity": {
+      "Name": "de_dust2",
+      "Source": "pinned local copy",
+      "Version": "CS 1.6",
+      "Bytes": 2057288,
+      "Sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+    },
+    "collisionSha256": "7d2b50b2ce5f5e7e5eaf21476790355dfaf81b67a86cf21ee417aefc321bfd21",
+    "dialect": "GoldSrc BSP v30",
+    "coordinateSystem": "native X/Y/Z-up, unit scale 1",
+    "visibleEdges": 7827,
+    "depthTriangles": 12680,
+    "candidateWaypoints": 623,
+    "candidateDirectedLinks": 2878,
+    "controllerVerifiedLinks": 0,
+    "entities": {
+      "worldspawn": 1,
+      "light_environment": 1,
+      "func_breakable": 10,
+      "func_illusionary": 28,
+      "light": 11,
+      "func_bomb_target": 2,
+      "func_buyzone": 2,
+      "info_player_start": 20,
+      "info_player_deathmatch": 20,
+      "info_target": 3,
+      "trigger_camera": 3
+    },
+    "visualOnlyBrushes": 28,
+    "roundEndBreakables": 10,
+    "triggers": [
+      {
+        "ClassName": "func_bomb_target",
+        "Model": 16
+      },
+      {
+        "ClassName": "func_buyzone",
+        "Model": 29
+      },
+      {
+        "ClassName": "func_buyzone",
+        "Model": 30
+      },
+      {
+        "ClassName": "func_bomb_target",
+        "Model": 42
+      }
+    ],
+    "deferredBrushes": []
+  },
+  "headless": {
+    "mapSha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+    "collisionSha256": "7d2b50b2ce5f5e7e5eaf21476790355dfaf81b67a86cf21ee417aefc321bfd21",
+    "visibleEdges": 7827,
+    "depthTriangles": 12680,
+    "waypoints": 623,
+    "candidateDirectedLinks": 2878,
+    "verifiedDirectedLinks": 2866,
+    "blockedSpawns": 0,
+    "groundedSpawns": 40,
+    "unattachedSpawns": 0,
+    "attachedSpawns": 40,
+    "attachedOpposingSpawnPairs": 400,
+    "mutuallyReachableOpposingSpawnPairs": 0,
+    "armouryCount": 0,
+    "armouriesWithFloorBelow": 0,
+    "minArmouryPointToSurfaceDistance": null,
+    "maxArmouryPointToSurfaceDistance": null,
+    "triggerVolumes": 4,
+    "deferredBrushes": 0,
+    "visualOnlyBrushes": 28,
+    "roundEndBreakables": 10
+  },
+  "rhinoAcceptance": null
+}

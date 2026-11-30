@@ -20,7 +20,7 @@ internal sealed class BspCollision : ICollision, ICollisionIdentity
     {
         // Version covers solid-brush policy, hull selection and contact tolerances.
         CollisionSha256 = Convert.ToHexString(SHA256.HashData(
-            Encoding.ASCII.GetBytes("goldsrc-v30-hulls-2:" + fileSha256))).ToLowerInvariant();
+            Encoding.ASCII.GetBytes("goldsrc-v30-hulls-3:" + fileSha256))).ToLowerInvariant();
         this.models = models;
         this.planes = planes;
         this.solids = solids;
