@@ -102,3 +102,14 @@ for (int i = 0; i < 3; i++) tie.Step(default);
 tie.Step(new InputCommand(Buttons.Fire,0,0));
 Check(tie.ObjectiveState!.Result == RoundResult.CTElimination && tie.ObjectiveState.FuseDeadline == null, "lethal game hit precedes plant completion on same tick");
 Console.WriteLine("PASS same-tick lethal hit interrupts final plant step");
+
+
+var rotating = new GameSession(Map([Spawn(Team.T,-80),Spawn(Team.CT,220),Spawn(Team.T,-60),Spawn(Team.T,-100)],2,
+    slow with { RoundTicks=1 }),1);
+foreach (var next in new[] { 2,3,0,2 })
+{
+    Check(rotating.ObjectiveState!.Carrier == next && rotating.Snapshot.ObjectiveHud.Contains($"#{next}"), "stable T carrier rotation");
+    int oldRound = rotating.Snapshot.Round;
+    while (rotating.Snapshot.Round == oldRound) rotating.Step(default);
+}
+Console.WriteLine("PASS round carrier rotates across T players in stable roster order");
