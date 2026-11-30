@@ -11,3 +11,26 @@ python3 scripts/package.py
 第一条会执行每个无界面测试项目，输出包含耗时、构建/运行退出码、测试程序集摘要和控制台记录的 .local/headless.json。第二条将 .rhp、依赖库和构建清单写到 .local/host/<buildID>/。第三条在 .local/packages/ 生成可安装的 Mac Yak 预览包和逐文件摘要。校验包的 SHA-256 后可将 .yak 拖入 Rhino，或解压到同一文件夹，在 PlugInManager 中选择该文件夹内的 LineCs.RhinoHost.rhp。所有伴随的 DLL 与 dylib 应保持在同一目录。启动前可用 LineCsHostProbe 查看加载身份。宿主复核步骤见 host-runner.md。
 
 原型默认练习场为 Grid Yard。地图只读导入流程见 maps.md；独立规则、固定步长与回放见 core.md 和 objective.md。
+
+## 游玩
+
+在普通模型视口输入以下 Rhino 命令。命令接受本地文件选择，并在进入前比对固定 SHA-256。
+
+| 命令 | 结果 |
+|---|---|
+| LineCsPlay | 立即开始 Grid Yard 合成练习局 |
+| LineCsIceworld | 选择 fy_iceworld.bsp，开始 5 对 5 地面拾取回合 |
+| LineCsDust2 | 选择 de_dust2.bsp，开始 5 对 5 爆破回合 |
+| LineCsResume | 失焦或菜单暂停后，在原文档与视口重新捕获输入 |
+| LineCsStop 或 Esc | 停止游戏并恢复视口与指针 |
+
+WASD 移动，移动鼠标连续转向，左键开火，空格跳跃，C 蹲伏。E 持续互动，松开会中断安放或拆除。失焦或菜单会释放鼠标并清除按键。Iceworld 的当前 profile 将地图原有 24 个装备位映射为同一种虚拟步枪。Dust2 发放初始弹药并让双方使用独立回合目标。结束后会自动重开。
+
+无界面核心测试不需要 BSP。实图检查需要本机地图。用以下命令以真实地图路径复测完整对局、导航或 Rhino 切换。field check 的后三个参数是来源说明、版本和固定 SHA-256，实际值见 evidence/maps-iceworld.json 与 docs/maps.md。
+
+```sh
+dotnet run -c Release --project tools/MapRun -- fy_iceworld "/path/to/fy_iceworld.bsp"
+dotnet run -c Release --project tools/MapRun -- de_dust2 "/path/to/de_dust2.bsp"
+dotnet run -c Release --project tests/MapCompilerFieldCheck -- "/path/to/de_dust2.bsp" "local copy" "CS 1.6" 15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286
+LINECS_ICEWORLD_BSP="/path/to/fy_iceworld.bsp" LINECS_DUST2_BSP="/path/to/de_dust2.bsp" python3 scripts/host_probe.py --scene maps --timeout 300
+```

@@ -1,0 +1,229 @@
+{
+  "source": "LocalLLM remote delegation gateway; usage is provider-reported; null means unknown",
+  "tasks": 8,
+  "providerAttempts": 13,
+  "gatewayFallbacks": 5,
+  "complete": 0,
+  "knownInput": 9700,
+  "knownOutput": 21515,
+  "unknownUsageAttempts": 5,
+  "incrementalCost": null,
+  "requests": [
+    {
+      "batch": 1,
+      "id": "rhcs-1130-foundation-1",
+      "task": "Propose five precise acceptance checks for a fixed-tick C# offline game replay with value snapshots and deterministic event ties. Include one stall case.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/grok-4.7",
+          "status": "failed",
+          "error": "provider_unavailable",
+          "elapsedSeconds": 166.212,
+          "queueSeconds": 164.573,
+          "usage": null
+        },
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 127.535,
+          "queueSeconds": 96.276,
+          "usage": {
+            "prompt_tokens": 998,
+            "completion_tokens": 3261,
+            "total_tokens": 4259
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 1,
+      "id": "rhcs-1130-foundation-2",
+      "task": "Propose five independent synthetic BSP v30 geometry assertions for GoldSrc face boundary vs triangulation, submodel triggers and signed surfedges. Brief.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/grok-4.7",
+          "status": "failed",
+          "error": "provider_unavailable",
+          "elapsedSeconds": 166.971,
+          "queueSeconds": 165.686,
+          "usage": null
+        },
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 170.244,
+          "queueSeconds": 117.201,
+          "usage": {
+            "prompt_tokens": 996,
+            "completion_tokens": 3645,
+            "total_tokens": 4641
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 1,
+      "id": "rhcs-1130-foundation-3",
+      "task": "Review Rhino 8 Mac viewport test evidence design: assembly id plus file hash, state restoration, and callback vs presented frames. Give four likely false passes.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 262.563,
+          "queueSeconds": 227.055,
+          "usage": {
+            "prompt_tokens": 1004,
+            "completion_tokens": 3220,
+            "total_tokens": 4224
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 1,
+      "id": "rhcs-1130-foundation-4",
+      "task": "Design compact tabular tests for a fictional CS-style in-game two-team timer objective: interruption, holder removal, site eligibility, same-tick outcomes and fresh round. Rules testing only.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/grok-4.7",
+          "status": "failed",
+          "error": "provider_unavailable",
+          "elapsedSeconds": 104.597,
+          "queueSeconds": 99.381,
+          "usage": null
+        },
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 190.701,
+          "queueSeconds": 149.461,
+          "usage": {
+            "prompt_tokens": 1016,
+            "completion_tokens": 4122,
+            "total_tokens": 5138
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 2,
+      "id": "rhcs-1130-motion-review-1",
+      "task": "Test the edge semantics of the synthetic collision algorithm below. Give a failing concrete floor, wall or staircase trace if it exists. Under 180 words.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/grok-4.7",
+          "status": "failed",
+          "error": "provider_unavailable",
+          "elapsedSeconds": 3.21,
+          "queueSeconds": 1.067,
+          "usage": null
+        },
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 121.703,
+          "queueSeconds": 39.435,
+          "usage": {
+            "prompt_tokens": 1420,
+            "completion_tokens": 1879,
+            "total_tokens": 3299
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 2,
+      "id": "rhcs-1130-motion-review-2",
+      "task": "Independently review first-pass slope and step solver design. Identify a practically testable ambiguity, with inputs and expected result. Under 180 words.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/grok-4.7",
+          "status": "failed",
+          "error": "provider_unavailable",
+          "elapsedSeconds": 1.589,
+          "queueSeconds": 0,
+          "usage": null
+        },
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 83.23,
+          "queueSeconds": 23.119,
+          "usage": {
+            "prompt_tokens": 1399,
+            "completion_tokens": 1111,
+            "total_tokens": 2510
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 3,
+      "id": "rhcs-1130-map-source-1",
+      "task": "What provenance can be stated from two independently listed CS1.6 map distributions and a locally measured BSP hash? Identify one missing test for claiming byte identity to Steam distribution in three lines.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 62.787,
+          "queueSeconds": 21.944,
+          "usage": {
+            "prompt_tokens": 1503,
+            "completion_tokens": 3199,
+            "total_tokens": 4702
+          }
+        }
+      ],
+      "incrementalCost": null
+    },
+    {
+      "batch": 3,
+      "id": "rhcs-1130-map-source-2",
+      "task": "Review variant selection for a legacy downloadable game map: name one practical cross-source comparison, one assertion about map entities and one reporting limit; keep it brief.",
+      "status": "failed",
+      "error": "unexpected_finish_reason",
+      "attempts": [
+        {
+          "model": "remote/claude-opus-5-5",
+          "status": "failed",
+          "error": "unexpected_finish_reason",
+          "elapsedSeconds": 22.023,
+          "queueSeconds": 11.638,
+          "usage": {
+            "prompt_tokens": 1364,
+            "completion_tokens": 1078,
+            "total_tokens": 2442
+          }
+        }
+      ],
+      "incrementalCost": null
+    }
+  ]
+}

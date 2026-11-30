@@ -1,0 +1,16 @@
+{
+  "category": "map-source-verification",
+  "utc": "2026-11-30T14:48:46.055594+00:00",
+  "name": "de_dust2.bsp",
+  "version": "CS 1.6 / GoldSrc v30, community-served copy",
+  "binarySource": "https://fastdlcf.gamesphere.rs/cstrike/maps/de_dust2.bsp",
+  "secondBinarySource": "https://downloads.sourceforge.net/project/cscscs/maps/de_dust2.bsp",
+  "independentCatalog": "https://counter-strike-boost.com/en/map/de_dust2",
+  "bytes": 2057288,
+  "sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+  "sha1": "3fdf3ac2cdf46fa3d3659019a6306ef9f6cfae70",
+  "bothDownloadsByteIdentical": true,
+  "catalogFullSha256Matches": true,
+  "valveDepotByteComparison": null,
+  "resource": "map bytes stored only in ignored local cache"
+}
