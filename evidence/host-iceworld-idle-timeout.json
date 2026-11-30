@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "b8063ef1d479e5a17c026e0d8c542510ed1f878e",
+    "buildId": "b8063ef1d479e5a17c026e0d8c542510ed1f878e-8483e45ee973cffb51a4",
+    "mvid": "63360b7d-45b7-4fe1-b0d2-8e24a6cbebba",
+    "artifactSha256": "5697aff7037a51b2385fab83dd86dea9a60919318dc4160e169b68575fe0d9d5",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a",
+    "runtimeSha256": {
+      "Contracts.deps.json": "ef5c48004106e27b42f79a0dcdd2c88ccd7c0c3b2f1fc2b3a7a548295638a3b9",
+      "Contracts.dll": "c42cabdc1d19521eca18ce14b21a188707c2df9ab0be419243c3d5ad05eba953",
+      "GameCore.deps.json": "48fc319e8bed8191f94fa20bd57338ecdfd9d66ca1bea1655393cfcb20cb166b",
+      "GameCore.dll": "8fbd2bf3d17d172de8a58a65b88492b27d563981a695d03765c5f2bbcf198a36",
+      "LineCs.RhinoHost.deps.json": "af228b2ef6e4e9bedc060e4617e9288fb6e22655acf8105b571a17228a195658",
+      "LineCs.RhinoHost.rhp": "5697aff7037a51b2385fab83dd86dea9a60919318dc4160e169b68575fe0d9d5",
+      "MapCompiler.deps.json": "c5fd1f4e3ec961243e2447764223c1470f9eb353ec0db5f0f4cc1df0c06bf8d9",
+      "MapCompiler.dll": "1993f6b4b53629692f53b64acb4504e8e3575f8ee0a37f0cccd7381dfac8820a",
+      "MapPlay.deps.json": "40577ebf153383ae9607ef85b40f8ead14ca0933b3c115e94f8d96edc5c25cc7",
+      "MapPlay.dll": "da8a3fcd4c425f836c0d86dade44b477f2ab43dd46a5026e701bccd46beccba1",
+      "Movement.deps.json": "63254f61ea0fb09efff2d78a14441b7874e0a6bc384e170c3be0fb7df63ecd9c",
+      "Movement.dll": "ce4e4d8a83ba0ecb7237e8e762d4b5262db47f2671b8f2bcc391de6ff0dd1c86",
+      "Navigation.deps.json": "4b540d8ac55ed06c80ed2ddfb67ca3a6ede173d6246ba9d5c9ddee35707d1763",
+      "Navigation.dll": "130afca7afab201e0a492ae49fd98e73456b02fd4265aa09df573383c129dfc0",
+      "liblinecsinput.dylib": "52b46b5d4c94ce779573d8585cf7aedd40429d59cc29db4fc54ae7dd2f1311a7"
+    }
+  },
+  "result": "failed",
+  "started": "2026-11-30T14:45:08.716801+00:00",
+  "error": "host did not write the build receipt before exit/timeout",
+  "hostOccupancySeconds": 117.028,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true
+}

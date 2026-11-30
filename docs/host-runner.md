@@ -7,3 +7,11 @@
 成功或失败收据默认在 `.local/host/probe.json`，可用 `--output <path>` 指定。插件从当前内存程序集读取 build ID 和 MVID，并读取其 Location 的文件哈希；runner 在独立的 PE 读取器中读取基准 MVID。两侧必须匹配，同时检查每次启动的新 nonce、专用进程 PID、真实视口、UI 线程、空文档对象数量和文件指纹。构建目录名包含 Git 提交和源树摘要。收到此收据表示已执行加载探针；玩法、输入及性能各有独立验收门。
 
 手动验证时，加载构建目录下的 `LineCs.RhinoHost.rhp`，运行 `LineCsHostProbe` 可在 Rhino 命令历史中读取 build ID 与 MVID。命令行入口见 [McNeel Mac 启动参数](https://docs.mcneel.com/rhino/8mac/help/en-us/information/startingrhino.htm) 和 [McNeel RhinoCode CLI](https://developer.rhino3d.com/en/guides/scripting/advanced-cli/)。
+
+## 真实宿主情景
+
+`python3 scripts/host_probe.py --scene render` 检查参考遮挡面。用 `--scene play` 检查普通 Cocoa 窗口事件、练习场玩家视口、菜单/焦点通知、20 次进退、错误后清理、关闭专用建模文档。输入事件和通知由同进程夹具投递，物理键鼠另验。每份证据收据描述实际执行的版本与门。
+
+将 `LINECS_ICEWORLD_BSP`、`LINECS_DUST2_BSP` 设为所选本地 BSP 的绝对路径。`--scene maps --timeout 540` 检查两张地图的正常命令、实际画面、完整对局、重开和换图。`--scene soak` 连续执行 30 分钟 Iceworld。输入保持真实会话语义，Esc 可中断；暂时失焦会释放指针并使连续运行门失败。为长跑启用当前测试 PID 的显示与系统防空闲断言，进程退出即释放。锁屏时 runner 会报告桌面不可用。
+
+`--artifact-dir <目录>` 可指定已从本地 Yak 解包的产物及相邻的 `manifest.json`。目前分开记录每次探针的宿主占用、固定模拟 tick、模拟耗时及 CPU 提交耗时。视口绘制回调计数不具备显示帧率的验收含义。待运行的门请以本次 JSON 结果为准。

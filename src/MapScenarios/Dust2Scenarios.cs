@@ -60,6 +60,19 @@ public static class Dust2Scenarios
                     s.Expect(s.State.Result == RoundResult.Defused && s.State.Tick == s.State.FuseDeadline && s.Game.Snapshot.Outcome == "CT",
                         "same-tick defuse/fuse ordering");
                 }, roundTicks:4);
+            RunCase(cases, selected, $"{site.Name}-defuse-release-restart", [ct,t],1,seed,
+                s =>
+                {
+                    s.Step(Buttons.None,3);
+                    s.Step(Buttons.Use,2);
+                    s.Expect(s.State.Progress==2, "CT did not start defusing");
+                    s.Step();
+                    s.Expect(s.State.Progress==0 && s.State.Interactor==null, "release failed to clear defuse interaction");
+                    s.Step(Buttons.Use,4);
+                    s.Expect(s.State.Phase==DevicePhase.Planted && s.State.Progress==4, "old defuse progress leaked");
+                    s.Step(Buttons.Use);
+                    s.Expect(s.State.Result==RoundResult.Defused, "fresh defuse did not complete");
+                }, fuseTicks:14);
             RunCase(cases, selected, $"{site.Name}-death-on-final-plant-tick", [ct,t],1,seed,
                 s =>
                 {
@@ -158,9 +171,9 @@ public static class Dust2Scenarios
     }
 
     private static void RunCase(ImmutableArray<ScenarioCase>.Builder cases, MatchDefinition selected, string name,
-        ImmutableArray<SpawnPoint> roster, int carrier, ulong seed, Action<Driver> work, int roundTicks = 30)
+        ImmutableArray<SpawnPoint> roster, int carrier, ulong seed, Action<Driver> work, int roundTicks = 30, int fuseTicks = 5)
     {
-        var timers = new ObjectiveProfile(roundTicks,3,5,5,3,24,72);
+        var timers = new ObjectiveProfile(roundTicks,3,fuseTicks,5,3,24,72);
         var match = selected with {
             RulesId = $"dust2-scenario-v1/{name}", Spawns = roster, LocalActorId = 0, Pickups = [],
             RuleProfile = selected.Rules with { IntermissionTicks=2, SpawnAmmo=4, ShotDamage=100, BotReactionTicks=3000 },

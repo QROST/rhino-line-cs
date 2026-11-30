@@ -16,7 +16,7 @@ import uuid
 from host_build import APP, RESOURCES, ROOT, build, digest
 
 
-def verify(expected, loaded, nonce, pid):
+def verify(expected, loaded, nonce, pid, scene="load"):
     if not isinstance(loaded, dict) or loaded.get("uiThread") is not True or loaded.get("documentModified") is not False:
         raise ValueError("missing or invalid UI/document flags")
     if type(loaded.get("pid")) is not int or type(loaded.get("documentObjectCount")) is not int:
@@ -28,6 +28,21 @@ def verify(expected, loaded, nonce, pid):
     for field in ("mvid", "artifactSha256", "buildId"):
         if loaded.get(field) != expected[field]:
             raise ValueError("stale or mismatched loaded artifact: " + field)
+    if "managedMvid" in expected:
+        runtime = loaded.get("runtime")
+        if not isinstance(runtime, dict) or "LineCs.RhinoHost.rhp" not in runtime:
+            raise ValueError("missing in-process module fingerprints")
+        for name, identity in runtime.items():
+            if name not in expected["managedMvid"] or identity.get("mvid") != expected["managedMvid"][name] or identity.get("sha256") != expected["runtimeSha256"][name]:
+                raise ValueError("loaded dependency differs: " + name)
+        needed = {
+            "render": {"Contracts.dll"},
+            "play": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll"},
+            "maps": set(expected["managedMvid"]),
+            "iceworld": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll", "MapPlay.dll", "MapCompiler.dll"},
+        }
+        if not needed.get("iceworld" if scene == "soak" else scene, set()).issubset(runtime):
+            raise ValueError("scenario did not load all required modules")
     if loaded.get("nonce") != nonce or loaded.get("pid") != pid or not loaded.get("uiThread"):
         raise ValueError("receipt does not identify the requested host process, document and challenge")
     if loaded.get("documentModified") or loaded.get("documentObjectCount") != 0 or not loaded.get("viewport"):
@@ -65,6 +80,8 @@ def probe(output, timeout, scene, artifact_dir=None):
         (panel_state / "first-run.json").write_text('{"Dismissed":true}')
         env["AHOLO3D_RHINO_STATE_DIR"] = str(panel_state)
         env["LINE_CS_PROBE_SCENE"] = scene
+        if scene == "soak":
+            env["METAL_PERFORMANCE_PER_FRAME_SIGNPOSTS"] = "1"
         if scene in ("play", "soak", "maps", "iceworld"):
             subprocess.run(["xcrun", "clang", "-fobjc-arc", "-dynamiclib", "-framework", "AppKit",
                             "-framework", "CoreGraphics", "-o", str(request / "liblinecstestevents.dylib"),
@@ -73,13 +90,19 @@ def probe(output, timeout, scene, artifact_dir=None):
         start = time.monotonic()
         proc = None
         try:
+            inventory = subprocess.check_output(["/usr/sbin/ioreg", "-n", "Root", "-d1"], text=True)
+            if '"CGSSessionScreenIsLocked"=Yes' in inventory:
+                raise RuntimeError("macOS desktop is locked; unlock to run the interactive Rhino probe")
             running = subprocess.run(["pgrep", "-x", "Rhinoceros"], capture_output=True, text=True)
             if running.returncode != 1 or running.stderr:
                 raise RuntimeError("existing Rhino process or unavailable inventory; close your Rhino or retry when idle")
             with (request / "console.txt").open("w") as console:
-                proc = subprocess.Popen([str(APP / "Contents/MacOS/Rhinoceros"), str(doc), "-nosplash",
+                proc = subprocess.Popen([str(APP / "Contents/MacOS/Rhinoceros"), str(doc), "-nosplash", "-ApplePersistenceIgnoreState", "YES",
                                          "-runscript", '_-RunPythonScript "' + str(bootstrap) + '"'],
                                         env=env, stdout=console, stderr=console)
+                subprocess.Popen(["/usr/bin/caffeinate", "-di", "-w", str(proc.pid)],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                print("Dedicated Rhino PID", proc.pid, "scene", scene, flush=True)
                 while time.monotonic() - start < timeout and proc.poll() is None:
                     if (request / "loaded.json").exists() or (request / "error.txt").exists():
                         break
@@ -88,7 +111,7 @@ def probe(output, timeout, scene, artifact_dir=None):
                     raise RuntimeError("host did not write the build receipt before exit/timeout")
                 loaded = json.loads((request / "loaded.json").read_text())
                 report["loaded"] = loaded
-                verify(expected, loaded, nonce, proc.pid)
+                verify(expected, loaded, nonce, proc.pid, scene)
                 if scene in ("soak", "maps", "iceworld") and not (loaded.get("maps") or {}).get("passed"):
                     raise ValueError("real-map match or document restoration failed")
                 if scene == "play" and not (loaded.get("play") or {}).get("passed"):
@@ -118,7 +141,7 @@ def probe(output, timeout, scene, artifact_dir=None):
             if not report["fixtureFileUnchanged"]:
                 report.update(result="failed", error="scratch document changed on disk before host exit")
             # Preserve only runner/plugin messages; Rhino may log unrelated plug-in/user details.
-            for name in ("bootstrap.txt", "error.txt"):
+            for name in ("bootstrap.txt", "error.txt", "stage.txt"):
                 if (request / name).exists():
                     report[name] = (request / name).read_text()[-1800:]
             output.parent.mkdir(parents=True, exist_ok=True)
@@ -126,7 +149,7 @@ def probe(output, timeout, scene, artifact_dir=None):
                 screenshot = output.with_suffix(".png")
                 shutil.copyfile(request / "render.png", screenshot)
                 report["capture"] = dict(file=screenshot.name, sha256=digest(screenshot))
-            for key in ("fy_iceworld", "de_dust2"):
+            for key in ("fy_iceworld", "fy_iceworld-later", "de_dust2", "de_dust2-later"):
                 capture = request / (key + ".png")
                 if capture.exists():
                     target = output.with_name(output.stem + "-" + key + ".png")

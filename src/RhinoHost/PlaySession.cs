@@ -17,6 +17,7 @@ internal sealed class PlaySession : IDisposable
     private readonly RhinoDoc document;
     private readonly RhinoView view;
     private readonly Guid viewportId;
+    private readonly uint viewSerial;
     private readonly ViewportInfo saved;
     private readonly Point3d savedTarget;
     private readonly bool grid, axes, worldAxes;
@@ -29,10 +30,19 @@ internal sealed class PlaySession : IDisposable
     internal RenderSnapshot Snapshot => game.Snapshot;
     internal bool Paused => paused;
     internal MapIdentity Map => game.Definition.Scene.Identity;
+    internal MatchDefinition Definition => game.Definition;
+    internal object CpuMetrics => new { geometrySeconds = (double)conduit.GeometryCpuTicks / Stopwatch.Frequency,
+        hudSeconds = (double)conduit.HudCpuTicks / Stopwatch.Frequency,
+        maxGeometryMs = 1000.0 * conduit.MaxGeometryCpuTicks / Stopwatch.Frequency, drawCallbacks = conduit.ScenePasses,
+        scope = "elapsed wall time in geometry and HUD submission callbacks, includes capture passes" };
+    internal int VisibleLineBatches => conduit.LastVisibleLineBatches;
     internal string LastRoundOutcome { get; private set; } = "";
     internal int Eliminations { get; private set; }
     internal int Pickups { get; private set; }
     internal int Shots { get; private set; }
+    internal int Plants { get; private set; }
+    internal int Defuses { get; private set; }
+    internal int Explosions { get; private set; }
     internal long DroppedTicks { get; private set; }
     internal long SimulatedTicks { get; private set; }
     internal long SimulationCpuTicks { get; private set; }
@@ -44,6 +54,7 @@ internal sealed class PlaySession : IDisposable
         view = document.Views.ActiveView ?? throw new InvalidOperationException("Select a modeling view.");
         if (view is RhinoPageView) throw new InvalidOperationException("Select a model viewport.");
         var vp = view.ActiveViewport;
+        viewSerial = view.RuntimeSerialNumber;
         viewportId = vp.Id;
         saved = new ViewportInfo(vp);
         savedTarget = vp.CameraTarget;
@@ -151,6 +162,9 @@ internal sealed class PlaySession : IDisposable
             if (ev.Kind == "pickup") Pickups++;
             if (ev.Kind == "shot") Shots++;
             if (ev.Kind == "eliminated") Eliminations++;
+            if (ev.Kind == "c4-planted") Plants++;
+            if (ev.Kind == "c4-defused") Defuses++;
+            if (ev.Kind == "c4-exploded") Explosions++;
         }
     }
 
@@ -164,6 +178,7 @@ internal sealed class PlaySession : IDisposable
         var vp = view.ActiveViewport;
         vp.SetCameraLocations(eye + look * 128, eye);
         vp.CameraUp = Vector3d.ZAxis;
+        vp.SetClippingPlanes(conduit.MapBounds);
     }
 
     public void Dispose()
@@ -182,7 +197,7 @@ internal sealed class PlaySession : IDisposable
             conduit.Dispose();
             try
             {
-                if (RhinoView.FromRuntimeSerialNumber(view.RuntimeSerialNumber) is { } live &&
+                if (!document.IsClosing && RhinoView.FromRuntimeSerialNumber(viewSerial) is { } live &&
                     live.ActiveViewport.Id == viewportId)
                 {
                     var vp = live.ActiveViewport;

@@ -13,6 +13,7 @@ namespace LineCs.RhinoHost;
 [Guid("9FA64428-12EE-4C83-B3C6-C07794E95F65")]
 public sealed class LineCsPlugin : PlugIn { }
 
+[CommandStyle(Style.ScriptRunner)]
 [Guid("F9BE46C2-35E6-479F-9CF5-7D2B232E54FB")]
 public sealed class HostProbe : Command
 {
@@ -37,9 +38,21 @@ public sealed class HostProbe : Command
         var scene = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE");
         var play = scene == "play" ? PlayProbe.Measure(doc, request) : null;
         var maps = scene is "maps" or "iceworld" or "soak" ? MapProbe.Measure(doc, request, scene) : null;
+        var runtime = new Dictionary<string, object>();
+        var folder = Path.GetDirectoryName(assembly.Location)!;
+        foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (loaded.IsDynamic || string.IsNullOrEmpty(loaded.Location)) continue;
+            string name = Path.GetFileName(loaded.Location);
+            if (name != Path.GetFileName(assembly.Location) && !File.Exists(Path.Combine(folder, name))) continue;
+            if (runtime.ContainsKey(name)) return Result.Failure;
+            using var binary = File.OpenRead(loaded.Location);
+            runtime[name] = new { mvid = loaded.ManifestModule.ModuleVersionId,
+                sha256 = Convert.ToHexString(SHA256.HashData(binary)).ToLowerInvariant() };
+        }
         var evidence = new
         {
-            nonce, buildId, render, play, maps, mvid = assembly.ManifestModule.ModuleVersionId,
+            nonce, buildId, render, play, maps, runtime, mvid = assembly.ManifestModule.ModuleVersionId,
             artifactSha256 = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant(),
             pid = Environment.ProcessId, rhino = RhinoApp.Version.ToString(),
             dotnet = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
@@ -50,7 +63,7 @@ public sealed class HostProbe : Command
             utc = DateTimeOffset.UtcNow
         };
         var temp = Path.Combine(request, "loaded.tmp");
-        File.WriteAllText(temp, JsonSerializer.Serialize(evidence));
+        File.WriteAllText(temp, JsonSerializer.Serialize(evidence, new JsonSerializerOptions { IncludeFields = true }));
         File.Move(temp, Path.Combine(request, "loaded.json"));
         return Result.Success;
     }

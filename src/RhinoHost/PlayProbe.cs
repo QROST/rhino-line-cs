@@ -103,8 +103,9 @@ internal static class PlayProbe
             Pump(.12);
             checks["focusPause"] = s.Paused && MacInput.Status() == 0;
             checks["resume"] = s.Resume(doc);
-            using (var capture = view.CaptureToBitmap(false, false, false))
-                capture.Save(Path.Combine(request, "render.png"), ImageFormat.Png);
+            var pixels = FramePixels.Capture(view, Path.Combine(request, "render.png"), s.VisibleLineBatches, false);
+            diagnostics["framePixels"] = pixels;
+            checks["playerViewport"] = pixels.Passed;
             diagnostics["tick"] = s.Snapshot.Tick;
             diagnostics["sceneCallbacks"] = s.ScenePasses;
             diagnostics["droppedSimulationTicks"] = s.DroppedTicks;
@@ -126,6 +127,7 @@ internal static class PlayProbe
                 (vp.CameraUp - initialUp).Length < 1e-5 && Math.Abs(vp.Camera35mmLensLength - initialLens) < 1e-4 &&
                 vp.IsParallelProjection == parallel && vp.ConstructionGridVisible == grid;
             checks["documentRestored"] = doc.Objects.Count == initialObjects && doc.Modified == originallyModified;
+            foreach (var check in LifecycleProbe.Check(doc, request)) checks[check.Key] = check.Value;
         }
         catch (Exception e) { diagnostics["error"] = e.GetType().Name + ": " + e.Message; }
         finally

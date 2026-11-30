@@ -31,7 +31,11 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     private RenderSnapshot? drawing;
     internal long ScenePasses { get; private set; }
     internal long HudPasses { get; private set; }
-    internal long LastCpuSubmitTicks { get; private set; }
+    internal BoundingBox MapBounds => bounds;
+    internal long GeometryCpuTicks { get; private set; }
+    internal long HudCpuTicks { get; private set; }
+    internal long MaxGeometryCpuTicks { get; private set; }
+    internal int LastVisibleLineBatches { get; private set; }
 
     public WorldConduit(uint document, Guid viewport, ImmutableArray<Edge> lines, ImmutableArray<Triangle> triangles)
     {
@@ -114,10 +118,19 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
             }
             finally { d.PopDepthWriting(); }
             d.PushDepthWriting(false);
+            var oldBias = d.ZBiasMode;
             try
             {
+                // Depth edges lie on the mesh surface. Rhino's native polygon bias
+                // separates coplanar wires while retaining depth testing against walls.
+                d.ZBiasMode = ZBiasMode.TowardsCamera;
+                LastVisibleLineBatches = 0;
                 foreach (var group in edges)
-                    if (d.IsVisible(group.Bounds)) d.DrawLines(group.Lines, Structure, 2);
+                    if (d.IsVisible(group.Bounds))
+                    {
+                        d.DrawLines(group.Lines, Structure, 2);
+                        LastVisibleLineBatches++;
+                    }
                 DrawActors(d, false);
                 if (drawing is { } frame)
                     foreach (var item in frame.Items)
@@ -137,10 +150,12 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
                         finally { d.PopModelTransform(); }
                     }
             }
-            finally { d.PopDepthWriting(); }
+            finally { d.ZBiasMode = oldBias; d.PopDepthWriting(); }
         }
         finally { d.PopDepthTesting(); }
-        LastCpuSubmitTicks = Stopwatch.GetTimestamp() - begin;
+        long elapsed = Stopwatch.GetTimestamp() - begin;
+        GeometryCpuTicks += elapsed;
+        MaxGeometryCpuTicks = Math.Max(MaxGeometryCpuTicks, elapsed);
         ScenePasses++;
     }
 
@@ -166,6 +181,7 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     protected override void DrawForeground(DrawEventArgs e)
     {
         if (!Matches(e) || drawing is not { } frame) return;
+        var begin = Stopwatch.GetTimestamp();
         var width = e.Viewport.Size.Width;
         var height = e.Viewport.Size.Height;
         var x = width / 2;
@@ -175,12 +191,13 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         var player = frame.Actors.FirstOrDefault(a => a.Id == frame.LocalActorId);
         var label = $"Round {frame.Round}  {frame.Phase}  HP {player.Health}  Ammo {frame.Ammo}  {frame.Outcome}";
         e.Display.Draw2dRectangle(new Rectangle(8, 6, Math.Min(560, width - 16), 30), Color.Black, 0, Color.FromArgb(32, 32, 36));
-        e.Display.Draw2dText(label, Color.White, new Point2d(15, 29), false, 16);
+        e.Display.Draw2dText(label, Color.White, new Point2d(15, 12), false, 16);
         if (frame.ObjectiveHud.Length > 0)
         {
             e.Display.Draw2dRectangle(new Rectangle(8, 36, Math.Min(720, width - 16), 26), Color.Black, 0, Color.FromArgb(32, 32, 36));
-            e.Display.Draw2dText(frame.ObjectiveHud, Color.Gold, new Point2d(15, 56), false, 15);
+            e.Display.Draw2dText(frame.ObjectiveHud, Color.Gold, new Point2d(15, 40), false, 15);
         }
+        HudCpuTicks += Stopwatch.GetTimestamp() - begin;
         HudPasses++;
     }
 

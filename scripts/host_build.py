@@ -29,13 +29,17 @@ def build():
     archive = OUT / build_id
     archive.mkdir(parents=True, exist_ok=True)
     subprocess.run(["dotnet", "build", "src/RhinoHost/RhinoHost.csproj", "-c", "Release", "-o", str(archive),
-                    "-p:LineCsBuildId=" + build_id, "-m:1", "-nr:false", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
+                    "-p:LineCsBuildId=" + build_id, "-p:Version=0.1.0-preview.g" + oid[:12],
+                    "-p:IncludeSourceRevisionInInformationalVersion=false", "-m:1", "-nr:false", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
     inspector = ROOT / "tests/HostFingerprint/HostFingerprint.csproj"
     subprocess.run(["dotnet", "build", str(inspector), "-c", "Release", "-m:1", "-nr:false", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
     pe = archive / PLUGIN
-    mvid = subprocess.check_output(["dotnet", str(inspector.parent / "bin/Release/net8.0/HostFingerprint.dll"),
-                                    str(pe)], text=True).strip()
-    manifest = dict(commit=oid, buildId=build_id, mvid=mvid, artifactSha256=digest(pe),
+    managed = [pe, *sorted(archive.glob("*.dll"))]
+    ids = subprocess.check_output(["dotnet", str(inspector.parent / "bin/Release/net8.0/HostFingerprint.dll"),
+                                  *map(str, managed)], text=True).splitlines()
+    module_ids = dict(zip((p.name for p in managed), ids))
+    mvid = module_ids[pe.name]
+    manifest = dict(commit=oid, buildId=build_id, mvid=mvid, managedMvid=module_ids, artifactSha256=digest(pe),
                     sdk=subprocess.check_output(["dotnet", "--version"], text=True).strip(),
                     rhinoCommonSha256=digest(RESOURCES / "RhinoCommon.dll"))
     manifest["runtimeSha256"] = {p.name: digest(p) for p in sorted(archive.iterdir())
