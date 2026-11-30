@@ -1,17 +1,38 @@
 using System.Collections.Immutable;
+using System.Numerics;
 using LineCs.Contracts;
+using LineCs.Movement;
 
 namespace LineCs.GameCore;
 
+public readonly record struct MatchEvent(string Kind, int ActorId, int SubjectId = -1);
 public sealed class GameSession
 {
-    public const int SimulationVersion = 1;
+    public const int SimulationVersion = 2;
     private const Buttons KnownButtons = Buttons.Forward | Buttons.Back | Buttons.Left | Buttons.Right |
         Buttons.Fire | Buttons.Jump | Buttons.Crouch | Buttons.Use;
+    private readonly Fighter[] fighters;
+    private readonly InputCommand[] commands;
+    private readonly int[] damage;
+    private readonly bool[] available;
+    private readonly List<MatchEvent> events = new();
+    private long tick, roundStart, restartAt;
+    private int round = 1;
+    private string outcome = "";
 
     public MatchDefinition Definition { get; }
     public ulong Seed { get; }
     public RenderSnapshot Snapshot { get; private set; }
+    public ImmutableArray<MatchEvent> LastEvents { get; private set; } = [];
+
+    private sealed class Fighter
+    {
+        internal CharacterState Motion;
+        internal float Yaw, Pitch;
+        internal int Health, Ammo;
+        internal long NextShot;
+        internal Buttons Held;
+    }
 
     public GameSession(MatchDefinition definition, ulong seed)
     {
@@ -19,51 +40,204 @@ public sealed class GameSession
         definition.Validate();
         Definition = definition;
         Seed = seed;
-        var actors = definition.Spawns.Select((s, id) =>
-            new ActorView(id, s.Team, s.Center, s.Yaw, Stance.Stand, 100)).ToImmutableArray();
-        Snapshot = new RenderSnapshot(0, 1, "live", actors, definition.Pickups, definition.LocalActorId, 0, 0, "");
+        fighters = definition.Spawns.Select(_ => new Fighter()).ToArray();
+        commands = new InputCommand[fighters.Length];
+        damage = new int[fighters.Length];
+        available = new bool[definition.Pickups.Length];
+        ResetRound();
+        Snapshot = Publish();
     }
 
     public RenderSnapshot Step(InputCommand input)
     {
         if (!float.IsFinite(input.YawDelta) || !float.IsFinite(input.PitchDelta) || (input.Held & ~KnownButtons) != 0)
             throw new ArgumentOutOfRangeException(nameof(input));
-        var previous = Snapshot;
-        var actor = previous.Actors[previous.LocalActorId];
-        float yaw = (float)Math.IEEERemainder((double)actor.Yaw + input.YawDelta, 2 * Math.PI);
-        float pitch = (float)Math.Clamp((double)previous.Pitch + input.PitchDelta, -1.52, 1.52);
-        Snapshot = previous with
+        tick = checked(tick + 1);
+        events.Clear();
+        if (outcome.Length == 0)
+            AdvanceLive(input);
+        else if (tick >= restartAt)
         {
-            Tick = checked(previous.Tick + 1),
-            Pitch = pitch,
-            Actors = previous.Actors.SetItem(previous.LocalActorId, actor with { Yaw = yaw })
-        };
+            round++;
+            ResetRound();
+            events.Add(new MatchEvent("round-start", -1));
+        }
+        LastEvents = events.ToImmutableArray();
+        Snapshot = Publish();
         return Snapshot;
     }
 
-    internal void WriteState(BinaryWriter writer)
+    private void AdvanceLive(InputCommand local)
     {
-        var frame = Snapshot;
-        writer.Write(Seed);
-        writer.Write(frame.Tick);
-        writer.Write(frame.Round);
-        writer.Write(frame.Phase);
-        writer.Write(frame.Pitch);
-        writer.Write(frame.Ammo);
-        writer.Write(frame.Outcome);
-        writer.Write(frame.LocalActorId);
-        writer.Write(frame.Actors.Length);
-        foreach (var a in frame.Actors)
+        Array.Clear(damage);
+        for (int id = 0; id < fighters.Length; id++)
+            commands[id] = id == Definition.LocalActorId ? local : default;
+        for (int id = 0; id < fighters.Length; id++)
         {
-            writer.Write(a.Id);
-            writer.Write((int)a.Team);
-            CanonicalDigest.Write(writer, a.Center);
-            writer.Write(a.Yaw);
-            writer.Write((int)a.Posture);
-            writer.Write(a.Health);
+            if (fighters[id].Health <= 0) continue;
+            Move(id, commands[id]);
+            CollectItem(id);
         }
-        writer.Write(frame.Items.Length);
-        foreach (var i in frame.Items)
-            CanonicalDigest.Write(writer, i);
+        // All shots observe the same post-movement, pre-damage actor table.
+        for (int id = 0; id < fighters.Length; id++)
+            if (fighters[id].Health > 0 && commands[id].Held.HasFlag(Buttons.Fire))
+                Shoot(id);
+        bool tAlive = false, ctAlive = false;
+        for (int id = 0; id < fighters.Length; id++)
+        {
+            var actor = fighters[id];
+            if (actor.Health > 0 && damage[id] > 0)
+            {
+                actor.Health = Math.Max(0, actor.Health - damage[id]);
+                events.Add(new MatchEvent(actor.Health == 0 ? "eliminated" : "damaged", id));
+            }
+            if (actor.Health <= 0) continue;
+            if (Definition.Spawns[id].Team == Team.T) tAlive = true;
+            else ctAlive = true;
+        }
+        if (!tAlive || !ctAlive || tick - roundStart >= Definition.Rules.RoundTicks)
+        {
+            outcome = tAlive == ctAlive ? "draw" : tAlive ? "T" : "CT";
+            restartAt = tick + Definition.Rules.IntermissionTicks;
+            events.Add(new MatchEvent("round-end", -1));
+        }
+    }
+
+    private void Move(int id, InputCommand input)
+    {
+        var a = fighters[id];
+        a.Yaw = (float)Math.IEEERemainder((double)a.Yaw + input.YawDelta, 2 * Math.PI);
+        a.Pitch = (float)Math.Clamp((double)a.Pitch + input.PitchDelta, -1.52, 1.52);
+        var b = input.Held;
+        float forward = Axis(b, Buttons.Forward, Buttons.Back);
+        float left = Axis(b, Buttons.Left, Buttons.Right);
+        var facing = new Vector2(MathF.Cos(a.Yaw), MathF.Sin(a.Yaw));
+        var wish = facing * forward + new Vector2(-facing.Y, facing.X) * left;
+        if (wish.LengthSquared() > 1) wish = Vector2.Normalize(wish);
+        bool crouch = b.HasFlag(Buttons.Crouch);
+        bool jump = b.HasFlag(Buttons.Jump) && !a.Held.HasFlag(Buttons.Jump);
+        float speed = Definition.Rules.MoveSpeed * (crouch ? 0.45f : 1);
+        a.Motion = CharacterController.Step(Definition.Scene.Collision, a.Motion, wish * speed, jump, crouch);
+        a.Held = b;
+    }
+
+    private static int Axis(Buttons b, Buttons positive, Buttons negative) =>
+        (b.HasFlag(positive) ? 1 : 0) - (b.HasFlag(negative) ? 1 : 0);
+
+    private void CollectItem(int id)
+    {
+        var a = fighters[id];
+        if (a.Ammo > 0) return;
+        var center = a.Motion.Center;
+        float feet = center.Z - CharacterShapeProfile.GoldSrc.HalfHeight(a.Motion.Posture);
+        float radius = Definition.Rules.PickupRadius;
+        for (int i = 0; i < available.Length; i++)
+        {
+            if (!available[i]) continue;
+            var item = Definition.Pickups[i];
+            var dx = center.X - item.Center.X;
+            var dy = center.Y - item.Center.Y;
+            if (item.Kind != "carbine" || MathF.Abs(feet - item.Center.Z) > 24 || dx * dx + dy * dy > radius * radius)
+                continue;
+            var reach = Definition.Scene.Collision.TraceRay(center, item.Center + Vector3.UnitZ * 2);
+            if (reach.StartSolid || reach.AllSolid || reach.Fraction < 1) continue;
+            a.Ammo = Definition.Rules.ClipSize;
+            available[i] = false;
+            events.Add(new MatchEvent("pickup", id, item.Id));
+            return;
+        }
+    }
+
+    private void Shoot(int id)
+    {
+        var a = fighters[id];
+        if (a.Ammo == 0 || tick < a.NextShot) return;
+        a.Ammo--;
+        a.NextShot = tick + Definition.Rules.ShotIntervalTicks;
+        var eye = Eye(a.Motion);
+        var direction = new Vector3(MathF.Cos(a.Pitch) * MathF.Cos(a.Yaw), MathF.Cos(a.Pitch) * MathF.Sin(a.Yaw), MathF.Sin(a.Pitch));
+        float nearest = GameCoreGeometry.WorldHitDistance(Definition.Scene.Collision, eye, direction);
+        int hit = -1;
+        for (int other = 0; other < fighters.Length; other++)
+        {
+            if (other == id || fighters[other].Health <= 0) continue;
+            float distance = GameCoreGeometry.IntersectActor(eye, direction, fighters[other].Motion);
+            if (distance < nearest)
+            {
+                hit = other;
+                nearest = distance;
+            }
+        }
+        // Friendly bodies stop this ray; this profile disables friendly damage.
+        if (hit >= 0 && Definition.Spawns[hit].Team != Definition.Spawns[id].Team)
+            damage[hit] += Definition.Rules.ShotDamage;
+        events.Add(new MatchEvent("shot", id, hit));
+    }
+
+    private static Vector3 Eye(CharacterState motion) =>
+        motion.Center + Vector3.UnitZ * (motion.Posture == Stance.Stand ? 22 : 10);
+
+    private void ResetRound()
+    {
+        roundStart = tick;
+        restartAt = 0;
+        outcome = "";
+        Array.Fill(available, true);
+        Array.Clear(commands);
+        Array.Clear(damage);
+        for (int i = 0; i < fighters.Length; i++)
+        {
+            var spawn = Definition.Spawns[i];
+            var a = fighters[i];
+            a.Motion = new CharacterState(spawn.Center, Vector3.Zero, Stance.Stand, false);
+            a.Yaw = spawn.Yaw;
+            a.Pitch = 0;
+            a.Health = 100;
+            a.Ammo = 0;
+            a.NextShot = 0;
+            a.Held = Buttons.None;
+        }
+    }
+
+    private RenderSnapshot Publish()
+    {
+        var actors = ImmutableArray.CreateBuilder<ActorView>(fighters.Length);
+        for (int i = 0; i < fighters.Length; i++)
+        {
+            var a = fighters[i];
+            actors.Add(new ActorView(i, Definition.Spawns[i].Team, a.Motion.Center, a.Yaw, a.Motion.Posture, a.Health));
+        }
+        var items = ImmutableArray.CreateBuilder<ItemView>();
+        for (int i = 0; i < available.Length; i++)
+            if (available[i]) items.Add(Definition.Pickups[i]);
+        var local = fighters[Definition.LocalActorId];
+        return new RenderSnapshot(tick, round, outcome.Length == 0 ? "live" : "round-over", actors.MoveToImmutable(),
+            items.ToImmutable(), Definition.LocalActorId, local.Pitch, local.Ammo, outcome);
+    }
+
+    internal void WriteState(BinaryWriter w)
+    {
+        w.Write(Seed);
+        w.Write(tick);
+        w.Write(round);
+        w.Write(roundStart);
+        w.Write(restartAt);
+        w.Write(outcome);
+        w.Write(fighters.Length);
+        foreach (var a in fighters)
+        {
+            CanonicalDigest.Write(w, a.Motion.Center);
+            CanonicalDigest.Write(w, a.Motion.Velocity);
+            w.Write((int)a.Motion.Posture);
+            w.Write(a.Motion.Grounded);
+            w.Write(a.Yaw);
+            w.Write(a.Pitch);
+            w.Write(a.Health);
+            w.Write(a.Ammo);
+            w.Write(a.NextShot);
+            w.Write((int)a.Held);
+        }
+        w.Write(available.Length);
+        foreach (bool visible in available) w.Write(visible);
     }
 }
