@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Drawing.Imaging;
+using LineCs.MapScenarios;
 using System.Runtime.InteropServices;
 using LineCs.MapPlay;
 using Rhino;
@@ -32,14 +32,30 @@ internal static class MapProbe
                 [SelectedMaps.Iceworld, SelectedMaps.Dust2];
             foreach (var key in maps)
             {
-                if (MapLaunch.Open(doc, key) != Result.Success || PlaySession.Current is not { } session)
+                string command = key == SelectedMaps.Iceworld ? "_LineCsIceworld" : "_LineCsDust2";
+                if (!RhinoApp.RunScript(doc.RuntimeSerialNumber, command, false) ||
+                    PlaySession.Current is not { } session || session.Map.Name != key)
                     throw new InvalidOperationException("Could not open " + key);
                 var utc = DateTime.UtcNow;
                 var begin = Stopwatch.GetTimestamp();
                 var initial = session.Snapshot;
                 string firstHud = initial.ObjectiveHud;
-                using (var bmp = view.CaptureToBitmap(false, false, false))
-                    bmp.Save(Path.Combine(request, key + ".png"), ImageFormat.Png);
+                PlayProbe.Pump(.08);
+                var pixels = FramePixels.Capture(view, Path.Combine(request, key + ".png"),
+                    session.VisibleLineBatches, firstHud.Length > 0);
+                PlayProbe.Pump(.12);
+                var later = FramePixels.Capture(view, Path.Combine(request, key + "-later.png"),
+                    session.VisibleLineBatches, firstHud.Length > 0);
+                view.ActiveViewport.GetFrustum(out _, out _, out _, out _, out var nearPlane, out var farPlane);
+                var camera = new { location = view.ActiveViewport.CameraLocation.ToString(),
+                    direction = view.ActiveViewport.CameraDirection.ToString(), nearPlane, farPlane };
+                var cases = key == SelectedMaps.Dust2 ? Dust2Scenarios.Run(session.Definition) : null;
+                var standardRounds = cases == null ? null : new[] {
+                    Dust2Scenarios.ObserveOrdinary(session.Definition, 1), Dust2Scenarios.ObserveOrdinary(session.Definition, 22) };
+                File.WriteAllText(Path.Combine(request, "playing.txt"),
+                    $"{key} pid={Environment.ProcessId} doc={doc.RuntimeSerialNumber} viewport={view.ActiveViewport.Id} viewportSize={view.ActiveViewport.Size.Width}x{view.ActiveViewport.Size.Height}");
+                checks[key + "-visible"] = pixels.Passed && later.Passed;
+                if (cases != null) checks["dust2-cases"] = cases.Passed;
                 bool isSoak = scene == "soak";
                 var limit = isSoak ? TimeSpan.FromMinutes(30) : TimeSpan.FromMinutes(4);
                 while (Stopwatch.GetElapsedTime(begin) < limit && (isSoak || session.Snapshot.Round == 1))
@@ -52,7 +68,7 @@ internal static class MapProbe
                 bool finished = session.Snapshot.Round > 1 && session.LastRoundOutcome.Length > 0;
                 checks[key] = finished && initial.Actors.Length == 10 && session.ScenePasses > 1 &&
                     (!isSoak || elapsed >= limit);
-                rounds.Add(new { map = session.Map, firstHud, actors = initial.Actors.Length, start = utc,
+                rounds.Add(new { map = session.Map, firstHud, camera, pixels, later, cases, standardRounds, cpuSubmit = session.CpuMetrics, actors = initial.Actors.Length, start = utc,
                     seconds = elapsed.TotalSeconds, endRound = session.Snapshot.Round, outcome = session.LastRoundOutcome,
                     tick = session.Snapshot.Tick, shots = session.Shots, pickups = session.Pickups, eliminations = session.Eliminations,
                     drawCallbacks = session.ScenePasses, droppedSimulationTicks = session.DroppedTicks,

@@ -3,17 +3,20 @@
     <AssemblyName>LineCs.RhinoHost</AssemblyName>
     <TargetExt>.rhp</TargetExt>
     <Version>0.1.0</Version>
+    <AssemblyTitle>line-cs</AssemblyTitle>
+    <Product>line-cs</Product>
     <LineCsBuildId Condition="'$(LineCsBuildId)' == ''">development-unbound</LineCsBuildId>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="LineCsBuildId" Value="$(LineCsBuildId)" />
+    <ProjectReference Include="../MapScenarios/MapScenarios.csproj" />
     <ProjectReference Include="../MapPlay/MapPlay.csproj" />
     <ProjectReference Include="../GameCore/GameCore.csproj" />
     <ProjectReference Include="../Contracts/Contracts.csproj" />
     <Compile Include="../RhinoRenderer/*.cs" Link="RhinoRenderer/%(Filename)%(Extension)" />
     <PackageReference Include="RhinoCommon" Version="8.32.26160.13001" IncludeAssets="compile;build" PrivateAssets="all" />
   </ItemGroup>
-  <Target Name="BuildMacInput" AfterTargets="Build" Condition="$([MSBuild]::IsOSPlatform('OSX'))" Inputs="$(MSBuildProjectDirectory)/Mac/Input.m" Outputs="$(TargetDir)liblinecsinput.dylib">
+  <Target Name="BuildMacInput" AfterTargets="Build" Condition="$([MSBuild]::IsOSPlatform('OSX'))" Inputs="$(MSBuildProjectDirectory)/Mac/Input.m;$(MSBuildProjectFullPath)" Outputs="$(TargetDir)liblinecsinput.dylib">
     <Exec Command="xcrun clang -fobjc-arc -O2 -dynamiclib -Wl,-install_name,@rpath/liblinecsinput.dylib -framework AppKit -framework CoreGraphics -o &quot;$(TargetDir)liblinecsinput.dylib&quot; &quot;$(MSBuildProjectDirectory)/Mac/Input.m&quot;" />
   </Target>
 </Project>
