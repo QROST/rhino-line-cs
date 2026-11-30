@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "scope": "Headless selected BSP; normal 1+9; complete scripted-input round through automatic restart; no Rhino display or physical input claims.",
+  "gitCommit": "048bc0f96f564a335b48cb2af06e3d480c494594",
+  "environment": {
+    "os": "macOS-27.3-arm64-arm-64bit",
+    "sdk": "8.0.129",
+    "arch": "arm64"
+  },
+  "fileDirectory": ".local/replays/",
+  "reports": [
+    {
+      "recordAndReadback": {
+        "category": "real-map-headless-replay",
+        "mode": "record",
+        "runtime": ".NET 8.0.29",
+        "architecture": "Arm64",
+        "map": {
+          "Name": "fy_iceworld",
+          "Source": "Half-Life.fr / 17Buddies; CSBoost byte-matched",
+          "Version": "classic 12+12, 2001-11-25 archive member",
+          "Bytes": 124792,
+          "Sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481"
+        },
+        "collisionSha256": "ea95f22ca8806e85cdf841401cf68db02f918087aa1ec66075723c524000dbed",
+        "simulationVersion": 6,
+        "gameCoreVersion": "1.0.0+048bc0f96f564a335b48cb2af06e3d480c494594",
+        "gameCoreSha256": "78acfefcf812033ca5210da4b118c191f7196e8cab36b4f4d38875bc79248b12",
+        "runnerSha256": "eff737785613e7aaf2e4244194b0eb68f46f1387797075017e8c6f4187114c51",
+        "file": "fy_iceworld-22-4a87ae4982646ae8.json",
+        "fileSha256": "4a87ae4982646ae8abe94f624a09a6269dc96e9276bbab048096a3fd5f2d85a3",
+        "bytes": 135328,
+        "Seed": 22,
+        "TickRate": 60,
+        "checkedTicks": 952,
+        "FinalTick": 952,
+        "FinalStateSha256": "9C78965CB8EFB6F0A63EBB78866B567008B031F4A5C2361D175B230814769CB8",
+        "MatchSha256": "9F95F04596D9EFA96804B908C37EF5D0DCB26D2F4AC79E7B90908DBDE6E0115F",
+        "restoredRound": 2,
+        "restoredPhase": "live",
+        "restoredCarrier": null,
+        "recordedRound": {
+          "input": "first 40 ticks Forward+Fire, then Fire",
+          "endTick": 802,
+          "winner": "CT",
+          "result": null,
+          "events": {
+            "bot-route": 2,
+            "damaged": 19,
+            "eliminated": 8,
+            "pickup": 9,
+            "round-end": 1,
+            "round-start": 1,
+            "shot": 27
+          }
+        },
+        "elapsedMs": 354.5445
+      },
+      "freshProcessVerification": {
+        "category": "real-map-headless-replay",
+        "mode": "verify",
+        "runtime": ".NET 8.0.29",
+        "architecture": "Arm64",
+        "map": {
+          "Name": "fy_iceworld",
+          "Source": "Half-Life.fr / 17Buddies; CSBoost byte-matched",
+          "Version": "classic 12+12, 2001-11-25 archive member",
+          "Bytes": 124792,
+          "Sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481"
+        },
+        "collisionSha256": "ea95f22ca8806e85cdf841401cf68db02f918087aa1ec66075723c524000dbed",
+        "simulationVersion": 6,
+        "gameCoreVersion": "1.0.0+048bc0f96f564a335b48cb2af06e3d480c494594",
+        "gameCoreSha256": "78acfefcf812033ca5210da4b118c191f7196e8cab36b4f4d38875bc79248b12",
+        "runnerSha256": "eff737785613e7aaf2e4244194b0eb68f46f1387797075017e8c6f4187114c51",
+        "file": "fy_iceworld-22-4a87ae4982646ae8.json",
+        "fileSha256": "4a87ae4982646ae8abe94f624a09a6269dc96e9276bbab048096a3fd5f2d85a3",
+        "bytes": 135328,
+        "Seed": 22,
+        "TickRate": 60,
+        "checkedTicks": 952,
+        "FinalTick": 952,
+        "FinalStateSha256": "9C78965CB8EFB6F0A63EBB78866B567008B031F4A5C2361D175B230814769CB8",
+        "MatchSha256": "9F95F04596D9EFA96804B908C37EF5D0DCB26D2F4AC79E7B90908DBDE6E0115F",
+        "restoredRound": 2,
+        "restoredPhase": "live",
+        "restoredCarrier": null,
+        "recordedRound": null,
+        "elapsedMs": 266.8069
+      },
+      "wrongTapeFingerprintRejected": true
+    },
+    {
+      "recordAndReadback": {
+        "category": "real-map-headless-replay",
+        "mode": "record",
+        "runtime": ".NET 8.0.29",
+        "architecture": "Arm64",
+        "map": {
+          "Name": "de_dust2",
+          "Source": "GameSphere CS 1.6 FastDL",
+          "Version": "CS 1.6 community distribution",
+          "Bytes": 2057288,
+          "Sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+        },
+        "collisionSha256": "7d2b50b2ce5f5e7e5eaf21476790355dfaf81b67a86cf21ee417aefc321bfd21",
+        "simulationVersion": 6,
+        "gameCoreVersion": "1.0.0+048bc0f96f564a335b48cb2af06e3d480c494594",
+        "gameCoreSha256": "78acfefcf812033ca5210da4b118c191f7196e8cab36b4f4d38875bc79248b12",
+        "runnerSha256": "eff737785613e7aaf2e4244194b0eb68f46f1387797075017e8c6f4187114c51",
+        "file": "de_dust2-1-4fc00e67fedac310.json",
+        "fileSha256": "4fc00e67fedac310e6ef2c7a7ab411f23b077329f4728d30411e4f1726b404b6",
+        "bytes": 569143,
+        "Seed": 1,
+        "TickRate": 60,
+        "checkedTicks": 3986,
+        "FinalTick": 3986,
+        "FinalStateSha256": "A87BE58F591E2FC73FCF2D1E0C10E8E401F88373AA74FD8AD7144B226C79F049",
+        "MatchSha256": "F2115EEB730AAB8BEB8CB59604230759AEAB966E7EA91D554F70BBF1B611CEB3",
+        "restoredRound": 2,
+        "restoredPhase": "live",
+        "restoredCarrier": 2,
+        "recordedRound": {
+          "input": "first 40 ticks Forward+Fire, then Fire",
+          "endTick": 3836,
+          "winner": "T",
+          "result": "Exploded",
+          "events": {
+            "bot-recover": 31,
+            "bot-route": 41,
+            "c4-exploded": 1,
+            "c4-planted": 1,
+            "damaged": 6,
+            "eliminated": 3,
+            "round-end": 1,
+            "round-start": 1,
+            "shot": 39
+          }
+        },
+        "elapsedMs": 2080.9797
+      },
+      "freshProcessVerification": {
+        "category": "real-map-headless-replay",
+        "mode": "verify",
+        "runtime": ".NET 8.0.29",
+        "architecture": "Arm64",
+        "map": {
+          "Name": "de_dust2",
+          "Source": "GameSphere CS 1.6 FastDL",
+          "Version": "CS 1.6 community distribution",
+          "Bytes": 2057288,
+          "Sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+        },
+        "collisionSha256": "7d2b50b2ce5f5e7e5eaf21476790355dfaf81b67a86cf21ee417aefc321bfd21",
+        "simulationVersion": 6,
+        "gameCoreVersion": "1.0.0+048bc0f96f564a335b48cb2af06e3d480c494594",
+        "gameCoreSha256": "78acfefcf812033ca5210da4b118c191f7196e8cab36b4f4d38875bc79248b12",
+        "runnerSha256": "eff737785613e7aaf2e4244194b0eb68f46f1387797075017e8c6f4187114c51",
+        "file": "de_dust2-1-4fc00e67fedac310.json",
+        "fileSha256": "4fc00e67fedac310e6ef2c7a7ab411f23b077329f4728d30411e4f1726b404b6",
+        "bytes": 569143,
+        "Seed": 1,
+        "TickRate": 60,
+        "checkedTicks": 3986,
+        "FinalTick": 3986,
+        "FinalStateSha256": "A87BE58F591E2FC73FCF2D1E0C10E8E401F88373AA74FD8AD7144B226C79F049",
+        "MatchSha256": "F2115EEB730AAB8BEB8CB59604230759AEAB966E7EA91D554F70BBF1B611CEB3",
+        "restoredRound": 2,
+        "restoredPhase": "live",
+        "restoredCarrier": 2,
+        "recordedRound": null,
+        "elapsedMs": 1159.2577
+      },
+      "wrongTapeFingerprintRejected": true
+    }
+  ]
+}
