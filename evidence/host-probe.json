@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "0584caaa7c9059b597b37e0ffc1ea52d119a799a",
+    "buildId": "0584caaa7c9059b597b37e0ffc1ea52d119a799a-e133d3bb763afcdb1b57",
+    "mvid": "38566a41-db15-4c73-8fe8-db9887d62f71",
+    "artifactSha256": "3ab715c7054f2449eb4c082905607a1f5d6f70e4d9906ed205af3ea318122536",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a"
+  },
+  "result": "passed",
+  "started": "2026-11-30T14:20:01.205659+00:00",
+  "loaded": {
+    "nonce": "38c82164fb9242319e0b31f09f3c444f",
+    "buildId": "0584caaa7c9059b597b37e0ffc1ea52d119a799a-e133d3bb763afcdb1b57",
+    "mvid": "38566a41-db15-4c73-8fe8-db9887d62f71",
+    "artifactSha256": "3ab715c7054f2449eb4c082905607a1f5d6f70e4d9906ed205af3ea318122536",
+    "pid": 29253,
+    "rhino": "8.37.26307.15002",
+    "dotnet": ".NET 10.0.8",
+    "os": "macOS 27.3.0",
+    "architecture": "Arm64",
+    "documentSerial": 268435457,
+    "documentObjectCount": 0,
+    "documentModified": false,
+    "uiThread": true,
+    "viewport": "dbbd5486-1628-4357-a33c-c2f58e093de9",
+    "utc": "2026-11-30T14:20:18.868992+00:00"
+  },
+  "hostOccupancySeconds": 19.015,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true,
+  "bootstrap.txt": "Success 00000000-0000-0000-0000-000000000000\n"
+}
