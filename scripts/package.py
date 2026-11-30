@@ -40,6 +40,16 @@ def main():
             "description: Offline wireframe arena preview for Rhino 8 on Apple Silicon.\n")
         subprocess.run([str(APP / "Contents/Resources/bin/yak"), "build", "--platform", "mac"], cwd=stage, check=True)
         yak, = stage.glob("*.yak")
+        # Yak stamps ZIP headers with the current time. Preserve its manifest and
+        # file bytes while making the package envelope repeatable between checkouts.
+        normalized = stage / "normalized.zip"
+        with zipfile.ZipFile(yak) as source, zipfile.ZipFile(normalized, "w") as target:
+            for name in sorted(source.namelist()):
+                info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.external_attr = (0o100755 if name.endswith(".dylib") else 0o100644) << 16
+                target.writestr(info, source.read(name), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        normalized.replace(yak)
         payload_hashes = {name: digest(stage / name) for name in sorted(payload)}
         with zipfile.ZipFile(yak) as archive:
             if archive.testzip() or set(archive.namelist()) != payload | {"manifest.yml"}:
