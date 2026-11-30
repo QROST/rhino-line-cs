@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>LineCs.RhinoHost</AssemblyName>
+    <TargetExt>.rhp</TargetExt>
+    <Version>0.1.0</Version>
+    <LineCsBuildId Condition="'$(LineCsBuildId)' == ''">development-unbound</LineCsBuildId>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="LineCsBuildId" Value="$(LineCsBuildId)" />
+    <PackageReference Include="RhinoCommon" Version="8.32.26160.13001" IncludeAssets="compile;build" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
