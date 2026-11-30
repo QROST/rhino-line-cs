@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "category": "presented-frame-sampling",
+  "checkedUtc": "2026-11-30T15:13:34.822111+00:00",
+  "os": "macOS 27.3 arm64",
+  "collectorCommit": "cd56f40",
+  "samplingWindow": "no active, identified, real-map game viewport available after desktop locked",
+  "collectorAttached": false,
+  "sampleCount": 0,
+  "presentedFrameIntervalsMs": null,
+  "gpuExecutionMs": null,
+  "fps60Acceptance": null,
+  "fps120Acceptance": null,
+  "rhinoSecondsUsedByPerformanceReviewer": 0,
+  "evidenceSha256": {
+    "host-play.json": "fce63122547771ff6eefe28d2abf0034a0fe9a568db64ef0c915f083b1b9baad",
+    "host-iceworld-locked.json": "be2e0c43eb22c00fead69ee488390aa2df924eb45353f81226beafe2a1f648ed"
+  },
+  "repeat": "docs/presented-frames.md"
+}
