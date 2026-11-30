@@ -58,19 +58,36 @@ internal static class MapProbe
                 if (cases != null) checks["dust2-cases"] = cases.Passed;
                 bool isSoak = scene == "soak";
                 var limit = isSoak ? TimeSpan.FromMinutes(30) : TimeSpan.FromMinutes(4);
+                long nextSample = 30;
+                long lastTick = session.Snapshot.Tick;
+                var progress = new List<object>();
                 while (Stopwatch.GetElapsedTime(begin) < limit && (isSoak || session.Snapshot.Round == 1))
                 {
                     if (session.Paused || PlaySession.Current != session)
                         throw new InvalidOperationException("Session paused or closed");
                     PlayProbe.Pump(.12);
+                    var at = Stopwatch.GetElapsedTime(begin).TotalSeconds;
+                    if (at >= nextSample)
+                    {
+                        var state = session.Snapshot;
+                        if (state.Tick <= lastTick) throw new InvalidOperationException("Simulation stopped advancing");
+                        progress.Add(new { seconds = at, tick = state.Tick, round = state.Round, draws = session.ScenePasses });
+                        lastTick = state.Tick;
+                        nextSample += 30;
+                    }
                 }
                 var elapsed = Stopwatch.GetElapsedTime(begin);
-                bool finished = session.Snapshot.Round > 1 && session.LastRoundOutcome.Length > 0;
+                bool teamWon = session.LastRoundOutcome is "T" or "CT";
+                bool concluded = key == SelectedMaps.Iceworld
+                    ? session.Pickups > 0 && session.Shots > 0 && session.Eliminations > 0
+                    : session.Plants > 0 && session.Defuses + session.Explosions > 0;
+                bool finished = session.Snapshot.Round > 1 && teamWon && concluded;
                 checks[key] = finished && initial.Actors.Length == 10 && session.ScenePasses > 1 &&
                     (!isSoak || elapsed >= limit);
                 rounds.Add(new { map = session.Map, firstHud, camera, pixels, later, cases, standardRounds, cpuSubmit = session.CpuMetrics, actors = initial.Actors.Length, start = utc,
                     seconds = elapsed.TotalSeconds, endRound = session.Snapshot.Round, outcome = session.LastRoundOutcome,
                     tick = session.Snapshot.Tick, shots = session.Shots, pickups = session.Pickups, eliminations = session.Eliminations,
+                    plants = session.Plants, defuses = session.Defuses, explosions = session.Explosions, progress,
                     drawCallbacks = session.ScenePasses, droppedSimulationTicks = session.DroppedTicks,
                     simulationCpuSeconds = (double)session.SimulationCpuTicks / Stopwatch.Frequency,
                     actualPresentedIntervals = "unknown", gpuTime = "unknown" });

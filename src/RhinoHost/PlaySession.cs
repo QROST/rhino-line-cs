@@ -40,6 +40,9 @@ internal sealed class PlaySession : IDisposable
     internal int Eliminations { get; private set; }
     internal int Pickups { get; private set; }
     internal int Shots { get; private set; }
+    internal int Plants { get; private set; }
+    internal int Defuses { get; private set; }
+    internal int Explosions { get; private set; }
     internal long DroppedTicks { get; private set; }
     internal long SimulatedTicks { get; private set; }
     internal long SimulationCpuTicks { get; private set; }
@@ -159,6 +162,9 @@ internal sealed class PlaySession : IDisposable
             if (ev.Kind == "pickup") Pickups++;
             if (ev.Kind == "shot") Shots++;
             if (ev.Kind == "eliminated") Eliminations++;
+            if (ev.Kind == "c4-planted") Plants++;
+            if (ev.Kind == "c4-defused") Defuses++;
+            if (ev.Kind == "c4-exploded") Explosions++;
         }
     }
 
