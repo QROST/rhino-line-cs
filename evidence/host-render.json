@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "f0102177fe766aa7ccb06aa4f162c364f741f5d4",
+    "buildId": "f0102177fe766aa7ccb06aa4f162c364f741f5d4-abd19a249c7bec6dc427",
+    "mvid": "76165e47-73c9-49b1-a5df-46fb7c16badf",
+    "artifactSha256": "dfccce5bfd33404dece61f38273a9ed84bf072530d255bfac051339060a201d8",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a"
+  },
+  "result": "passed",
+  "started": "2026-11-30T14:24:34.119323+00:00",
+  "loaded": {
+    "nonce": "d0224c4bea2a419088596eef1d440539",
+    "buildId": "f0102177fe766aa7ccb06aa4f162c364f741f5d4-abd19a249c7bec6dc427",
+    "render": {
+      "passed": true,
+      "exposed": 22,
+      "behind": 0,
+      "inFront": 22,
+      "crosshair": true,
+      "centerPixel": -13250240,
+      "scenePasses": 1,
+      "hudPasses": 1,
+      "width": 1727,
+      "height": 975,
+      "viewportWidth": 1727,
+      "viewportHeight": 975,
+      "fixture": "synthetic-orthographic-occlusion-v1"
+    },
+    "mvid": "76165e47-73c9-49b1-a5df-46fb7c16badf",
+    "artifactSha256": "dfccce5bfd33404dece61f38273a9ed84bf072530d255bfac051339060a201d8",
+    "pid": 57827,
+    "rhino": "8.37.26307.15002",
+    "dotnet": ".NET 10.0.8",
+    "os": "macOS 27.3.0",
+    "architecture": "Arm64",
+    "documentSerial": 268435457,
+    "documentObjectCount": 0,
+    "documentModified": false,
+    "uiThread": true,
+    "viewport": "dbbd5486-1628-4357-a33c-c2f58e093de9",
+    "utc": "2026-11-30T14:25:17.409643+00:00"
+  },
+  "hostOccupancySeconds": 44.443,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true,
+  "bootstrap.txt": "Success 00000000-0000-0000-0000-000000000000\n",
+  "capture": {
+    "file": "host-render.png",
+    "sha256": "8d4fc074c68b2ef24db2709be0e6bf063d4b582d00e59b3f6acb90151f9bc647"
+  }
+}
