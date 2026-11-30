@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Numerics;
+using System.Security.Cryptography;
 using LineCs.Contracts;
 
 namespace LineCs.Movement;
@@ -7,9 +8,31 @@ namespace LineCs.Movement;
 public readonly record struct SolidBox(Vector3 Min, Vector3 Max);
 
 // Synthetic scenes supply raw (unexpanded) solids. Real BSPs supply a different ICollision.
-public sealed class BoxWorld(IEnumerable<SolidBox> boxes) : ICollision
+public sealed class BoxWorld : ICollision, ICollisionIdentity
 {
-    private readonly ImmutableArray<SolidBox> solids = boxes.ToImmutableArray();
+    private readonly ImmutableArray<SolidBox> solids;
+    public string CollisionSha256 { get; }
+
+    public BoxWorld(IEnumerable<SolidBox> boxes)
+    {
+        solids = boxes.ToImmutableArray();
+        using var data = new MemoryStream();
+        using var writer = new BinaryWriter(data);
+        writer.Write("line-cs/expanded-boxes/v1");
+        writer.Write(solids.Length);
+        foreach (var box in solids)
+        {
+            for (int axis = 0; axis < 3; axis++)
+            {
+                if (!float.IsFinite(box.Min[axis]) || !float.IsFinite(box.Max[axis]) || box.Min[axis] >= box.Max[axis])
+                    throw new ArgumentException("Solid boxes must have finite positive extents.");
+                writer.Write(box.Min[axis]);
+                writer.Write(box.Max[axis]);
+            }
+        }
+        writer.Flush();
+        CollisionSha256 = Convert.ToHexString(SHA256.HashData(data.ToArray()));
+    }
 
     public Trace TraceRay(Vector3 start, Vector3 end) => Sweep(start, end, Vector3.Zero);
 
