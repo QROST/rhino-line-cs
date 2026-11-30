@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
+    <!-- The SDK SourceLink file embeds the absolute checkout root in the PDB identity. -->
+    <EnableSourceLink>false</EnableSourceLink>
     <NuGetAudit>false</NuGetAudit>
     <PathMap>$(MSBuildThisFileDirectory)=/src/rhino-line-cs/</PathMap>
   </PropertyGroup>
