@@ -21,18 +21,21 @@ public sealed class DemolitionRound
 {
     private readonly ObjectiveProfile rules;
     private readonly Func<Vector3,string?> siteAt;
+    private readonly Func<Vector3,Vector3,bool> canReach;
     private readonly ImmutableDictionary<int,Team> roster;
     private ImmutableHashSet<int> eliminated = [];
     private string? workingSite;
     public ObjectiveSnapshot State { get; private set; }
 
-    public DemolitionRound(ObjectiveProfile rules, Func<Vector3,string?> siteAt, IEnumerable<Participant> players, int carrier)
+    public DemolitionRound(ObjectiveProfile rules, Func<Vector3,string?> siteAt, IEnumerable<Participant> players, int carrier,
+        Func<Vector3,Vector3,bool>? canReach = null)
     {
         if (new[]{rules.RoundTicks,rules.PlantTicks,rules.FuseTicks,rules.DefuseTicks,rules.KitTicks}.Any(n=>n<=0)
             || !float.IsFinite(rules.PickupRange) || !float.IsFinite(rules.UseRange) || rules.PickupRange<=0 || rules.UseRange<=0)
             throw new ArgumentException("Invalid objective profile");
         this.rules = rules;
         this.siteAt = siteAt;
+        this.canReach = canReach ?? ((_, _) => true);
         var initial = players.ToArray();
         roster = initial.ToImmutableDictionary(p=>p.Id,p=>p.Team);
         if (initial.Any(p=>!p.Alive || !Finite(p.Center)) || !initial.Any(p=>p.Team==Team.CT) ||
@@ -109,7 +112,7 @@ public sealed class DemolitionRound
     private static ObjectiveSnapshot Advance(ObjectiveSnapshot s,int actor) =>
         s with { Interactor=actor,Progress=s.Interactor==actor ? s.Progress+1 : 1 };
     private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
-    private static Participant? Eligible(IReadOnlyList<Participant> roster,Team team,Vector3 center,float range,bool requireUse,int? active=null)
+    private Participant? Eligible(IReadOnlyList<Participant> roster,Team team,Vector3 center,float range,bool requireUse,int? active=null)
     {
         Participant? best=null;
         float bestDistance=float.PositiveInfinity;
@@ -117,7 +120,7 @@ public sealed class DemolitionRound
         {
             if (!p.Alive || p.Team!=team || (requireUse && !p.UseHeld)) continue;
             var distance=Vector3.DistanceSquared(p.Center,center);
-            if (distance>range*range) continue;
+            if (distance>range*range || !canReach(p.Center,center)) continue;
             if (p.Id==active) return p;
             if (distance<bestDistance || (distance==bestDistance && (best is null || p.Id<best.Value.Id)))
                 (best,bestDistance)=(p,distance);
