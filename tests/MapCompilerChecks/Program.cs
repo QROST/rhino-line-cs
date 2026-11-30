@@ -47,6 +47,10 @@ Check(collision.TraceHull(new(0,0,35),new(0,0,60),Stance.Stand) is {StartSolid:t
 Check(collision.TraceHull(new(0,0,35),new(0,0,25),Stance.Stand) is {StartSolid:true,AllSolid:true}, "fully solid sweep");
 Check(scene.Navigation.Nodes.Length == 3 && scene.Navigation.Links.Length == 2 &&
       scene.Navigation.Links.All(l => !l.TraversalVerified), "candidate navigation separates overlapping floors");
+var sampled = Compile(Fixture.Create(surfaceScale:4)).Geometry.Navigation;
+Check(sampled.Nodes.Length > 20 && sampled.Nodes.Any(n=>n.Center.X == 80 && n.Center.Y == 80 && n.Center.Z < 80)
+    && sampled.Nodes.Any(n=>n.Center.X == 80 && n.Center.Y == 80 && n.Center.Z > 150) &&
+    sampled.Links.All(l=>!l.TraversalVerified), "walkable interiors sampled on both stacked layers before verification");
 var wall = Compile(Fixture.Create("func_wall"));
 Check(wall.Geometry.VisibleEdges.Length == 14 && wall.TriggerVolumes.Length == 0 &&
       Near(wall.Geometry.Collision.TraceRay(new(0,32,60),new(100,32,60)).Fraction,.22f), "translated static brush occludes and collides");
