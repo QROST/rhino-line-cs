@@ -145,13 +145,22 @@ internal sealed class PlaySession : IDisposable
             doc.Views.ActiveView?.ActiveViewport.Id != viewportId) return false;
         try { BeginCapture(); }
         catch (InvalidOperationException e) { RhinoApp.WriteLine(e.Message); return false; }
-        lastCamera = null;
-        previous = Stopwatch.GetTimestamp();
-        clock.Reset();
-        paused = false;
-        Present();
-        view.Redraw();
-        return true;
+        try
+        {
+            lastCamera = null;
+            previous = Stopwatch.GetTimestamp();
+            clock.Reset();
+            paused = false;
+            Present();
+            view.Redraw();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Dispose();
+            RhinoApp.WriteLine("Line CS could not resume: " + e.Message);
+            return false;
+        }
     }
 
     private void Pulse(object? sender, EventArgs args)

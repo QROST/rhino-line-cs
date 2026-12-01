@@ -57,9 +57,12 @@ static NSEvent *handle(NSEvent *e) {
     if (!active) return e;
     int reason = focusLoss();
     if (reason) { suspendInput(reason); return e; }
-    // Passive tooltips and floating panels also receive motion while the model
-    // window remains key. Leave those events with their actual recipient.
-    if (e.window && e.window != window) return e;
+    // Non-activating panels can receive clicks and button releases even while
+    // the document stays key. A release routed there must clear our held state.
+    if (e.window && e.window != window) {
+        if (e.type != NSEventTypeMouseMoved) suspendInput(6);
+        return e;
+    }
     if ((e.modifierFlags & NSEventModifierFlagCommand) && e.type == NSEventTypeKeyDown) {
         suspendInput(5);
         return e;

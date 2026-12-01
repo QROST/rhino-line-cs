@@ -24,6 +24,7 @@ internal static class MacInput
         3 => "document lost focus",
         4 => "menu opened",
         5 => "keyboard shortcut",
+        6 => "another window received input",
         _ => "input released"
     };
     [DllImport("linecsinput", EntryPoint = "linecs_input_end")] internal static extern void End();

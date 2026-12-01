@@ -35,6 +35,22 @@ internal static class LifecycleProbe
             result["exceptionRestoredCamera"] = camera.DistanceTo(original.Views.ActiveView.ActiveViewport.CameraLocation) < 1e-5;
         }
 
+        // A malformed synthetic presentation must unwind a just-reacquired
+        // capture within Resume itself, before any later timer pulse can run.
+        var badSnapshot = TrainingArena.Create();
+        using (var resumed = PlaySession.Start(original, badSnapshot))
+        {
+            MacInput.End();
+            PlayProbe.Pump(.15);
+            bool wasPaused = resumed.Paused;
+            var snapshot = badSnapshot.Snapshot with { LocalActorId = int.MaxValue };
+            typeof(GameSession).GetProperty(nameof(GameSession.Snapshot))!.SetValue(badSnapshot, snapshot);
+            bool accepted = resumed.Resume(original);
+            result["resumeFailureReleasedInput"] = wasPaused && !accepted && PlaySession.Current == null &&
+                MacInput.Status() == 0;
+            result["resumeFailureRestoredCamera"] = camera.DistanceTo(original.Views.ActiveView.ActiveViewport.CameraLocation) < 1e-5;
+        }
+
         // A second disposable document proves successful modeling and real close callbacks.
         // All operations here require the exact copy owned by this runner.
         string copyPath = Path.Combine(request, "modeling.3dm");
