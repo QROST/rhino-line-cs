@@ -103,8 +103,20 @@ public sealed partial class GameSession
 
     private Vector3 DeviceStandingCenter(Vector3 center)
     {
-        var marker = GroundMarker(center);
-        return marker == center ? center : marker + Vector3.UnitZ * (CharacterShapeProfile.GoldSrc.StandHalfHeight - 3);
+        // The objective stores its carrier's center, which can be crouched or airborne.
+        // Use the same padded hull contact as movement when locating a standing destination.
+        var shape = CharacterShapeProfile.GoldSrc;
+        var start = center;
+        var down = Vector3.UnitZ * 96;
+        var world = Definition.Scene.Collision;
+        var support = world.TraceHull(start, start - down, Stance.Stand);
+        if (support.StartSolid)
+        {
+            start += Vector3.UnitZ * (shape.StandHalfHeight - shape.CrouchHalfHeight);
+            support = world.TraceHull(start, start - down, Stance.Stand);
+        }
+        return !support.StartSolid && !support.AllSolid && support.Fraction < 1 && support.Normal.Z >= shape.WalkableNormalZ
+            ? start - down * support.Fraction : center;
     }
 
     private void AddObjectiveItems(ImmutableArray<ItemView>.Builder items)

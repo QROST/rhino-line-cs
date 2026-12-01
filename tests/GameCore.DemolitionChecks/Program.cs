@@ -82,6 +82,23 @@ for (int i = 0; i < 110 && dropped.ObjectiveState.Phase == DevicePhase.Dropped; 
 Check(dropped.ObjectiveState is { Phase:DevicePhase.Carried, Carrier:2 } && dropped.Snapshot.Actors[1].Health == 0, "surviving T physically recovered C4");
 Console.WriteLine("PASS shot removes carrier, visible dropped C4 is collected by a moving teammate");
 
+// A point ray can see the bottom of this four-unit seam, while the character
+// hull remains supported by its lips. Routing must use the hull contact.
+var seamMap = Map([Spawn(Team.CT,-140),Spawn(Team.T,-40),Spawn(Team.T,140)],1,slow,a:-40);
+var seam = new BoxWorld([
+    new(new(-360,-180,-40),new(-42,180,0)),
+    new(new(-38,-180,-40),new(360,180,0)),
+    new(new(-42,-180,-40),new(-38,180,-8))]);
+var gapGame = new GameSession(seamMap with {Scene=seamMap.Scene with {Collision=seam}},0);
+gapGame.Step(new InputCommand(Buttons.Fire,0,0));
+Check(gapGame.ObjectiveState!.Phase == DevicePhase.Dropped &&
+    gapGame.Snapshot.Items.Single(i=>i.Kind=="c4-dropped").Center.Z < 0, "dropped point marker projects inside seam");
+for (int i=0; i<110 && gapGame.ObjectiveState.Phase==DevicePhase.Dropped; i++) gapGame.Step(default);
+Check(gapGame.ObjectiveState is { Phase:DevicePhase.Carried, Carrier:2 } &&
+    Vector3.Distance(gapGame.Snapshot.Actors[2].Center,seamMap.Spawns[2].Center)>100,
+    "teammate could not physically approach and collect device over a narrow floor seam");
+Console.WriteLine("PASS recovering bot crosses the seam despite its lower point marker");
+
 var shield = new GameSession(Map([Spawn(Team.CT,18),Spawn(Team.T,-18)],1,quick with { UseRange=64 },a:-18,b:120,wall:true),0);
 for (int i = 0; i < 14 && shield.Snapshot.Outcome == ""; i++) shield.Step(use);
 Check(shield.Snapshot.Outcome == "T" && shield.ObjectiveState!.Result == RoundResult.Exploded, "nearby CT cannot defuse through a solid wall");
