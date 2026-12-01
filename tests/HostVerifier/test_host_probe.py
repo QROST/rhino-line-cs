@@ -1,12 +1,40 @@
 import sys
 from pathlib import Path
+from subprocess import CompletedProcess
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from host_probe import verify
+from host_probe import existing_rhinos, verify, verify_command_return
 
 
 class ProbeTests(unittest.TestCase):
+    def test_existing_rhino_inventory_fails_closed(self):
+        def inventory(code,out,err=""):
+            return CompletedProcess(["pgrep"],code,out,err)
+        self.assertEqual(existing_rhinos(inventory(1,""),False),[])
+        self.assertEqual(existing_rhinos(inventory(0,"12\n13\n"),True),[12,13])
+        for result,alongside in [(inventory(0,"12"),False),(inventory(0,""),True),
+                (inventory(1,"12"),True),(inventory(0,"1"),True),(inventory(0,"12\nbad"),True),
+                (inventory(1,"","permission denied"),True),(inventory(2,""),True)]:
+            with self.subTest(result=result), self.assertRaises(RuntimeError):
+                existing_rhinos(result,alongside)
+
+    def test_post_command_receipt_requires_advancing_ticks_and_draws(self):
+        keys = ("playReturned", "stopReturned", "naturalProgress", "downMoved", "upStopped",
+                "spectator", "roundReturned", "roundCountdown", "gameplayChanged", "wireframe",
+                "modeRestored", "cameraRestored", "documentRestored", "playerViewport")
+        samples = [dict(Ms=i*300, Tick=i*18, Draws=i*10, Mode="wire", Paused=False) for i in range(8)]
+        receipt = dict(passed=True, viewport="view", checks=dict.fromkeys(keys,True),
+                       expectedWireframe="wire", startingMode="shaded", restoredMode="shaded", samples=samples)
+        verify_command_return(receipt,"view")
+        for field,value in [("Tick",3),("Draws",2),("Ms",0),("Mode","shaded"),("Paused",True)]:
+            invalid = [dict(s, **{field:value}) for s in samples]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                verify_command_return(dict(receipt,samples=invalid),"view")
+        for name,value in [("checks",{}),("restoredMode","wire"),("samples",samples[:5]),("viewport","other")]:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                verify_command_return(dict(receipt,**{name:value}),"view")
+
     def test_invalid_claims(self):
         expected = dict(mvid="a", buildId="b", artifactSha256="c")
         valid = dict(expected, uiThread=True, documentModified=False, documentObjectCount=0,

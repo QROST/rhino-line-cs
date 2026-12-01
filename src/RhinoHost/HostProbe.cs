@@ -32,10 +32,15 @@ public sealed class HostProbe : Command
             !String.Equals(Path.GetFullPath(doc.Path), Path.Combine(request, "probe.3dm"), StringComparison.Ordinal))
             return Result.Failure;
 
+        var scene = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE");
+        if (scene == "command-return" && CommandReturnProbe.Receipt is null)
+        {
+            CommandReturnProbe.Arm(doc,request);
+            return Result.Success;
+        }
         using var file = File.OpenRead(assembly.Location);
         var render = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE") == "render"
             ? RenderProbe.Measure(doc, request) : null;
-        var scene = Environment.GetEnvironmentVariable("LINE_CS_PROBE_SCENE");
         var play = scene == "play" ? PlayProbe.Measure(doc, request) : null;
         var maps = scene is "maps" or "iceworld" or "soak" ? MapProbe.Measure(doc, request, scene) : null;
         var runtime = new Dictionary<string, object>();
@@ -52,9 +57,9 @@ public sealed class HostProbe : Command
         }
         var evidence = new
         {
-            nonce, buildId, render, play, maps, runtime, mvid = assembly.ManifestModule.ModuleVersionId,
+            nonce, buildId, render, play, maps, commandReturn=CommandReturnProbe.Receipt, runtime, mvid = assembly.ManifestModule.ModuleVersionId,
             artifactSha256 = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant(),
-            pid = Environment.ProcessId, rhino = RhinoApp.Version.ToString(),
+            resolvedAssembly = assembly.Location, pid = Environment.ProcessId, rhino = RhinoApp.Version.ToString(),
             dotnet = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
             architecture = RuntimeInformation.ProcessArchitecture.ToString(),
             documentSerial = doc.RuntimeSerialNumber, documentObjectCount = doc.Objects.Count,

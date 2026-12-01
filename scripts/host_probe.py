@@ -37,6 +37,7 @@ def verify(expected, loaded, nonce, pid, scene="load"):
                 raise ValueError("loaded dependency differs: " + name)
         needed = {
             "render": {"Contracts.dll"},
+            "command-return": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll"},
             "play": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll"},
             "maps": set(expected["managedMvid"]),
             "iceworld": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll", "MapPlay.dll", "MapCompiler.dll"},
@@ -49,7 +50,43 @@ def verify(expected, loaded, nonce, pid, scene="load"):
         raise ValueError("dedicated viewport/document check failed")
 
 
-def probe(output, timeout, scene, artifact_dir=None):
+def verify_command_return(receipt, viewport):
+    required = {"playReturned", "stopReturned", "naturalProgress", "downMoved", "upStopped",
+                "spectator", "roundReturned", "roundCountdown", "gameplayChanged", "wireframe",
+                "modeRestored", "cameraRestored", "documentRestored", "playerViewport"}
+    if not isinstance(receipt, dict) or receipt.get("passed") is not True or receipt.get("viewport") != viewport:
+        raise ValueError("post-command viewport regression failed")
+    checks = receipt.get("checks") or {}
+    if any(checks.get(key) is not True for key in required):
+        raise ValueError("missing or failed post-command condition")
+    samples = receipt.get("samples") or []
+    mode = receipt.get("expectedWireframe")
+    if len(samples) < 8 or not mode or receipt.get("startingMode") == mode or receipt.get("restoredMode") != receipt.get("startingMode"):
+        raise ValueError("missing timeline or incorrect display mode restoration")
+    if any(s.get("Mode") != mode or s.get("Paused") is not False for s in samples):
+        raise ValueError("sampled viewport was paused or outside Wireframe")
+    if any(any(type(s.get(k)) is not int for k in ("Ms", "Tick", "Draws")) for s in samples):
+        raise ValueError("sample missing numeric time, tick or draw count")
+    if samples[-1]["Ms"] - samples[0]["Ms"] < 1700 or any(b["Ms"] <= a["Ms"] for a,b in zip(samples,samples[1:])):
+        raise ValueError("invalid elapsed sample time")
+    if any(b["Tick"] <= a["Tick"] or b["Draws"] <= a["Draws"] for a,b in zip(samples,samples[3:])):
+        raise ValueError("ordinary Rhino event-loop samples stalled")
+
+
+def existing_rhinos(inventory, alongside):
+    if inventory.stderr or inventory.returncode not in (0, 1):
+        raise RuntimeError("cannot verify existing Rhino process inventory")
+    lines = inventory.stdout.splitlines()
+    if inventory.returncode == 1 and not lines:
+        return []
+    if inventory.returncode != 0 or not lines or any(not line.isdecimal() or int(line) <= 1 for line in lines):
+        raise RuntimeError("invalid Rhino process inventory")
+    if not alongside:
+        raise RuntimeError("existing Rhino process; close it or explicitly select --alongside-open-rhino")
+    return [int(line) for line in lines]
+
+
+def probe(output, timeout, scene, artifact_dir=None, alongside=False):
     if artifact_dir:
         archive = artifact_dir.resolve()
         plugin = archive / "LineCs.RhinoHost.rhp"
@@ -64,6 +101,8 @@ def probe(output, timeout, scene, artifact_dir=None):
     report = dict(schema=1, category="real-rhino-build-probe", expected=expected, result="failed",
                   started=datetime.datetime.now(datetime.timezone.utc).isoformat())
     nonce = uuid.uuid4().hex
+    installed = os.environ.get("LINE_CS_TEST_INSTALLED") == "1"
+    report["loadMethod"] = "installed-command-discovery" if installed else "explicit-plugin-path"
     # realpath on macOS resolves /var to /private/var as reported by Rhino.
     with tempfile.TemporaryDirectory(prefix="line-cs-runner-") as tmp:
         base = Path(tmp).resolve()
@@ -82,7 +121,7 @@ def probe(output, timeout, scene, artifact_dir=None):
         env["LINE_CS_PROBE_SCENE"] = scene
         if scene == "soak":
             env["METAL_PERFORMANCE_PER_FRAME_SIGNPOSTS"] = "1"
-        if scene in ("play", "soak", "maps", "iceworld"):
+        if scene in ("play", "command-return", "soak", "maps", "iceworld"):
             subprocess.run(["xcrun", "clang", "-fobjc-arc", "-dynamiclib", "-framework", "AppKit",
                             "-framework", "CoreGraphics", "-o", str(request / "liblinecstestevents.dylib"),
                             str(ROOT / "tests/HostScenario/LocalEvents.m")], check=True)
@@ -94,12 +133,14 @@ def probe(output, timeout, scene, artifact_dir=None):
             if '"CGSSessionScreenIsLocked"=Yes' in inventory:
                 raise RuntimeError("macOS desktop is locked; unlock to run the interactive Rhino probe")
             running = subprocess.run(["pgrep", "-x", "Rhinoceros"], capture_output=True, text=True)
-            if running.returncode != 1 or running.stderr:
-                raise RuntimeError("existing Rhino process or unavailable inventory; close your Rhino or retry when idle")
+            report["preexistingRhinoCount"] = len(existing_rhinos(running, alongside))
+            report["alongsideOpenRhino"] = alongside
             with (request / "console.txt").open("w") as console:
                 proc = subprocess.Popen([str(APP / "Contents/MacOS/Rhinoceros"), str(doc), "-nosplash", "-ApplePersistenceIgnoreState", "YES",
                                          "-runscript", '_-RunPythonScript "' + str(bootstrap) + '"'],
                                         env=env, stdout=console, stderr=console)
+                (request / "owner.tmp").write_text(str(proc.pid))
+                (request / "owner.tmp").replace(request / "owner.pid")
                 subprocess.Popen(["/usr/bin/caffeinate", "-di", "-w", str(proc.pid)],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 print("Dedicated Rhino PID", proc.pid, "scene", scene, flush=True)
@@ -108,10 +149,14 @@ def probe(output, timeout, scene, artifact_dir=None):
                         break
                     time.sleep(0.25)
                 if not (request / "loaded.json").exists():
+                    if proc.poll() is not None and not (request / "stage.txt").exists():
+                        report["failureStage"] = "host-startup"
                     raise RuntimeError("host did not write the build receipt before exit/timeout")
                 loaded = json.loads((request / "loaded.json").read_text())
                 report["loaded"] = loaded
                 verify(expected, loaded, nonce, proc.pid, scene)
+                if scene == "command-return":
+                    verify_command_return(loaded.get("commandReturn"), loaded["viewport"])
                 if scene in ("soak", "maps", "iceworld") and not (loaded.get("maps") or {}).get("passed"):
                     raise ValueError("real-map match or document restoration failed")
                 if scene == "play" and not (loaded.get("play") or {}).get("passed"):
@@ -129,6 +174,7 @@ def probe(output, timeout, scene, artifact_dir=None):
             report["error"] = str(exc)
         finally:
             # This Popen belongs to the runner. No signals or commands target a user process.
+            report["processExitBeforeCleanup"] = proc.poll() if proc is not None else None
             if proc is not None and proc.poll() is None:
                 proc.terminate()
                 try:
@@ -136,6 +182,7 @@ def probe(output, timeout, scene, artifact_dir=None):
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
+            report["processExitCode"] = proc.returncode if proc is not None else None
             report.update(hostOccupancySeconds=round(time.monotonic() - start, 3),
                           fixtureSha256=original, fixtureFileUnchanged=digest(doc) == original)
             if not report["fixtureFileUnchanged"]:
@@ -164,13 +211,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact-dir", type=Path, help="Prebuilt or unpacked package with adjacent build manifest")
     parser.add_argument("--output", type=Path, default=ROOT / ".local/host/probe.json")
-    parser.add_argument("--scene", choices=["load", "render", "play", "soak", "maps", "iceworld"], default="load")
+    parser.add_argument("--scene", choices=["load", "render", "play", "command-return", "soak", "maps", "iceworld"], default="load")
     parser.add_argument("--timeout", type=float, default=95)
+    parser.add_argument("--alongside-open-rhino", action="store_true",
+                        help="Launch a separate, PID-bound scratch process when another Rhino is open")
     args = parser.parse_args()
     # Cross-worktree kernel lock; a dead process releases the lock automatically.
     with (Path(tempfile.gettempdir()) / ("line-cs-host-%s.lock" % os.getuid())).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return 0 if probe(args.output.resolve(), max(args.timeout, 1900) if args.scene == "soak" else args.timeout, args.scene, args.artifact_dir) else 1
+        return 0 if probe(args.output.resolve(), max(args.timeout, 1900) if args.scene == "soak" else args.timeout, args.scene, args.artifact_dir, args.alongside_open_rhino) else 1
 
 
 if __name__ == "__main__":
