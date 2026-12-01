@@ -25,6 +25,10 @@ internal sealed class PlaySession : IDisposable
     private (Point3d Eye, float Yaw, float Pitch)? lastCamera;
     private long captureDeadline, nextRoundTick;
     private string pauseMessage = "";
+    private GameAudio? audio;
+    private HitRegion lastHit;
+    private long hitUntil, hurtUntil;
+    private int feedbackRound, shotSounds, footstepSounds, acceptedShotSounds, acceptedFootsteps;
     internal int CameraActorId { get; private set; }
     internal string StatusText { get; private set; } = "";
     private readonly GameSession game;
@@ -40,6 +44,7 @@ internal sealed class PlaySession : IDisposable
     internal object CpuMetrics => new { geometrySeconds = (double)conduit.GeometryCpuTicks / Stopwatch.Frequency,
         hudSeconds = (double)conduit.HudCpuTicks / Stopwatch.Frequency,
         maxGeometryMs = 1000.0 * conduit.MaxGeometryCpuTicks / Stopwatch.Frequency, drawCallbacks = conduit.ScenePasses,
+        soundAdapter = audio != null, shotSounds, footstepSounds, acceptedShotSounds, acceptedFootsteps,
         scope = "elapsed wall time in geometry and HUD submission callbacks, includes capture passes" };
     internal int VisibleLineBatches => conduit.LastVisibleLineBatches;
     internal string LastRoundOutcome { get; private set; } = "";
@@ -69,7 +74,7 @@ internal sealed class PlaySession : IDisposable
         worldAxes = vp.WorldAxesVisible;
         game = selectedGame ?? TrainingArena.Create();
         var scene = game.Definition.Scene;
-        conduit = new WorldConduit(document.RuntimeSerialNumber, viewportId, scene.VisibleEdges, scene.DepthMesh);
+        conduit = new WorldConduit(document.RuntimeSerialNumber, viewportId, scene.VisibleEdges, scene.DepthMesh, scene.Collision);
     }
 
     internal static PlaySession Start(RhinoDoc doc, GameSession? selectedGame = null)
@@ -81,6 +86,7 @@ internal sealed class PlaySession : IDisposable
         {
             s.displayLease = ViewportDisplayLease.Enter(s.view);
             s.BeginCapture();
+            s.audio = GameAudio.TryCreate();
             var vp = s.view.ActiveViewport;
             vp.ChangeToPerspectiveProjection(true, 35);
             vp.ConstructionGridVisible = vp.ConstructionAxesVisible = vp.WorldAxesVisible = false;
@@ -133,6 +139,7 @@ internal sealed class PlaySession : IDisposable
         captureDeadline = 0;
         pauseMessage = $"Paused ({reason})  |  LineCsResume to play";
         MacInput.End();
+        audio?.Stop();
         clock.Reset();
         Present();
         if (!document.IsClosing) view.Redraw();
@@ -212,6 +219,41 @@ internal sealed class PlaySession : IDisposable
     private void Step()
     {
         var snapshot = game.Step(MacInput.Consume());
+        if (feedbackRound != snapshot.Round)
+        {
+            if (feedbackRound != 0) audio?.Stop();
+            hitUntil = hurtUntil = 0;
+            lastHit = HitRegion.None;
+            feedbackRound = snapshot.Round;
+        }
+        foreach (var shot in snapshot.RecentShots)
+        {
+            if (shot.Tick != snapshot.Tick || shot.Damage <= 0) continue;
+            if (shot.ShooterId == snapshot.LocalActorId)
+            {
+                lastHit = shot.Region;
+                hitUntil = snapshot.Tick + 18;
+            }
+            if (shot.HitActorId == snapshot.LocalActorId) hurtUntil = snapshot.Tick + 18;
+        }
+        if (!snapshot.Sounds.IsDefaultOrEmpty)
+        {
+            var listener = SessionView.Select(snapshot, nextRoundTick, FixedTickClock.TicksPerSecond).Actor;
+            foreach (var cue in snapshot.Sounds)
+            {
+                bool accepted = audio?.Emit(cue.Kind, cue.Position, listener.Center) == true;
+                if (cue.Kind == GameSoundKind.Footstep)
+                {
+                    footstepSounds++;
+                    if (accepted) acceptedFootsteps++;
+                }
+                else if (cue.Kind == GameSoundKind.Shot)
+                {
+                    shotSounds++;
+                    if (accepted) acceptedShotSounds++;
+                }
+            }
+        }
         if (snapshot.Outcome.Length > 0) LastRoundOutcome = snapshot.Outcome;
         foreach (var ev in game.LastEvents)
         {
@@ -232,7 +274,8 @@ internal sealed class PlaySession : IDisposable
         var actor = presentation.Actor;
         CameraActorId = actor.Id;
         StatusText = paused ? pauseMessage : captureDeadline != 0 ? "Waiting for the model window" : presentation.Status;
-        conduit.Publish(frame, CameraActorId, StatusText);
+        conduit.Publish(frame, CameraActorId, StatusText,
+            frame.Tick < hitUntil ? lastHit : HitRegion.None, frame.Tick < hurtUntil);
         if (paused) return;
 
         var eye = WorldConduit.ToPoint(actor.Center) + Vector3d.ZAxis * (actor.Posture == Stance.Crouch ? 10 : 22);
@@ -260,8 +303,12 @@ internal sealed class PlaySession : IDisposable
         try { MacInput.End(); }
         finally
         {
-            try { conduit.Dispose(); }
-            finally { RestoreView(); }
+            try { audio?.Dispose(); }
+            finally
+            {
+                try { conduit.Dispose(); }
+                finally { RestoreView(); }
+            }
         }
     }
 

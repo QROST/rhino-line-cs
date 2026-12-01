@@ -13,9 +13,18 @@ namespace LineCs.RhinoHost;
 // Lifetime and all Rhino calls belong to the UI thread. Only Publish crosses threads.
 internal sealed class WorldConduit : DisplayConduit, IDisposable
 {
-    internal static readonly Color Structure = Color.FromArgb(22, 166, 205);
+    internal static readonly Color Structure = Color.White;
+    internal static readonly Color Ally = Color.FromArgb(48, 230, 110);
+    internal static readonly Color Enemy = Color.FromArgb(255, 68, 72);
+    internal static readonly Color Tracer = Color.FromArgb(255, 199, 65);
+    internal static readonly Color Reticle = Color.FromArgb(90, 206, 232);
+    internal static readonly Color HudText = Color.FromArgb(180, 222, 255);
+    internal static readonly Color HpFill = Color.FromArgb(54, 200, 184);
+    internal static readonly Color HeadHit = Color.FromArgb(255, 135, 50);
+    private static readonly Color BarTrack = Color.FromArgb(72, 80, 89);
     private readonly uint document;
     private readonly Guid viewport;
+    private readonly ICollision? collision;
     private readonly (BoundingBox Bounds, Line[] Lines)[] edges;
     private readonly (BoundingBox Bounds, Mesh Surface)[] surfaces;
     private readonly BoundingBox bounds;
@@ -27,7 +36,8 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     private readonly Line[] siteB = [new(-10,-14,3,-10,15,3), new(-10,15,3,4,15,3), new(4,15,3,11,8,3),
         new(11,8,3,4,1,3), new(4,1,3,-10,1,3), new(4,1,3,12,-6,3), new(12,-6,3,4,-14,3), new(4,-14,3,-10,-14,3)];
     private readonly Line[] objective = new BoundingBox(-6,-6,0,6,6,9).GetEdges();
-    private sealed record Presentation(RenderSnapshot Frame, int CameraActorId, string Status);
+    private sealed record Presentation(RenderSnapshot Frame, int CameraActorId, string Status,
+        HitRegion Hit, bool Hurt);
     private Presentation? latest;
     private Presentation? current;
     private RenderSnapshot? drawing;
@@ -39,10 +49,12 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     internal long MaxGeometryCpuTicks { get; private set; }
     internal int LastVisibleLineBatches { get; private set; }
 
-    public WorldConduit(uint document, Guid viewport, ImmutableArray<Edge> lines, ImmutableArray<Triangle> triangles)
+    public WorldConduit(uint document, Guid viewport, ImmutableArray<Edge> lines,
+        ImmutableArray<Triangle> triangles, ICollision? collision = null)
     {
         this.document = document;
         this.viewport = viewport;
+        this.collision = collision;
         edges = lines.GroupBy(e => Cell((e.A + e.B) / 2))
             .Select(g => g.Select(e => new Line(ToPoint(e.A), ToPoint(e.B))).ToArray())
             .Select(batch => (new BoundingBox(batch.SelectMany(l => new[] { l.From, l.To })), batch)).ToArray();
@@ -89,8 +101,9 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         actorLines.AddRange(box.GetEdges());
     }
 
-    public void Publish(RenderSnapshot frame, int? cameraActorId = null, string status = "") =>
-        Volatile.Write(ref latest, new Presentation(frame, cameraActorId ?? frame.LocalActorId, status));
+    public void Publish(RenderSnapshot frame, int? cameraActorId = null, string status = "",
+        HitRegion hit = HitRegion.None, bool hurt = false) =>
+        Volatile.Write(ref latest, new Presentation(frame, cameraActorId ?? frame.LocalActorId, status, hit, hurt));
     private bool Matches(DrawEventArgs e) => e.RhinoDoc?.RuntimeSerialNumber == document && e.Viewport.Id == viewport;
 
     protected override void CalculateBoundingBox(CalculateBoundingBoxEventArgs e)
@@ -105,6 +118,9 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         current = Volatile.Read(ref latest);
         drawing = current?.Frame;
         var d = e.Display;
+        // Isolated to this document and viewport. Rhino paints its original background
+        // again on the first redraw after the conduit is disabled.
+        d.ClearFrameBuffer(Color.Black);
         d.PushDepthTesting(true);
         try
         {
@@ -136,6 +152,7 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
                         LastVisibleLineBatches++;
                     }
                 DrawActors(d, false);
+                if (drawing is { } shots) DrawShots(d, shots);
                 if (drawing is { } frame)
                     foreach (var item in frame.Items)
                     {
@@ -166,6 +183,7 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     private void DrawActors(DisplayPipeline d, bool depthOnly)
     {
         if (drawing is not { } frame) return;
+        var localTeam = frame.Actors.FirstOrDefault(a => a.Id == frame.LocalActorId).Team;
         foreach (var actor in frame.Actors)
         {
             if (actor.Id == current?.CameraActorId || actor.Health <= 0) continue;
@@ -176,9 +194,48 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
             try
             {
                 if (depthOnly) d.DrawMeshShaded(actorBody, depth);
-                else d.DrawLines(actorLines, actor.Team == Team.T ? Color.OrangeRed : Color.DodgerBlue, 2);
+                else d.DrawLines(actorLines, actor.Team == localTeam ? Ally : Enemy, 2);
             }
             finally { d.PopModelTransform(); }
+            if (!depthOnly && CanSeeHealth(d, actor))
+            {
+                var anchor = ToPoint(actor.Center) + Vector3d.ZAxis * (actor.Posture == Stance.Stand ? 39 : 22);
+                var left = anchor - d.Viewport.CameraX * 12;
+                var span = d.Viewport.CameraX * 24;
+                d.DrawLine(left, left + span, BarTrack, 4);
+                d.DrawLine(left, left + span * Math.Clamp(actor.Health / 100.0, 0, 1),
+                    actor.Team == localTeam ? Ally : Enemy, 3);
+            }
+        }
+    }
+
+    private bool CanSeeHealth(DisplayPipeline display, ActorView actor)
+    {
+        if (collision == null) return true;
+        var eye = display.Viewport.CameraLocation;
+        var start = new Vector3((float)eye.X, (float)eye.Y, (float)eye.Z);
+        var head = actor.Center + Vector3.UnitZ * (actor.Posture == Stance.Stand ? 24 : 12);
+        var trace = collision.TraceRay(start, head);
+        return !trace.StartSolid && !trace.AllSolid && trace.Fraction >= 1;
+    }
+
+    private void DrawShots(DisplayPipeline d, RenderSnapshot frame)
+    {
+        foreach (var shot in frame.RecentShots)
+        {
+            var start = ToPoint(shot.Start);
+            var end = ToPoint(shot.End);
+            var direction = end - start;
+            if (direction.Length < .001) continue;
+            if (shot.ShooterId == current?.CameraActorId)
+            {
+                // A line starting at the viewer's eye projects to a single pixel.
+                // Offset its visual origin only. The endpoint remains the simulated impact.
+                var scale = Math.Min(1, direction.Length / 36);
+                direction.Unitize();
+                start += (direction * 14 + d.Viewport.CameraX * 5 - d.Viewport.CameraY * 4) * scale;
+            }
+            d.DrawLine(start, end, Tracer, 2);
         }
     }
 
@@ -190,14 +247,34 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         var height = e.Viewport.Size.Height;
         var x = width / 2;
         var y = height / 2;
-        e.Display.Draw2dLine(new Point(x - 6, y), new Point(x + 6, y), Color.LimeGreen, 2);
-        e.Display.Draw2dLine(new Point(x, y - 6), new Point(x, y + 6), Color.LimeGreen, 2);
+        e.Display.Draw2dLine(new Point(x - 6, y), new Point(x + 6, y), Reticle, 2);
+        e.Display.Draw2dLine(new Point(x, y - 6), new Point(x, y + 6), Reticle, 2);
+        if (current is { Hit: not HitRegion.None } feedback)
+        {
+            var color = feedback.Hit == HitRegion.Head ? HeadHit : Color.White;
+            for (int dx = -1; dx <= 1; dx += 2)
+                for (int dy = -1; dy <= 1; dy += 2)
+                    e.Display.Draw2dLine(new Point(x + dx * 6, y + dy * 6),
+                        new Point(x + dx * 13, y + dy * 13), color, 2);
+            e.Display.Draw2dText(feedback.Hit == HitRegion.Head ? "HEADSHOT" : "HIT",
+                color, new Point2d(x + 17, y + 9), false, 14);
+        }
         var player = frame.Actors.FirstOrDefault(a => a.Id == frame.LocalActorId);
         string label = current?.Status is { Length: > 0 } status
             ? $"R{frame.Round}  |  {status}"
-            : $"Round {frame.Round}  {frame.Phase}  HP {player.Health}  Ammo {frame.Ammo}";
+            : $"Round {frame.Round}  {frame.Phase}  Ammo {frame.Ammo}";
         e.Display.Draw2dRectangle(new Rectangle(8, 6, Math.Max(1, Math.Min(680, width - 16)), 30), Color.Black, 0, Color.FromArgb(32, 32, 36));
-        e.Display.Draw2dText(label, Color.White, new Point2d(15, 12), false, 16);
+        e.Display.Draw2dText(label, HudText, new Point2d(15, 12), false, 16);
+        var hpWidth = Math.Clamp(width - 30, 1, 150);
+        var hpY = Math.Max(0, height - 23);
+        var hp = Math.Clamp(player.Health, 0, 100);
+        e.Display.Draw2dText($"HP {hp}", Color.White, new Point2d(14, hpY - 21), false, 15);
+        e.Display.Draw2dRectangle(new Rectangle(14, hpY, hpWidth, 9), BarTrack, 0, BarTrack);
+        if (hp > 0)
+        {
+            var fill = current?.Hurt == true ? Enemy : HpFill;
+            e.Display.Draw2dRectangle(new Rectangle(14, hpY, Math.Max(1, hp * hpWidth / 100), 9), fill, 0, fill);
+        }
         if (frame.ObjectiveHud.Length > 0)
         {
             e.Display.Draw2dRectangle(new Rectangle(8, 36, Math.Min(720, width - 16), 26), Color.Black, 0, Color.FromArgb(32, 32, 36));

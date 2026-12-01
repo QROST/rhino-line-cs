@@ -22,7 +22,14 @@ internal static class RenderProbe
             new(new(-100, -18, 0), new(100, -18, 0)),
             new(new(-100, 18, 40), new(100, 18, 40))];
         using var conduit = new WorldConduit(doc.RuntimeSerialNumber, vp.Id, lines, [new(A, B, C), new(A, C, D)]);
-        conduit.Publish(new RenderSnapshot(1, 1, "Occlusion fixture", [], [], 0, 0, 0, ""));
+        ImmutableArray<ActorView> actors = [
+            new(0, Team.T, Vector3.Zero, 0, Stance.Stand, 50),
+            new(1, Team.T, new(-72, 38, 0), 0, Stance.Stand, 100),
+            new(2, Team.CT, new(72, 38, 0), 0, Stance.Stand, 50)];
+        conduit.Publish(new RenderSnapshot(1, 1, "live", actors, [], 0, 0, 5, "")
+        {
+            RecentShots = [new(1, 1, new(-100, -38, 0), new(100, -38, 0), -1, HitRegion.None, 0)]
+        }, hit: HitRegion.Head);
         try
         {
             vp.SetToPlanView(Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, false);
@@ -43,18 +50,32 @@ internal static class RenderProbe
                         if (matches(bitmap.GetPixel(i, j))) hits++;
                 return hits;
             }
-            bool IsStructure(Color c) => c.B - c.R > 68 && c.G - c.R > 48;
+            bool IsStructure(Color c) => c.R > 225 && c.G > 225 && c.B > 225;
+            bool Near(Color a, Color b) => Math.Abs(a.R - b.R) < 28 &&
+                Math.Abs(a.G - b.G) < 28 && Math.Abs(a.B - b.B) < 28;
             var exposed = Hits(-70, -18, 0, IsStructure);
             var behind = Hits(0, -18, 0, IsStructure);
             var inFront = Hits(0, 18, 40, IsStructure);
             var center = bitmap.GetPixel(bitmap.Width / 2, bitmap.Height / 2);
-            bool crosshair = center.G - center.R > 65 && center.G - center.B > 55;
-            return new { passed = exposed >= 3 && behind == 0 && inFront >= 3 && crosshair &&
-                                  conduit.ScenePasses > 0 && conduit.HudPasses > 0,
-                exposed, behind, inFront, crosshair, centerPixel = center.ToArgb(),
+            bool crosshair = Near(center, WorldConduit.Reticle);
+            bool background = Hits(-72, -55, 0, c => Near(c, Color.Black)) >= 50;
+            int ally = Hits(-65, 43, 0, c => Near(c, WorldConduit.Ally));
+            int enemy = Hits(79, 43, 0, c => Near(c, WorldConduit.Enemy));
+            int tracer = Hits(-70, -38, 0, c => Near(c, WorldConduit.Tracer));
+            int occludedTracer = Hits(0, -38, 0, c => Near(c, WorldConduit.Tracer));
+            Color HudPixel(int x, int y) => bitmap.GetPixel(
+                x * bitmap.Width / vp.Size.Width, y * bitmap.Height / vp.Size.Height);
+            bool halfHealth = Near(HudPixel(28, vp.Size.Height - 19), WorldConduit.HpFill) &&
+                !Near(HudPixel(140, vp.Size.Height - 19), WorldConduit.HpFill);
+            bool hitMarker = Near(HudPixel(vp.Size.Width / 2 + 9, vp.Size.Height / 2 + 9), WorldConduit.HeadHit);
+            return new { passed = exposed >= 3 && behind == 0 && inFront >= 3 && crosshair && background &&
+                                  ally > 0 && enemy > 0 && tracer > 0 && occludedTracer == 0 && halfHealth &&
+                                  hitMarker && conduit.ScenePasses > 0 && conduit.HudPasses > 0,
+                exposed, behind, inFront, crosshair, background, ally, enemy, tracer, occludedTracer,
+                halfHealth, hitMarker, centerPixel = center.ToArgb(),
                 scenePasses = conduit.ScenePasses, hudPasses = conduit.HudPasses,
                 width = bitmap.Width, height = bitmap.Height, viewportWidth = vp.Size.Width,
-                viewportHeight = vp.Size.Height, fixture = "synthetic-orthographic-occlusion-v1" };
+                viewportHeight = vp.Size.Height, fixture = "synthetic-combat-feedback-orthographic-v2" };
         }
         catch (Exception ex)
         {
