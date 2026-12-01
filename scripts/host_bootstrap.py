@@ -22,14 +22,32 @@ def our_process():
         return owner.read().strip() == str(Process.GetCurrentProcess().Id)
 
 
+identity_requested = False
+
+
 def finish_async(sender, args):
-    if not our_process() or not os.path.exists(os.path.join(request, "loaded.json")):
+    global identity_requested
+    if not our_process() or Rhino.RhinoApp.InCommand:
         return
     doc = Rhino.RhinoDoc.ActiveDoc
-    if not doc or not doc.Path or os.path.realpath(doc.Path) != expected or doc.Modified:
+    if not doc or not doc.Path or doc.Modified:
         return
+    if not os.path.exists(os.path.join(request, "loaded.json")):
+        if os.path.realpath(doc.Path) != expected:
+            return
+        if not identity_requested and os.environ.get("LINE_CS_PROBE_SCENE") == "document-lifecycle" and os.path.exists(os.path.join(request, "document.json")):
+            identity_requested = True
+            Rhino.RhinoApp.RunScript(doc.RuntimeSerialNumber, "_LineCsHostProbe", False)
+        return
+    # Only request application exit for the runner-owned, clean documents.
+    for other in Rhino.RhinoDoc.OpenDocuments(False):
+        if not other.Path or os.path.dirname(os.path.realpath(other.Path)) != request or other.Modified:
+            return
     Rhino.RhinoApp.Idle -= finish_async
-    Rhino.RhinoApp.RunScript("_Exit", False)
+    stage("requesting-application-exit")
+    with open(os.path.join(request, "exit-requested.txt"), "w") as marker:
+        marker.write(str(Process.GetCurrentProcess().Id))
+    Rhino.RhinoApp.RunScript(doc.RuntimeSerialNumber, "_Exit", False)
 
 
 def run_after_startup(sender, args):
@@ -48,15 +66,18 @@ def run_after_startup(sender, args):
             result, plugin_id = Rhino.PlugIns.PlugIn.LoadPlugIn(os.environ["LINE_CS_PROBE_PLUGIN"])
             with open(os.path.join(request, "bootstrap.txt"), "w") as log:
                 log.write(str(result) + " " + str(plugin_id) + "\n")
-        if os.environ.get("LINE_CS_PROBE_SCENE") == "command-return":
-            Rhino.RhinoApp.Idle += finish_async
-        stage("calling-probe")
-        Rhino.RhinoApp.RunScript("_LineCsHostProbe", False)
+        Rhino.RhinoApp.Idle += finish_async
+        if os.environ.get("LINE_CS_PROBE_SCENE") == "document-lifecycle":
+            namespace = {}
+            execfile(os.environ["LINE_CS_DOCUMENT_OBSERVER"], namespace)
+            namespace["DocumentLifecycle"](doc, request)
+            stage("armed-document-observer")
+        else:
+            stage("calling-probe")
+            Rhino.RhinoApp.RunScript("_LineCsHostProbe", False)
     except Exception:
         with open(os.path.join(request, "error.txt"), "w") as log:
             log.write(traceback.format_exc())
-    if os.path.exists(os.path.join(request, "loaded.json")) and not doc.Modified:
-        Rhino.RhinoApp.RunScript("_Exit", False)
 
 
 stage("startup-script")

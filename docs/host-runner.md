@@ -17,3 +17,7 @@
 `--artifact-dir <目录>` 可指定已从本地 Yak 解包的产物及相邻的 `manifest.json`。目前分开记录每次探针的宿主占用、固定模拟 tick、模拟耗时及 CPU 提交耗时。视口绘制回调计数不具备显示帧率的验收含义。待运行的门请以本次 JSON 结果为准。
 
 用 `--scene command-return` 检查玩家平时使用的 `LineCsPlay`。它从 Shaded 开始，在命令返回后由正常 Rhino 事件循环观察键盘移动、游戏 tick、视口重绘、观战和复活，最后执行 `LineCsStop` 并比较相机和原显示模式。安装 Yak 后可同时设置 `LINE_CS_TEST_INSTALLED=1` 并传入其解包的 `--artifact-dir`，通过 Rhino 自行发现的命令启动，再将内存中程序集身份与包逐项核对。
+
+`--scene document-lifecycle` 可直接复测安装包。探针等待 Rhino 返回空闲，在独占的建模副本执行两次 `LineCsPlay` 和一次 `LineCsStop`。退出游戏后，它创建、回读、删除一个点并比较活动对象数及相机，保存副本。在第二次游戏捕获输入期间，它调用该副本窗口的标准关闭按钮动作，核对 `CloseDocument` 序号、活动文档、游戏释放和输入状态。收据中的 `model.tableAfter` 单列 Rhino 对象表的总数。
+
+`scenarioResult` 记录场景门，`applicationExitOutcome` 单独记录测试进程在普通 `_Exit` 请求后的退出结果。最终 `result` 同时要求场景通过、原始文件未变、宿主自行以 0 退出。`processExitBeforeCleanup` 和 `processExitCode` 是清理前后实测退出码，`runnerSentTerminate` 和 `runnerSentKill` 标识 runner 是否发送了信号。

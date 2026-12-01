@@ -39,6 +39,7 @@ def verify(expected, loaded, nonce, pid, scene="load"):
             "render": {"Contracts.dll"},
             "command-return": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll"},
             "play": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll"},
+            "document-lifecycle": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll"},
             "maps": set(expected["managedMvid"]),
             "iceworld": {"Contracts.dll", "GameCore.dll", "Navigation.dll", "Movement.dll", "MapPlay.dll", "MapCompiler.dll"},
         }
@@ -71,6 +72,45 @@ def verify_command_return(receipt, viewport):
         raise ValueError("invalid elapsed sample time")
     if any(b["Tick"] <= a["Tick"] or b["Draws"] <= a["Draws"] for a,b in zip(samples,samples[3:])):
         raise ValueError("ordinary Rhino event-loop samples stalled")
+
+
+def verify_document_lifecycle(data, loaded):
+    if not isinstance(data, dict) or data.get("error") or any(data.get(key) != loaded.get(key)
+            for key in ("nonce", "pid", "mvid")):
+        raise ValueError("document observer identity or completion failed")
+    scratch = data.get("scratchSerial")
+    original = data.get("originalSerial")
+    if (type(scratch) is not int or type(original) is not int or scratch <= 0 or
+            original != loaded["documentSerial"] or scratch == original):
+        raise ValueError("incorrect document identity")
+    model = data.get("model") or {}
+    if not all(model.get(k) is True for k in ("readBack", "deleted", "gone")) or not uuid.UUID(model["id"]).int:
+        raise ValueError("fixture point creation, readback or deletion failed")
+    counts = [model.get(k) for k in ("liveBefore", "liveWithPoint", "liveAfter")]
+    if (any(type(v) is not int for v in counts) or counts != [0, 1, 0] or
+            type(model.get("eyeError")) not in (int, float) or not 0 <= model["eyeError"] < 1e-5):
+        raise ValueError("active geometry or camera was not restored")
+    commands = [item for item in data.get("commands",[]) if item[0] in ("LineCsPlay", "LineCsStop", "Save")]
+    if commands != [[name, "Success"] for name in ("LineCsPlay","LineCsStop","Save","LineCsPlay")]:
+        raise ValueError("normal fixture commands did not complete")
+    if any(type(data.get(k)) is not int for k in ("beforeCloseCapture", "closeRequest", "afterCloseCapture", "originalObjects")):
+        raise ValueError("incorrect close observation types")
+    if (data.get("beforeCloseCapture") != 1 or data.get("closeRequest") != 1 or
+            scratch not in data.get("closedSerials", []) or scratch in data.get("openAfter", []) or
+            original not in data.get("openAfter", []) or data.get("sessionReleased") is not True or
+            data.get("afterCloseCapture") != 0 or data.get("originalActive") is not True or
+            data.get("originalObjects") != 0 or data.get("originalModified") is not False):
+        raise ValueError("document close callback, game release or original document check failed")
+
+
+def exit_outcome(requested, before_cleanup):
+    if not requested:
+        if before_cleanup is None:
+            return "exit-not-requested"
+        return "exited-without-request" if before_cleanup == 0 else "abnormal-exit-before-request"
+    if before_cleanup is None:
+        return "exit-timed-out"
+    return "clean" if before_cleanup == 0 else "abnormal-exit"
 
 
 def existing_rhinos(inventory, alongside):
@@ -119,9 +159,10 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
         (panel_state / "first-run.json").write_text('{"Dismissed":true}')
         env["AHOLO3D_RHINO_STATE_DIR"] = str(panel_state)
         env["LINE_CS_PROBE_SCENE"] = scene
+        env["LINE_CS_DOCUMENT_OBSERVER"] = str(ROOT / "scripts/host_document_lifecycle.py")
         if scene == "soak":
             env["METAL_PERFORMANCE_PER_FRAME_SIGNPOSTS"] = "1"
-        if scene in ("play", "command-return", "soak", "maps", "iceworld"):
+        if scene in ("play", "command-return", "document-lifecycle", "soak", "maps", "iceworld"):
             subprocess.run(["xcrun", "clang", "-fobjc-arc", "-dynamiclib", "-framework", "AppKit",
                             "-framework", "CoreGraphics", "-o", str(request / "liblinecstestevents.dylib"),
                             str(ROOT / "tests/HostScenario/LocalEvents.m")], check=True)
@@ -155,6 +196,9 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
                 loaded = json.loads((request / "loaded.json").read_text())
                 report["loaded"] = loaded
                 verify(expected, loaded, nonce, proc.pid, scene)
+                if scene == "document-lifecycle":
+                    report["documentLifecycle"] = json.loads((request / "document.json").read_text())
+                    verify_document_lifecycle(report["documentLifecycle"], loaded)
                 if scene == "command-return":
                     verify_command_return(loaded.get("commandReturn"), loaded["viewport"])
                 if scene in ("soak", "maps", "iceworld") and not (loaded.get("maps") or {}).get("passed"):
@@ -166,23 +210,38 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
             if digest(doc) != original:
                 raise ValueError("scratch document file changed during probe")
             report["result"] = "passed"
-            try:
-                proc.wait(timeout=9)
-            except subprocess.TimeoutExpired:
-                pass
         except Exception as exc:
             report["error"] = str(exc)
         finally:
+            report["scenarioResult"] = report["result"]
+            # Observe natural shutdown even if a scenario assertion failed.
+            if proc is not None and (request / "loaded.json").exists() and proc.poll() is None:
+                try:
+                    proc.wait(timeout=12)
+                except subprocess.TimeoutExpired:
+                    pass
             # This Popen belongs to the runner. No signals or commands target a user process.
+            report["runnerSentTerminate"] = report["runnerSentKill"] = False
             report["processExitBeforeCleanup"] = proc.poll() if proc is not None else None
             if proc is not None and proc.poll() is None:
+                report["runnerSentTerminate"] = True
                 proc.terminate()
                 try:
                     proc.wait(timeout=8)
                 except subprocess.TimeoutExpired:
+                    report["runnerSentKill"] = True
                     proc.kill()
                     proc.wait()
             report["processExitCode"] = proc.returncode if proc is not None else None
+            marker = request / "exit-requested.txt"
+            requested = proc is not None and marker.exists() and marker.read_text() == str(proc.pid)
+            report["applicationExitRequested"] = requested
+            report["applicationExitOutcome"] = exit_outcome(requested, report["processExitBeforeCleanup"])
+            if proc is not None and report["applicationExitOutcome"] != "clean":
+                report["result"] = "failed"
+                report.setdefault("error", "dedicated Rhino exit: " + report["applicationExitOutcome"])
+            if (request / "document.json").exists() and "documentLifecycle" not in report:
+                report["documentLifecycle"] = json.loads((request / "document.json").read_text())
             report.update(hostOccupancySeconds=round(time.monotonic() - start, 3),
                           fixtureSha256=original, fixtureFileUnchanged=digest(doc) == original)
             if not report["fixtureFileUnchanged"]:
@@ -211,7 +270,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact-dir", type=Path, help="Prebuilt or unpacked package with adjacent build manifest")
     parser.add_argument("--output", type=Path, default=ROOT / ".local/host/probe.json")
-    parser.add_argument("--scene", choices=["load", "render", "play", "command-return", "soak", "maps", "iceworld"], default="load")
+    parser.add_argument("--scene", choices=["load", "render", "play", "command-return", "document-lifecycle", "soak", "maps", "iceworld"], default="load")
     parser.add_argument("--timeout", type=float, default=95)
     parser.add_argument("--alongside-open-rhino", action="store_true",
                         help="Launch a separate, PID-bound scratch process when another Rhino is open")

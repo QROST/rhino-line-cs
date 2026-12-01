@@ -104,3 +104,18 @@ const char *linecs_test_window_info(void) {
     answer = [NSString stringWithFormat:@"active=%d; key=%@; modal=%@/%@; sheet=%@/%@; keyIsModal=%d", NSApp.isActive, NSStringFromClass(w.class), NSStringFromClass(m.class), m.title, NSStringFromClass(sheet.class), sheet.title, w==m];
     return answer.UTF8String;
 }
+
+// Standard red close-button action, guarded by the exact runner-owned NSDocument.
+int linecs_test_close_fixture(void *handle, const char *path) {
+    if (!handle || !path || !NSThread.isMainThread) return 0;
+    id object = (__bridge id)handle;
+    NSWindow *window = [object isKindOfClass:NSView.class] ? [(NSView *)object window] : object;
+    if (![window isKindOfClass:NSWindow.class] || !window || NSApp.keyWindow != window ||
+        window.attachedSheet || NSApp.modalWindow) return -1;
+    NSDocument *document = [NSDocumentController.sharedDocumentController documentForWindow:window];
+    NSString *expected = [NSString stringWithUTF8String:path].stringByResolvingSymlinksInPath;
+    if (!document || document.isDocumentEdited || ![document.fileURL.path.stringByResolvingSymlinksInPath
+        isEqualToString:expected]) return -2;
+    [window performClose:nil];
+    return 1;
+}
