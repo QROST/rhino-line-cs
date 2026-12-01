@@ -24,6 +24,8 @@ public static partial class SelectedMaps
             _ => throw new InvalidDataException("Unknown selected map.")
         };
         var scene = map.Geometry;
+        var verified = scene with {Navigation=NavRoutes.Verify(scene.Collision,scene.Navigation)};
+        if (mapKey==Iceworld) return MakeIceworld(map,verified,seed);
         var spawns = ImmutableArray.CreateBuilder<SpawnPoint>();
         foreach (var (name,team) in new[]{("info_player_deathmatch",Team.T),("info_player_start",Team.CT)})
         {
@@ -40,8 +42,11 @@ public static partial class SelectedMaps
                 spawns.Add(new(team,center,degrees*MathF.PI/180));
             }
         }
-        var verified = scene with {Navigation=NavRoutes.Verify(scene.Collision,scene.Navigation)};
-        if (mapKey==Dust2) return MakeDust(map,verified,spawns.ToImmutable(),seed);
+        return MakeDust(map,verified,spawns.ToImmutable(),seed);
+    }
+
+    private static GameSession MakeIceworld(GoldSrcMap map, SceneGeometry scene, ulong seed)
+    {
         var pickups=ImmutableArray.CreateBuilder<ItemView>();
         foreach (var entity in map.Entities.Where(e=>e.ClassName=="armoury_entity"))
         {
@@ -52,8 +57,23 @@ public static partial class SelectedMaps
             var center=Vector3.Lerp(entity.Origin,end,floor.Fraction)+Vector3.UnitZ*4;
             pickups.Add(new(pickups.Count,center,"carbine"));
         }
-        if(pickups.Count==0)throw new InvalidDataException("Missing Iceworld ground equipment.");
-        return new GameSession(new(verified,"iceworld-ground-skirmish-v1",spawns.ToImmutable(),pickups.ToImmutable()),seed);
+        // Indices address the original entities of this SHA-locked BSP. Use five
+        // distinct rear-row positions per team and look diagonally along the armoury.
+        // Player zero faces a weapon in a lane with no other T spawning on it.
+        var spawns = ImmutableArray.CreateBuilder<SpawnPoint>(10);
+        void AddRow(Team team, string className, (int Spawn, int Weapon)[] slots)
+        {
+            var starts = map.Entities.Where(e=>e.ClassName==className).ToArray();
+            foreach (var (spawn,weapon) in slots)
+            {
+                var center = Settle(scene.Collision,starts[spawn].Origin);
+                var aim = pickups[weapon].Center-center;
+                spawns.Add(new(team,center,MathF.Atan2(aim.Y,aim.X)));
+            }
+        }
+        AddRow(Team.T,"info_player_deathmatch",[(2,9),(1,10),(6,7),(9,6),(10,8)]);
+        AddRow(Team.CT,"info_player_start",[(8,3),(10,4),(2,1),(1,0),(0,2)]);
+        return new GameSession(new(scene,"iceworld-ground-skirmish-v2",spawns.MoveToImmutable(),pickups.ToImmutable()),seed);
     }
 
     private static Vector3 Settle(ICollision world,Vector3 start)
