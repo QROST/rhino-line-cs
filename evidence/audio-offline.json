@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "category": "offline-coreaudio-mix",
+  "commit": "1008cac98981519f8e3914ee6a0b2b8ecd23530b",
+  "audioSourceSha256": "fb5076c0674ba276893f1fd077aca6864b8d7bf59d7b948c102ac6970728476e",
+  "testSourceSha256": "0099222feee3c8873bd455cf8a9818ccf0a96aa8b8696ed56e728c8dfa2738ab",
+  "macOS": "27.3",
+  "architecture": "arm64",
+  "command": "python3 tests/HostAudio/check.py",
+  "exitCode": 0,
+  "wallSeconds": 0.094576125,
+  "result": {
+    "output": "CoreAudio generic output to memory",
+    "sampleRate": 48000,
+    "stepRms": 0.04760559,
+    "shotRms": 0.08547438,
+    "correlation": -0.06462406,
+    "stepHalfRangeRatio": 0.25,
+    "shotHalfRangeRatio": 0.25005318,
+    "voiceLimit": 8,
+    "footstepLimit": 4,
+    "silentAfterStop": true,
+    "restarted": true,
+    "physicalOutput": false
+  },
+  "hostOccupancySeconds": 0,
+  "modelTokens": null,
+  "incrementalCost": null
+}
