@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "scope": "Headless LineCsPlay default factory, synthetic Grid Yard, no Rhino display/window/input hardware measurements. Tick frequency 60 Hz.",
+  "productCommit": "cfca4a78648037d8d421dd057860e188cf074117",
+  "testSourceSha256": "de33a2791d97f9f0f6820a4ce19209daad8149b8e17bb94f44559ffacdb9873b",
+  "gameCoreSha256": "ac801743e7b80a60318495c9180eb9a9a9c75d5a4a1d5d722fd8138e43299afc",
+  "runnerSha256": "0dd004289af95aba84be0b8d27795b5a7a2428d9232187f20c364104d3e9d7a5",
+  "utc": "2026-12-01T16:46:11.819720+00:00",
+  "sdk": "8.0.129",
+  "os": "macOS-27.3-arm64-arm-64bit",
+  "reproduce": [
+    "dotnet build tests/GameCore.TrainingContinuity -c Release --disable-build-servers -m:1 -p:BuildInParallel=false",
+    "dotnet tests/GameCore.TrainingContinuity/bin/Release/net8.0/GameCore.TrainingContinuity.dll --json"
+  ],
+  "findings": "Four input profiles completed 400 normal results/restarts. Idle round one: local death at 2.083s, CT result at 6.917s, respawn at 9.417s. Dead-to-restart includes the 2.5s intermission. The local actor pose stays fixed while dead. Whole-snapshot comparisons include actors outside the viewport.",
+  "runs": [
+    {
+      "InputProfile": "idle",
+      "Seed": 1,
+      "CompletedRounds": 100,
+      "Ticks": 56599,
+      "FirstDeathTick": 125,
+      "FirstResultTick": 415,
+      "FirstResult": "CT",
+      "FirstRestartTick": 565,
+      "LocalDeaths": 100,
+      "LongestDeadToRestartTicks": 440,
+      "CorePoseUnchangedWhileDead": true,
+      "LongestUnchangedLiveSnapshotTicks": 45,
+      "Events": {
+        "damaged": 2000,
+        "eliminated": 900,
+        "pickup": 900,
+        "round-end": 100,
+        "round-start": 100,
+        "shot": 2900
+      },
+      "ExecutionMs": 284.614
+    },
+    {
+      "InputProfile": "forty-forward-hold-fire",
+      "Seed": 1,
+      "CompletedRounds": 100,
+      "Ticks": 47781,
+      "FirstDeathTick": 383,
+      "FirstResultTick": 383,
+      "FirstResult": "CT",
+      "FirstRestartTick": 533,
+      "LocalDeaths": 1,
+      "LongestDeadToRestartTicks": 150,
+      "CorePoseUnchangedWhileDead": true,
+      "LongestUnchangedLiveSnapshotTicks": 38,
+      "Events": {
+        "damaged": 1802,
+        "eliminated": 800,
+        "pickup": 1000,
+        "round-end": 100,
+        "round-start": 100,
+        "shot": 4302
+      },
+      "ExecutionMs": 60.396
+    },
+    {
+      "InputProfile": "walk-turn-shoot",
+      "Seed": 1,
+      "CompletedRounds": 100,
+      "Ticks": 46323,
+      "FirstDeathTick": 166,
+      "FirstResultTick": 274,
+      "FirstResult": "T",
+      "FirstRestartTick": 424,
+      "LocalDeaths": 96,
+      "LongestDeadToRestartTicks": 471,
+      "CorePoseUnchangedWhileDead": true,
+      "LongestUnchangedLiveSnapshotTicks": 44,
+      "Events": {
+        "bot-recover": 7,
+        "bot-route": 85,
+        "damaged": 1813,
+        "eliminated": 782,
+        "pickup": 980,
+        "round-end": 100,
+        "round-start": 100,
+        "shot": 3527
+      },
+      "ExecutionMs": 94.294
+    },
+    {
+      "InputProfile": "forward-then-look",
+      "Seed": 1,
+      "CompletedRounds": 100,
+      "Ticks": 46518,
+      "FirstDeathTick": 103,
+      "FirstResultTick": 398,
+      "FirstResult": "CT",
+      "FirstRestartTick": 548,
+      "LocalDeaths": 100,
+      "LongestDeadToRestartTicks": 445,
+      "CorePoseUnchangedWhileDead": true,
+      "LongestUnchangedLiveSnapshotTicks": 28,
+      "Events": {
+        "bot-route": 200,
+        "damaged": 1752,
+        "eliminated": 751,
+        "pickup": 1000,
+        "round-end": 100,
+        "round-start": 100,
+        "shot": 2503
+      },
+      "ExecutionMs": 111.956
+    }
+  ]
+}
