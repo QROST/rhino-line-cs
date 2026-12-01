@@ -8,7 +8,7 @@ namespace LineCs.GameCore;
 public readonly record struct MatchEvent(string Kind, int ActorId, int SubjectId = -1);
 public sealed partial class GameSession
 {
-    public const int SimulationVersion = 6;
+    public const int SimulationVersion = 7;
     private const Buttons KnownButtons = Buttons.Forward | Buttons.Back | Buttons.Left | Buttons.Right |
         Buttons.Fire | Buttons.Jump | Buttons.Crouch | Buttons.Use;
     private readonly Fighter[] fighters;
@@ -19,6 +19,10 @@ public sealed partial class GameSession
     private readonly int[] damage;
     private readonly bool[] available;
     private readonly List<MatchEvent> events = new();
+    private const int TraceLifetimeTicks = 6;
+    private const int StartingHealth = 100;
+    private readonly List<ShotTrace> recentShots = new();
+    private readonly List<GameSound> sounds = new();
     private long tick, roundStart, restartAt;
     private int round = 1;
     private string outcome = "";
@@ -31,7 +35,7 @@ public sealed partial class GameSession
     private sealed class Fighter
     {
         internal CharacterState Motion;
-        internal float Yaw, Pitch;
+        internal float Yaw, Pitch, StrideFraction;
         internal int Health, Ammo;
         internal long NextShot;
         internal Buttons Held;
@@ -61,6 +65,10 @@ public sealed partial class GameSession
             throw new ArgumentOutOfRangeException(nameof(input));
         tick = checked(tick + 1);
         events.Clear();
+        sounds.Clear();
+        int expired = 0;
+        while (expired < recentShots.Count && tick - recentShots[expired].Tick >= TraceLifetimeTicks) expired++;
+        if (expired > 0) recentShots.RemoveRange(0, expired);
         if (outcome.Length == 0)
             AdvanceLive(input);
         else if (tick >= restartAt)
@@ -135,8 +143,23 @@ public sealed partial class GameSession
             // Match the verified traversal pace and land the last fractional step on the waypoint.
             speed = MathF.Min(MathF.Min(speed, 180), remaining * FixedTickClock.TicksPerSecond);
         }
+        var previous = a.Motion;
         a.Motion = CharacterController.Step(Definition.Scene.Collision, a.Motion, wish * speed, jump, crouch);
         a.Held = b;
+        if (!previous.Grounded || !a.Motion.Grounded)
+        {
+            a.StrideFraction = 0;
+            return;
+        }
+        var moved = a.Motion.Center - previous.Center;
+        float stride = a.Motion.Posture == Stance.Crouch ? 52 : 72;
+        a.StrideFraction += new Vector2(moved.X, moved.Y).Length() / stride;
+        if (a.StrideFraction >= 1)
+        {
+            a.StrideFraction %= 1;
+            var feet = a.Motion.Center - CharacterShapeProfile.GoldSrc.HalfHeight(a.Motion.Posture) * Vector3.UnitZ;
+            sounds.Add(new(tick, id, GameSoundKind.Footstep, feet));
+        }
     }
 
     private static int Axis(Buttons b, Buttons positive, Buttons negative) =>
@@ -177,19 +200,27 @@ public sealed partial class GameSession
         var direction = new Vector3(MathF.Cos(a.Pitch) * MathF.Cos(a.Yaw), MathF.Cos(a.Pitch) * MathF.Sin(a.Yaw), MathF.Sin(a.Pitch));
         float nearest = GameCoreGeometry.WorldHitDistance(Definition.Scene.Collision, eye, direction);
         int hit = -1;
+        var region = HitRegion.None;
         for (int other = 0; other < fighters.Length; other++)
         {
             if (other == id || fighters[other].Health <= 0) continue;
-            float distance = GameCoreGeometry.IntersectActor(eye, direction, fighters[other].Motion);
-            if (distance < nearest)
+            var candidate = GameCoreGeometry.IntersectActor(eye, direction, fighters[other].Motion, fighters[other].Yaw);
+            if (candidate.Distance < nearest)
             {
                 hit = other;
-                nearest = distance;
+                nearest = candidate.Distance;
+                region = candidate.Region;
             }
         }
         // Friendly bodies stop this ray; this profile disables friendly damage.
+        int contribution = 0;
         if (hit >= 0 && Definition.Spawns[hit].Team != Definition.Spawns[id].Team)
-            damage[hit] += Definition.Rules.ShotDamage;
+        {
+            contribution = region == HitRegion.Head ? StartingHealth : Definition.Rules.ShotDamage;
+            damage[hit] += contribution;
+        }
+        recentShots.Add(new ShotTrace(tick, id, eye, eye + direction * nearest, hit, region, contribution));
+        sounds.Add(new(tick, id, GameSoundKind.Shot, eye));
         events.Add(new MatchEvent("shot", id, hit));
     }
 
@@ -198,6 +229,8 @@ public sealed partial class GameSession
 
     private void ResetRound()
     {
+        recentShots.Clear();
+        sounds.Clear();
         roundStart = tick;
         restartAt = 0;
         outcome = "";
@@ -211,7 +244,8 @@ public sealed partial class GameSession
             a.Motion = new CharacterState(spawn.Center, Vector3.Zero, Stance.Stand, false);
             a.Yaw = spawn.Yaw;
             a.Pitch = 0;
-            a.Health = 100;
+            a.Health = StartingHealth;
+            a.StrideFraction = 0;
             a.Ammo = Definition.Rules.SpawnAmmo;
             a.NextShot = 0;
             a.Held = Buttons.None;
@@ -234,7 +268,12 @@ public sealed partial class GameSession
         AddObjectiveItems(items);
         var local = fighters[Definition.LocalActorId];
         return new RenderSnapshot(tick, round, outcome.Length == 0 ? "live" : "round-over", actors.MoveToImmutable(),
-            items.ToImmutable(), Definition.LocalActorId, local.Pitch, local.Ammo, outcome) { ObjectiveHud = ObjectiveHud() };
+            items.ToImmutable(), Definition.LocalActorId, local.Pitch, local.Ammo, outcome)
+        {
+            ObjectiveHud = ObjectiveHud(),
+            RecentShots = recentShots.ToImmutableArray(),
+            Sounds = sounds.ToImmutableArray()
+        };
     }
 
     internal void WriteState(BinaryWriter w)
@@ -257,7 +296,21 @@ public sealed partial class GameSession
             w.Write(a.Health);
             w.Write(a.Ammo);
             w.Write(a.NextShot);
+            w.Write(a.StrideFraction);
             w.Write((int)a.Held);
+        }
+        w.Write(recentShots.Count);
+        foreach (var shot in recentShots)
+        {
+            w.Write(shot.Tick); w.Write(shot.ShooterId);
+            CanonicalDigest.Write(w, shot.Start); CanonicalDigest.Write(w, shot.End);
+            w.Write(shot.HitActorId); w.Write((int)shot.Region); w.Write(shot.Damage);
+        }
+        w.Write(sounds.Count);
+        foreach (var sound in sounds)
+        {
+            w.Write(sound.Tick); w.Write(sound.ActorId); w.Write((int)sound.Kind);
+            CanonicalDigest.Write(w, sound.Position);
         }
         WriteObjectiveState(w);
         foreach (var memory in botMemory) memory.Write(w);

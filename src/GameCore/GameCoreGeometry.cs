@@ -13,12 +13,30 @@ internal static class GameCoreGeometry
         return ray.StartSolid || ray.AllSolid ? 0 : Range * ray.Fraction;
     }
 
-    public static float IntersectActor(Vector3 eye, Vector3 direction, CharacterState actor)
+    public static Vector3 AimPoint(CharacterState actor, float yaw, HitRegion region)
     {
-        var shape = CharacterShapeProfile.GoldSrc;
-        var half = new Vector3(shape.Radius, shape.Radius, shape.HalfHeight(actor.Posture));
-        var low = actor.Center - half;
-        var high = actor.Center + half;
+        float zScale = AvatarGeometry.VerticalScale(actor.Posture);
+        if (region == HitRegion.Body) return actor.Center + Vector3.UnitZ * (12 * zScale);
+        var middle = (AvatarGeometry.HeadMin + AvatarGeometry.HeadMax) * 0.5f;
+        return actor.Center + new Vector3(MathF.Cos(yaw) * middle.X, MathF.Sin(yaw) * middle.X, middle.Z * zScale);
+    }
+
+    public static (float Distance, HitRegion Region) IntersectActor(Vector3 eye, Vector3 direction, CharacterState actor, float yaw)
+    {
+        float zScale = AvatarGeometry.VerticalScale(actor.Posture);
+        var (sin, cos) = MathF.SinCos(yaw);
+        Vector3 Local(Vector3 v) => new(cos * v.X + sin * v.Y, cos * v.Y - sin * v.X, v.Z / zScale);
+        var origin = Local(eye - actor.Center);
+        var ray = Local(direction);
+        float head = BoxDistance(origin, ray, AvatarGeometry.HeadMin, AvatarGeometry.HeadMax);
+        float body = float.PositiveInfinity;
+        foreach (var box in AvatarGeometry.Body)
+            body = MathF.Min(body, BoxDistance(origin, ray, box.Min, box.Max));
+        return head < body ? (head, HitRegion.Head) : (body, float.IsFinite(body) ? HitRegion.Body : HitRegion.None);
+    }
+
+    private static float BoxDistance(Vector3 eye, Vector3 direction, Vector3 low, Vector3 high)
+    {
         float enter = 0, exit = Range;
         for (int axis = 0; axis < 3; axis++)
         {

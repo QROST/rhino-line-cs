@@ -25,7 +25,9 @@ static MatchDefinition Duel(bool wall, int roundTicks = 100)
 }
 var duel = new GameSession(Duel(false), 4);
 var fire = new InputCommand(Buttons.Fire, 0, 0);
-for (int i = 0; i < 21; i++) duel.Step(fire);
+var bodyShot = fire with { PitchDelta = -0.09f };
+duel.Step(bodyShot);
+for (int i = 1; i < 21; i++) duel.Step(fire);
 Assert(duel.Snapshot.Phase == "round-over" && duel.Snapshot.Outcome == "T" && duel.Snapshot.Ammo == 17
     && duel.Snapshot.Actors[1].Health == 0, "pickup, three shots, elimination");
 for (int i = 0; i < 3; i++) duel.Step(fire);
@@ -37,6 +39,6 @@ var blocked = new GameSession(Duel(true, 26), 4);
 for (int i = 0; i < 26; i++) blocked.Step(fire);
 Assert(blocked.Snapshot.Actors[1].Health == 100 && blocked.Snapshot.Outcome == "draw", "wall occlusion and timeout");
 Console.WriteLine("PASS solid cover stops shots; unresolved time limit draws");
-var replay = ReplayTape.Record(new GameSession(Duel(false), 4), Enumerable.Repeat(fire, 29));
+var replay = ReplayTape.Record(new GameSession(Duel(false), 4), Enumerable.Range(0, 29).Select(i => i is 0 or 24 ? bodyShot : fire));
 Assert(replay.Verify(Duel(false)).Snapshot.Round == 2, "full-round replay");
 Console.WriteLine("PASS full-round replay includes cooldown, inventory and movement state");

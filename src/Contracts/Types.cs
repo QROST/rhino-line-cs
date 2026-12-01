@@ -34,6 +34,20 @@ public readonly record struct InputCommand(Buttons Held, float YawDelta, float P
 public enum Team { T, CT }
 public readonly record struct ActorView(int Id, Team Team, Vector3 Center, float Yaw, Stance Posture, int Health);
 public enum HitRegion { None, Body, Head }
+public readonly record struct AvatarBox(Vector3 Min, Vector3 Max);
+public static class AvatarGeometry
+{
+    // Local +X faces forward. Box coordinates are relative to the actor's current hull center.
+    public static Vector3 HeadMin => new(-5, -6, 18);
+    public static Vector3 HeadMax => new(8, 6, 31);
+    public static ImmutableArray<AvatarBox> Body { get; } =
+    [
+        new(new(-7,-10,-6), new(7,10,17)),
+        new(new(-5,-9,-34), new(4,-2,-6)), new(new(-5,2,-34), new(4,9,-6)),
+        new(new(-4,-14,0), new(10,-10,15)), new(new(-4,10,0), new(10,14,15))
+    ];
+    public static float VerticalScale(Stance stance) => stance == Stance.Stand ? 1 : 0.5f;
+}
 // Damage is this shot's contribution before simultaneous damage is combined.
 public readonly record struct ShotTrace(long Tick, int ShooterId, Vector3 Start, Vector3 End,
     int HitActorId, HitRegion Region, int Damage);

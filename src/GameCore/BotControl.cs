@@ -57,7 +57,7 @@ public sealed partial class GameSession
         if (objective.Use) return new InputCommand(Buttons.Use, 0, 0);
         if (actor.Ammo > 0 && !objective.Priority)
         {
-            int enemy = VisibleOpponent(id);
+            int enemy = VisibleOpponent(id, out var aimPoint);
             if (enemy >= 0)
             {
                 if (m.EnemyId != enemy)
@@ -70,7 +70,7 @@ public sealed partial class GameSession
                 // The bot may resume from a different location after combat.
                 m.Route = [];
                 m.ReplanAt = 0;
-                return Aim(id, enemy);
+                return Aim(id, aimPoint);
             }
         }
         m.EnemyId = -1;
@@ -108,39 +108,49 @@ public sealed partial class GameSession
             yaw, -actor.Pitch);
     }
 
-    private int VisibleOpponent(int id)
+    private int VisibleOpponent(int id, out Vector3 aimPoint)
     {
         var eye = Eye(fighters[id].Motion);
         float nearest = float.PositiveInfinity;
         int target = -1;
+        aimPoint = default;
         for (int other = 0; other < fighters.Length; other++)
         {
-            if (fighters[other].Health <= 0 || Definition.Spawns[id].Team == Definition.Spawns[other].Team) continue;
-            var point = Eye(fighters[other].Motion) - Vector3.UnitZ * 4;
-            float distance = Vector3.Distance(eye, point);
+            var candidate = fighters[other];
+            if (candidate.Health <= 0 || Definition.Spawns[id].Team == Definition.Spawns[other].Team) continue;
+            float distance = Vector3.Distance(eye, candidate.Motion.Center);
             if (distance >= nearest || distance > 4096 || distance < 0.01f) continue;
-            var trace = Definition.Scene.Collision.TraceRay(eye, point);
-            if (trace.StartSolid || trace.AllSolid || trace.Fraction < 1) continue;
-            var direction = (point - eye) / distance;
-            bool teammateInWay = false;
-            for (int ally = 0; ally < fighters.Length; ally++)
-                if (ally != id && fighters[ally].Health > 0 && Definition.Spawns[ally].Team == Definition.Spawns[id].Team
-                    && GameCoreGeometry.IntersectActor(eye, direction, fighters[ally].Motion) < distance)
-                {
-                    teammateInWay = true;
-                    break;
-                }
-            if (teammateInWay) continue;
+            var point = GameCoreGeometry.AimPoint(candidate.Motion, candidate.Yaw, HitRegion.Body);
+            if (!SightlineClear(id, eye, point))
+            {
+                point = GameCoreGeometry.AimPoint(candidate.Motion, candidate.Yaw, HitRegion.Head);
+                if (!SightlineClear(id, eye, point)) continue;
+            }
             nearest = distance;
             target = other;
+            aimPoint = point;
         }
         return target;
     }
 
-    private InputCommand Aim(int id, int enemy)
+    private bool SightlineClear(int id, Vector3 eye, Vector3 point)
+    {
+        var trace = Definition.Scene.Collision.TraceRay(eye, point);
+        if (trace.StartSolid || trace.AllSolid || trace.Fraction < 1) return false;
+        float distance = Vector3.Distance(eye, point);
+        if (distance < 0.01f) return false;
+        var direction = (point - eye) / distance;
+        for (int ally = 0; ally < fighters.Length; ally++)
+            if (ally != id && fighters[ally].Health > 0 && Definition.Spawns[ally].Team == Definition.Spawns[id].Team
+                && GameCoreGeometry.IntersectActor(eye, direction, fighters[ally].Motion, fighters[ally].Yaw).Distance < distance)
+                return false;
+        return true;
+    }
+
+    private InputCommand Aim(int id, Vector3 aimPoint)
     {
         var actor = fighters[id];
-        var delta = Eye(fighters[enemy].Motion) - Vector3.UnitZ * 4 - Eye(actor.Motion);
+        var delta = aimPoint - Eye(actor.Motion);
         float yawError = (float)Math.IEEERemainder(Math.Atan2(delta.Y, delta.X) - actor.Yaw, 2 * Math.PI);
         float pitchError = MathF.Atan2(delta.Z, new Vector2(delta.X, delta.Y).Length()) - actor.Pitch;
         float yaw = Math.Clamp(yawError, -0.12f, 0.12f);

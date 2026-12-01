@@ -6,7 +6,7 @@ using LineCs.Navigation;
 using LineCs.Objective;
 
 static void Check(bool v, string msg) { if (!v) throw new Exception(msg); }
-static InputCommand Demo(int i) => new((i < 12 ? Buttons.Forward : Buttons.None) | Buttons.Fire, 0, 0);
+static InputCommand Demo(int i) => new((i < 12 ? Buttons.Forward : Buttons.None) | Buttons.Fire, 0, i == 0 ? -0.02f : 0);
 var game = TrainingArena.Create(22);
 var armed = new HashSet<int>();
 var shooters = new HashSet<int>();
@@ -21,7 +21,7 @@ while (game.Snapshot.Phase == "live" && game.Snapshot.Tick < 1800)
         if (e.Kind == "eliminated") eliminations++;
     }
 }
-Check(armed.Count == 10 && shooters.Contains(0) && shooters.Count >= 7 && eliminations >= 5, "player and bots engage");
+Check(armed.Count == 10 && shooters.Contains(0) && shooters.Count >= 7 && eliminations >= 5, $"player and bots engage: armed {armed.Count}, shooters {shooters.Count}, eliminated {eliminations}");
 Check(game.Snapshot.Outcome is "T" or "CT", "team wins before ordinary timeout");
 int endTick = (int)game.Snapshot.Tick;
 Console.WriteLine($"PASS Grid Yard seed 22: {armed.Count} collected, {shooters.Count} fired, {eliminations} eliminated, {game.Snapshot.Outcome} at tick {endTick}");
