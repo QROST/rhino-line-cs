@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / ".local" / "host"
@@ -19,6 +20,11 @@ def digest(path):
 
 def build():
     oid = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    project = ROOT / "src/RhinoHost/RhinoHost.csproj"
+    base_version = ElementTree.parse(project).findtext("./PropertyGroup/Version")
+    if not base_version:
+        raise ValueError("Missing RhinoHost project version")
+    version = base_version + "-preview.g" + oid[:12]
     sources = [ROOT / "Directory.Build.props", ROOT / "NuGet.Config"]
     sources += sorted(p for p in (ROOT / "src").rglob("*") if p.is_file()
                       and not {"bin", "obj"}.intersection(p.relative_to(ROOT).parts))
@@ -29,7 +35,7 @@ def build():
     archive = OUT / build_id
     archive.mkdir(parents=True, exist_ok=True)
     subprocess.run(["dotnet", "build", "src/RhinoHost/RhinoHost.csproj", "-c", "Release", "-o", str(archive),
-                    "-p:LineCsBuildId=" + build_id, "-p:Version=0.1.0-preview.g" + oid[:12],
+                    "-p:LineCsBuildId=" + build_id, "-p:Version=" + version,
                     "-p:IncludeSourceRevisionInInformationalVersion=false", "-m:1", "-nr:false", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
     inspector = ROOT / "tests/HostFingerprint/HostFingerprint.csproj"
     subprocess.run(["dotnet", "build", str(inspector), "-c", "Release", "-m:1", "-nr:false", "-p:UseSharedCompilation=false"], cwd=ROOT, check=True)
@@ -39,7 +45,7 @@ def build():
                                   *map(str, managed)], text=True).splitlines()
     module_ids = dict(zip((p.name for p in managed), ids))
     mvid = module_ids[pe.name]
-    manifest = dict(commit=oid, buildId=build_id, mvid=mvid, managedMvid=module_ids, artifactSha256=digest(pe),
+    manifest = dict(commit=oid, version=version, buildId=build_id, mvid=mvid, managedMvid=module_ids, artifactSha256=digest(pe),
                     sdk=subprocess.check_output(["dotnet", "--version"], text=True).strip(),
                     rhinoCommonSha256=digest(RESOURCES / "RhinoCommon.dll"))
     manifest["runtimeSha256"] = {p.name: digest(p) for p in sorted(archive.iterdir())

@@ -31,7 +31,8 @@ def verify(yak, ice, dust, output):
     if sha(yak.read_bytes()) != receipt["sha256"]:
         raise ValueError("Package SHA-256 differs from its receipt")
     code = receipt["build"]["commit"]
-    version = "0.1.0-preview.g" + code[:12]
+    # Packages before 0.1.1 have no separate version field in the receipt.
+    version = receipt["build"].get("version", "0.1.0-preview.g" + code[:12])
     with tempfile.TemporaryDirectory(prefix="linecs-packaged-check-") as folder:
         stage = Path(folder)
         for project, app in (("MapRun", "MapRun"), ("MapScenarios", "MapScenarioRunner")):

@@ -26,7 +26,7 @@ def main():
     payload.update(p.name for p in plugin.parent.glob("*.deps.json"))
     if plugin.name not in payload:
         raise RuntimeError("The compiled plugin is absent from its runtime manifest")
-    version = "0.1.0-preview.g" + manifest["commit"][:12]
+    version = manifest["version"]
     out = ROOT / ".local/packages"
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as temp:
