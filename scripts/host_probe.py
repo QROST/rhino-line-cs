@@ -255,7 +255,7 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
                 screenshot = output.with_suffix(".png")
                 shutil.copyfile(request / "render.png", screenshot)
                 report["capture"] = dict(file=screenshot.name, sha256=digest(screenshot))
-            for key in ("fy_iceworld", "fy_iceworld-later", "de_dust2", "de_dust2-later"):
+            for key in ("fy_iceworld", "fy_iceworld-later", "fy_iceworld-shot", "de_dust2", "de_dust2-later"):
                 capture = request / (key + ".png")
                 if capture.exists():
                     target = output.with_name(output.stem + "-" + key + ".png")

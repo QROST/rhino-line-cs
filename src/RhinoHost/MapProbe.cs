@@ -40,12 +40,30 @@ internal static class MapProbe
                 var begin = Stopwatch.GetTimestamp();
                 var initial = session.Snapshot;
                 string firstHud = initial.ObjectiveHud;
+                FramePixels? playerShot = null;
+                if (scene == "iceworld") send(0, 13, 0);
                 PlayProbe.Pump(.08);
                 var pixels = FramePixels.Capture(view, Path.Combine(request, key + ".png"),
                     session.VisibleLineBatches, firstHud.Length > 0);
                 PlayProbe.Pump(.12);
                 var later = FramePixels.Capture(view, Path.Combine(request, key + "-later.png"),
                     session.VisibleLineBatches, firstHud.Length > 0);
+                if (scene == "iceworld")
+                {
+                    while (session.Snapshot.Ammo == 0 && session.Snapshot.Tick < 65 &&
+                           Stopwatch.GetElapsedTime(begin).TotalSeconds < 6 && !session.Paused)
+                        PlayProbe.Pump(.015);
+                    send(1, 13, 0);
+                    int clip = session.Snapshot.Ammo;
+                    send(3, 0, 0);
+                    while (session.Snapshot.Ammo == clip && Stopwatch.GetElapsedTime(begin).TotalSeconds < 8 &&
+                           !session.Paused) PlayProbe.Pump(.01);
+                    send(4, 0, 0);
+                    bool fired = session.Snapshot.RecentShots.Any(s => s.ShooterId == session.Snapshot.LocalActorId);
+                    playerShot = FramePixels.Capture(view, Path.Combine(request, key + "-shot.png"),
+                        session.VisibleLineBatches, false);
+                    checks["openingPickupAndFire"] = clip > 0 && fired && playerShot.TracerPixels > 2;
+                }
                 view.ActiveViewport.GetFrustum(out _, out _, out _, out _, out var nearPlane, out var farPlane);
                 var camera = new { location = view.ActiveViewport.CameraLocation.ToString(),
                     direction = view.ActiveViewport.CameraDirection.ToString(), nearPlane, farPlane };
@@ -84,7 +102,7 @@ internal static class MapProbe
                 bool finished = session.Snapshot.Round > 1 && teamWon && concluded;
                 checks[key] = finished && initial.Actors.Length == 10 && session.ScenePasses > 1 &&
                     (!isSoak || elapsed >= limit);
-                rounds.Add(new { map = session.Map, firstHud, camera, pixels, later, cases, standardRounds, cpuSubmit = session.CpuMetrics, actors = initial.Actors.Length, start = utc,
+                rounds.Add(new { map = session.Map, firstHud, camera, pixels, later, playerShot, cases, standardRounds, cpuSubmit = session.CpuMetrics, actors = initial.Actors.Length, start = utc,
                     seconds = elapsed.TotalSeconds, endRound = session.Snapshot.Round, outcome = session.LastRoundOutcome,
                     tick = session.Snapshot.Tick, shots = session.Shots, pickups = session.Pickups, eliminations = session.Eliminations,
                     plants = session.Plants, defuses = session.Defuses, explosions = session.Explosions, progress,

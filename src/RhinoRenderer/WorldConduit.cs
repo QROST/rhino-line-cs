@@ -79,12 +79,8 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         bounds = world;
 
         // One local model shared by all avatars, +X faces forward.
-        AddBodyBox(-7, -10, -6, 7, 10, 17);
-        AddBodyBox(-5, -6, 18, 8, 6, 31);
-        AddBodyBox(-5, -9, -34, 4, -2, -6);
-        AddBodyBox(-5, 2, -34, 4, 9, -6);
-        AddBodyBox(-4, -14, 0, 10, -10, 15);
-        AddBodyBox(-4, 10, 0, 10, 14, 15);
+        foreach (var piece in AvatarGeometry.Body) AddBodyBox(piece.Min, piece.Max);
+        AddBodyBox(AvatarGeometry.HeadMin, AvatarGeometry.HeadMax);
         actorBody.Normals.ComputeNormals(); actorBody.Compact();
         pickupLines = new BoundingBox(-8, -3, 0, 8, 3, 4).GetEdges();
     }
@@ -93,9 +89,9 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         ((int)MathF.Floor(p.X / 512), (int)MathF.Floor(p.Y / 512), (int)MathF.Floor(p.Z / 256));
     internal static Point3d ToPoint(Vector3 p) => new(p.X, p.Y, p.Z);
 
-    private void AddBodyBox(double x0, double y0, double z0, double x1, double y1, double z1)
+    private void AddBodyBox(Vector3 min, Vector3 max)
     {
-        var box = new BoundingBox(x0, y0, z0, x1, y1, z1);
+        var box = new BoundingBox(ToPoint(min), ToPoint(max));
         using var mesh = Mesh.CreateFromBox(box, 1, 1, 1);
         actorBody.Append(mesh);
         actorLines.AddRange(box.GetEdges());
@@ -189,7 +185,7 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
             if (actor.Id == current?.CameraActorId || actor.Health <= 0) continue;
             var move = Transform.Translation(actor.Center.X, actor.Center.Y, actor.Center.Z);
             var rotate = Transform.Rotation(actor.Yaw, Vector3d.ZAxis, Point3d.Origin);
-            var pose = Transform.Scale(Plane.WorldXY, 1, 1, actor.Posture == Stance.Crouch ? .5 : 1);
+            var pose = Transform.Scale(Plane.WorldXY, 1, 1, AvatarGeometry.VerticalScale(actor.Posture));
             d.PushModelTransform(move * rotate * pose);
             try
             {
