@@ -1,6 +1,54 @@
 #import <AppKit/AppKit.h>
 #import <CoreGraphics/CoreGraphics.h>
 
+static NSPanel *testPanel;
+static __weak NSWindow *documentWindow;
+static id panelMonitor;
+static int delivered;
+
+// Only the dedicated Rhino process receives these events. The transparent test
+// panel is ordered behind the document without ever becoming key or main.
+int linecs_test_panel_begin(void) {
+    documentWindow = NSApp.keyWindow;
+    if (!documentWindow || testPanel) return 0;
+    testPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, 8, 8)
+        styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
+        backing:NSBackingStoreBuffered defer:NO];
+    testPanel.releasedWhenClosed = NO;
+    testPanel.alphaValue = 0;
+    testPanel.acceptsMouseMovedEvents = YES;
+    [testPanel orderBack:nil];
+    panelMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:
+        NSEventMaskMouseMoved | NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseDown | NSEventMaskLeftMouseUp
+        handler:^NSEvent *(NSEvent *event) {
+            if (event.window == testPanel && event.eventNumber == 8172) {
+                switch (event.type) {
+                    case NSEventTypeMouseMoved: delivered |= 1; break;
+                    case NSEventTypeLeftMouseDragged: delivered |= 2; break;
+                    case NSEventTypeLeftMouseDown: delivered |= 4; break;
+                    case NSEventTypeLeftMouseUp: delivered |= 8; break;
+                    default: break;
+                }
+            }
+            return event;
+        }];
+    delivered = 0;
+    return panelMonitor && NSApp.keyWindow == documentWindow && testPanel.windowNumber > 0;
+}
+
+int linecs_test_panel_status(void) {
+    return documentWindow && NSApp.keyWindow == documentWindow && documentWindow != testPanel ? delivered : -1;
+}
+
+void linecs_test_panel_end(void) {
+    if (panelMonitor) [NSEvent removeMonitor:panelMonitor];
+    panelMonitor = nil;
+    [testPanel orderOut:nil];
+    [testPanel close];
+    testPanel = nil;
+    documentWindow = nil;
+}
+
 // In-process test fixture; never injects OS-wide events. Not included in package.
 void linecs_test_event(int kind, int a, int b) {
     NSWindow *w = NSApp.keyWindow;
@@ -37,6 +85,15 @@ void linecs_test_event(int kind, int a, int b) {
             [NSApp activateIgnoringOtherApps:YES];
             [NSApp.mainWindow makeKeyAndOrderFront:nil];
             return;
+        case 8: case 9: case 10: case 11: {
+            NSEventType types[] = { NSEventTypeMouseMoved, NSEventTypeLeftMouseDragged,
+                                    NSEventTypeLeftMouseDown, NSEventTypeLeftMouseUp };
+            if (!testPanel) return;
+            e = [NSEvent mouseEventWithType:types[kind - 8] location:NSMakePoint(2, 2)
+                modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime
+                windowNumber:testPanel.windowNumber context:nil eventNumber:8172 clickCount:1 pressure:0];
+            break;
+        }
     }
     if (e) [NSApp postEvent:e atStart:NO];
 }

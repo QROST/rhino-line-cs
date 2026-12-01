@@ -15,6 +15,50 @@ internal static class PlayProbe
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate nint WindowInfo();
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate int PanelStatus();
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void PanelEnd();
+
+    private static void CheckPanelInput(nint library, LocalEvent send, RhinoDoc doc, PlaySession game,
+        IDictionary<string, bool> checks, IDictionary<string, object> diagnostics)
+    {
+        var begin = Marshal.GetDelegateForFunctionPointer<PanelStatus>(NativeLibrary.GetExport(library,"linecs_test_panel_begin"));
+        var status = Marshal.GetDelegateForFunctionPointer<PanelStatus>(NativeLibrary.GetExport(library,"linecs_test_panel_status"));
+        var end = Marshal.GetDelegateForFunctionPointer<PanelEnd>(NativeLibrary.GetExport(library,"linecs_test_panel_end"));
+        try
+        {
+            if (begin() != 1) throw new InvalidOperationException("Could not set up a non-key test panel.");
+            var tick = game.Snapshot.Tick;
+            send(8,0,0);
+            Pump(.15);
+            diagnostics["panelMove"] = new { deliveryMask=status(), tick, afterTick=game.Snapshot.Tick, game.StatusText };
+            checks["otherWindowPassiveMove"] = status()==1 && !game.Paused && game.Snapshot.Tick>tick;
+            foreach (var (kind, expectedMask, name) in new[] {(9,3,"drag"), (10,7,"down"), (11,15,"up")})
+            {
+                send(0,13,0);
+                send(3,0,0);
+                Pump(.06);
+                var held = Buttons.Forward | Buttons.Fire;
+                bool primed = (MacInput.Consume().Held & held)==held;
+                send(kind,0,0);
+                Pump(.12);
+                tick = game.Snapshot.Tick;
+                Pump(.09);
+                diagnostics["panel_"+name] = new { primed, deliveryMask=status(), expectedMask,
+                    game.Paused, game.StatusText, tick, afterTick=game.Snapshot.Tick };
+                checks["otherWindowPause_"+name] = primed && status()==expectedMask &&
+                    game.Paused && game.Snapshot.Tick==tick && MacInput.Status()==0 &&
+                    game.StatusText.Contains("another window received input",StringComparison.Ordinal);
+                bool resumed = game.Resume(doc);
+                Pump(.09);
+                checks["otherWindowClear_"+name] = resumed && !game.Paused && game.Snapshot.Tick>tick &&
+                    MacInput.Consume().Held==Buttons.None;
+            }
+        }
+        finally { end(); }
+    }
+
     internal static void Pump(double seconds)
     {
         long start = Stopwatch.GetTimestamp();
@@ -111,6 +155,7 @@ internal static class PlayProbe
             diagnostics["droppedSimulationTicks"] = s.DroppedTicks;
             diagnostics["simulationCpuSeconds"] = (double)s.SimulationCpuTicks / Stopwatch.Frequency;
             checks["viewportDraws"] = s.ScenePasses > 0;
+            CheckPanelInput(library,send,doc,s,checks,diagnostics);
             send(0, 53, 0);
             Pump(.12);
             checks["escapeExits"] = PlaySession.Current == null && MacInput.Status() == 0;
