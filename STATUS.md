@@ -1,6 +1,29 @@
-# Rhino Line CS · 2026-12-01 视口修复
+# Rhino Line CS · 2026-12-01
 
-本机已安装 [0.1.1 Mac 预览包](releases/line-cs-0.1.1-preview.gd6e5c046ab6d-rh8_32-mac.yak)，源码 `d6e5c04`。Rhino 8.37 通过命令名自行找到安装目录中的插件，进程内 MVID 和各程序集指纹与安装包一致。独立工作区重建的整个包逐字节一致。[构建比对](evidence/viewport-0.1.1/byte-comparison.json)
+## 已安装的 0.2.0 战斗反馈预览
+
+在 Mac 的模型视口输入 `LineCsIceworld`，选择经典 fy_iceworld.bsp 即可开始。插件自动切换到 Wireframe，使用黑底白墙、绿色队友和红色敌人。源码为 `7865886`，独立工作区重建得到逐字节相同的 172,343 字节安装包。实机进程通过 Rhino 自带的命令发现加载了已安装副本。[安装包](releases/line-cs-0.2.0-preview.g7865886aeec8-rh8_32-mac.yak) · [构建及逐文件指纹](releases/line-cs-0.2.0-preview.g7865886aeec8-rh8_32-mac.yak.json) · [独立复核](evidence/combat-0.2.0/independent-build.json)
+
+| 本轮任务 | 验收结果 |
+|---|---|
+| 安全开局与拾枪 | Iceworld 每方五个原图后排出生位，各自面向本侧装备。50 对有向敌我组合的 2,700 条身体采样射线全部被地图挡住。游戏指令中保持初始朝向按 W 可拾到枪。[出生点和朝向](evidence/iceworld-opening-headless.json) · [已安装包实机回合](evidence/combat-0.2.0/combat-installed-ice-repeat.json) |
+| 画面、命中与血条 | 已安装包在 Rhino 8.37 的可控场景中通过敌我颜色、黑底、半血显示、命中反馈和深度遮挡检查。挡板后的枪线像素为 0。实图开局两张图分别有 7,386 和 7,489 个白色结构像素，均可见队友，均未露出敌人。首发留下 978 个枪线像素。[合成场景](evidence/combat-0.2.0/combat-installed-render.json) · [真实地图截图](evidence/combat-0.2.0/combat-installed-ice-repeat-fy_iceworld-shot.png) |
+| 命中规则 | 玩家与 Bot 共用站蹲、转身后的线框人物命中形状。头部一击淘汰，队友挡枪，身体按规则扣血。包内程序集在 Rhino 自带的 .NET 10.0.8 通过全部命中、受阻和回放测试。[结果](evidence/combat-0.2.0/independent-build.json) |
+| 音效与回合 | 实机 Iceworld 这局共有 10 次拾取、26 次开火、7 次淘汰，T 方胜并进入第 2 局，退出时相机和文档恢复。原生输出混音器接纳了 26 声枪响、22 声脚步。离线测得两种声音在各自半径中点的振幅约为近处的四分之一。扬声器听感尚待人工确认。[实机回执](evidence/combat-0.2.0/combat-installed-ice-repeat.json) · [音量测量](evidence/audio-offline.json) |
+
+首轮 Iceworld 实测的第一个开局样本没有白色墙线，画面指向近处的地面武器。开枪后的相机带有本次脚本未注入的俯角。该次拾枪、开火、回合及恢复检查通过，像素门失败；相同安装包重新启动后的两张开局截图都通过。[首次收据](evidence/combat-0.2.0/combat-installed-ice.json) · [复测收据](evidence/combat-0.2.0/combat-installed-ice-repeat.json)
+
+独立复核编译全部 26 个子项目，12 个无界面检查项目与 6 个验收器用例通过。两图按相同输入逐 tick 回放，Dust2 的 13 项爆破用例全部通过。父仓检查运行 235.57 秒，50 项中 1 失败、1 跳过，失败原因是旧卡牌项目测试要求已删除的历史归档文件。[独立复核](evidence/combat-0.2.0/independent-build.json) · [父仓测试](evidence/combat-0.2.0/feedback-parent-tests.log)
+
+当前安装包也在同一 Rhino 文档中从 Iceworld 切到了 Dust2。Dust2 两帧结构线和 13 项爆破场景通过，随后实际游戏会话在回合结算前暂停或关闭，探针没有留下具体触发原因。测试文档恢复，专用 Rhino 正常退出。第一次换图测试传入了错误的 Dust2 路径，两次结果均保留。[首次路径错误](evidence/combat-0.2.0/combat-installed-maps.json) · [换图及中断](evidence/combat-0.2.0/combat-installed-maps-fixed-path.json)
+
+本轮 6 个专用 Rhino 进程合计占用 239.492 秒，另有一次锁屏预检。可用性目录中的 9 条原远程委托渠道均已停用，本轮新增远程请求为 0；主模型和原生 agent 的 token 与增量费用未知。[用量、重试与逐次宿主耗时](evidence/combat-0.2.0/run-summary.json)
+
+本轮桌面用于短测。剩余整体验收包括当前包的 20 次进退和建模恢复、30 分钟连续运行、实际显示帧间隔及 GPU 耗时。模拟步数与绘制回调均单独记录，60/120 fps 仍待实测。
+
+## 0.1.1 视口修复记录
+
+当时安装的 [0.1.1 Mac 预览包](releases/line-cs-0.1.1-preview.gd6e5c046ab6d-rh8_32-mac.yak) 对应源码 `d6e5c04`。Rhino 8.37 通过命令名自行找到安装目录中的插件，进程内 MVID 和各程序集指纹与安装包一致。独立工作区重建的整个包逐字节一致。[构建比对](evidence/viewport-0.1.1/byte-comparison.json)
 
 | 验收 | 2026-12-01 结果 |
 |---|---|

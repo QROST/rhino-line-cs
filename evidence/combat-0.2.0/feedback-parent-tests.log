@@ -1,0 +1,69 @@
+python3 -m unittest tests/test_killer_toys.py tests/test_card_autobattler.py tests/test_hi3d_reserve.py tests/test_free_spend.py -v
+test_all_mechanic_variants_execute_deterministically (tests.test_killer_toys.KillerToyPrototypeTests.test_all_mechanic_variants_execute_deterministically) ... ok
+test_export_contract_supports_valid_and_excluded_sessions (tests.test_killer_toys.KillerToyPrototypeTests.test_export_contract_supports_valid_and_excluded_sessions) ... ok
+test_javascript_syntax_when_node_is_available (tests.test_killer_toys.KillerToyPrototypeTests.test_javascript_syntax_when_node_is_available) ... ok
+test_local_session_storage_is_repo_scoped_and_fail_closed (tests.test_killer_toys.KillerToyPrototypeTests.test_local_session_storage_is_repo_scoped_and_fail_closed) ... ok
+test_preregistered_decision_gate_is_exhaustive (tests.test_killer_toys.KillerToyPrototypeTests.test_preregistered_decision_gate_is_exhaustive) ... ok
+test_script_has_no_network_or_weak_random_fallback (tests.test_killer_toys.KillerToyPrototypeTests.test_script_has_no_network_or_weak_random_fallback) ... ok
+test_surface_is_local_and_ids_are_unique (tests.test_killer_toys.KillerToyPrototypeTests.test_surface_is_local_and_ids_are_unique) ... ok
+test_three_proxy_mechanics_and_tradeoffs_are_encoded (tests.test_killer_toys.KillerToyPrototypeTests.test_three_proxy_mechanics_and_tradeoffs_are_encoded) ... ok
+test_adapter_only_calls_exported_core_members (tests.test_card_autobattler.CardAutobattlerCoreTests.test_adapter_only_calls_exported_core_members) ... ok
+test_adversarial_balance_receipt_is_reproducible_and_passes_registered_gates (tests.test_card_autobattler.CardAutobattlerCoreTests.test_adversarial_balance_receipt_is_reproducible_and_passes_registered_gates) ... ok
+test_all_graft_targets_have_aligned_outcome_evidence (tests.test_card_autobattler.CardAutobattlerCoreTests.test_all_graft_targets_have_aligned_outcome_evidence) ... ok
+test_battle_replay_partitions_latest_events_without_resimulation (tests.test_card_autobattler.CardAutobattlerCoreTests.test_battle_replay_partitions_latest_events_without_resimulation) ... ok
+test_bridge_and_suffix_values_still_match_preregistered_toys (tests.test_card_autobattler.CardAutobattlerCoreTests.test_bridge_and_suffix_values_still_match_preregistered_toys) ... ok
+test_bridge_throughput_preview_and_observed_damage_ledgers_close (tests.test_card_autobattler.CardAutobattlerCoreTests.test_bridge_throughput_preview_and_observed_damage_ledgers_close) ... ok
+test_browser_adapter_initializes_against_a_minimal_dom (tests.test_card_autobattler.CardAutobattlerCoreTests.test_browser_adapter_initializes_against_a_minimal_dom) ... ok
+test_browser_adapter_keeps_battle_automatic_and_offline (tests.test_card_autobattler.CardAutobattlerCoreTests.test_browser_adapter_keeps_battle_automatic_and_offline) ... ok
+test_contract_retires_action_and_freezes_card_autobattler_spine (tests.test_card_autobattler.CardAutobattlerCoreTests.test_contract_retires_action_and_freezes_card_autobattler_spine) ... FAIL
+test_core_contains_bounded_card_and_encounter_content (tests.test_card_autobattler.CardAutobattlerCoreTests.test_core_contains_bounded_card_and_encounter_content) ... ok
+test_core_is_runtime_neutral_local_and_deterministic (tests.test_card_autobattler.CardAutobattlerCoreTests.test_core_is_runtime_neutral_local_and_deterministic) ... ok
+test_core_syntax_and_complete_selfplay (tests.test_card_autobattler.CardAutobattlerCoreTests.test_core_syntax_and_complete_selfplay) ... ok
+test_deletion_trace_binds_audit_capture_suffix_fidelity_and_echo_outcomes (tests.test_card_autobattler.CardAutobattlerCoreTests.test_deletion_trace_binds_audit_capture_suffix_fidelity_and_echo_outcomes) ... ok
+test_every_card_and_enemy_has_synthetic_material_metadata (tests.test_card_autobattler.CardAutobattlerCoreTests.test_every_card_and_enemy_has_synthetic_material_metadata) ... ok
+test_ledger_audit_probe_is_reproducible_and_pins_registered_outcomes (tests.test_card_autobattler.CardAutobattlerCoreTests.test_ledger_audit_probe_is_reproducible_and_pins_registered_outcomes) ... ok
+test_live_battle_beats_preserve_every_authoritative_action_event (tests.test_card_autobattler.CardAutobattlerCoreTests.test_live_battle_beats_preserve_every_authoritative_action_event) ... ok
+test_loopback_serves_all_active_runtime_files (tests.test_card_autobattler.CardAutobattlerCoreTests.test_loopback_serves_all_active_runtime_files) ... skipped 'sandbox does not permit loopback socket binding'
+test_make_serve_prints_player_and_ai_observer_routes (tests.test_card_autobattler.CardAutobattlerCoreTests.test_make_serve_prints_player_and_ai_observer_routes) ... ok
+test_order_seed_route_and_recovery_change_executed_results (tests.test_card_autobattler.CardAutobattlerCoreTests.test_order_seed_route_and_recovery_change_executed_results) ... ok
+test_program_hypothesis_compares_and_restores_player_pinned_orders (tests.test_card_autobattler.CardAutobattlerCoreTests.test_program_hypothesis_compares_and_restores_player_pinned_orders) ... ok
+test_program_workbench_swaps_every_pair_without_changing_rules (tests.test_card_autobattler.CardAutobattlerCoreTests.test_program_workbench_swaps_every_pair_without_changing_rules) ... ok
+test_retry_experiments_bind_failed_orders_to_observed_retry_results (tests.test_card_autobattler.CardAutobattlerCoreTests.test_retry_experiments_bind_failed_orders_to_observed_retry_results) ... ok
+test_rig_assembly_preview_is_read_only_reproducible_and_varied (tests.test_card_autobattler.CardAutobattlerCoreTests.test_rig_assembly_preview_is_read_only_reproducible_and_varied) ... ok
+test_rig_stakes_baseline_keeps_opening_recoverable_without_smuggling_rejected_armor (tests.test_card_autobattler.CardAutobattlerCoreTests.test_rig_stakes_baseline_keeps_opening_recoverable_without_smuggling_rejected_armor) ... ok
+test_runtime_readme_keeps_browser_and_player_evidence_separate (tests.test_card_autobattler.CardAutobattlerCoreTests.test_runtime_readme_keeps_browser_and_player_evidence_separate) ... ok
+test_same_type_reward_shapes_pass_registered_completion_and_tradeoff_gates (tests.test_card_autobattler.CardAutobattlerCoreTests.test_same_type_reward_shapes_pass_registered_completion_and_tradeoff_gates) ... ok
+test_styles_cover_narrow_keyboard_and_reduced_motion (tests.test_card_autobattler.CardAutobattlerCoreTests.test_styles_cover_narrow_keyboard_and_reduced_motion) ... ok
+test_web_surface_is_local_semantic_and_complete (tests.test_card_autobattler.CardAutobattlerCoreTests.test_web_surface_is_local_semantic_and_complete) ... ok
+test_below_master_still_uses_quality (tests.test_hi3d_reserve.Hi3DReserveTests.test_below_master_still_uses_quality) ... ok
+test_download_host_allowlist (tests.test_hi3d_reserve.Hi3DReserveTests.test_download_host_allowlist) ... ok
+test_exact_master_multiple_leaves_nothing (tests.test_hi3d_reserve.Hi3DReserveTests.test_exact_master_multiple_leaves_nothing) ... ok
+test_manifest_pins_master_price_and_skips_text_heavy_sources (tests.test_hi3d_reserve.Hi3DReserveTests.test_manifest_pins_master_price_and_skips_text_heavy_sources) ... ok
+test_only_quality_spends_one_asset (tests.test_hi3d_reserve.Hi3DReserveTests.test_only_quality_spends_one_asset) ... ok
+test_plan_cli_is_offline (tests.test_hi3d_reserve.Hi3DReserveTests.test_plan_cli_is_offline) ... ok
+test_png_dimensions_and_private_assets_are_ignored (tests.test_hi3d_reserve.Hi3DReserveTests.test_png_dimensions_and_private_assets_are_ignored) ... ok
+test_thousand_credits_buy_six_masters_then_two_quality (tests.test_hi3d_reserve.Hi3DReserveTests.test_thousand_credits_buy_six_masters_then_two_quality) ... ok
+test_unresolved_submit_cannot_be_spent_again (tests.test_hi3d_reserve.Hi3DReserveTests.test_unresolved_submit_cannot_be_spent_again) ... ok
+test_balance_buys_whole_top_quality_jobs_then_stops (tests.test_free_spend.FreeSpendTests.test_balance_buys_whole_top_quality_jobs_then_stops) ... ok
+test_download_hosts_and_env_template (tests.test_free_spend.FreeSpendTests.test_download_hosts_and_env_template) ... ok
+test_highest_settings_are_pinned (tests.test_free_spend.FreeSpendTests.test_highest_settings_are_pinned) ... ok
+test_init_adds_missing_keys_without_replacing_existing_values (tests.test_free_spend.FreeSpendTests.test_init_adds_missing_keys_without_replacing_existing_values) ... ok
+test_unknown_or_succeeded_jobs_are_not_spent_again (tests.test_free_spend.FreeSpendTests.test_unknown_or_succeeded_jobs_are_not_spent_again) ... ok
+
+======================================================================
+FAIL: test_contract_retires_action_and_freezes_card_autobattler_spine (tests.test_card_autobattler.CardAutobattlerCoreTests.test_contract_retires_action_and_freezes_card_autobattler_spine)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/addincui/Github/GameUnreferenced/tests/test_card_autobattler.py", line 86, in test_contract_retires_action_and_freezes_card_autobattler_spine
+    self.assertTrue((ROOT / "archive" / "action-mvp-2026-07-16" / "34-engine-neutral-mvp-contract.md").exists())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 50 tests in 235.502s
+
+FAILED (failures=1, skipped=1)
+make: *** [test] Error 1
+real 235.57
+user 234.40
+sys 6.91

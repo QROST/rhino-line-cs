@@ -10,6 +10,8 @@
 
 ## 真实宿主情景
 
+复测战斗反馈时，`--scene render` 会在已知人物位置、血量和遮挡面上逐项检查颜色、枪线、命中和生命条。`--scene iceworld` 通过实际游戏命令和同进程 Cocoa 按键拾枪、开火，保存两个开局视角、开火截图与整局结果。测试期间物理鼠标也能转动相机。收据中的 `acceptedShotSounds` 与 `acceptedFootsteps` 记录原生输出混音器接纳的音效次数，扬声器的实际听感需要试听。
+
 `python3 scripts/host_probe.py --scene render` 检查参考遮挡面。用 `--scene play` 检查普通 Cocoa 窗口事件、练习场玩家视口、菜单/焦点通知、20 次进退、错误后清理、关闭专用建模文档。输入事件和通知由同进程夹具投递，物理键鼠另验。每份证据收据描述实际执行的版本与门。
 
 将 `LINECS_ICEWORLD_BSP`、`LINECS_DUST2_BSP` 设为所选本地 BSP 的绝对路径。`--scene maps --timeout 540` 检查两张地图的正常命令、实际画面、完整对局、重开和换图。`--scene soak` 连续执行 30 分钟 Iceworld。输入保持真实会话语义，Esc 可中断；暂时失焦会释放指针并使连续运行门失败。为长跑启用当前测试 PID 的显示与系统防空闲断言，进程退出即释放。锁屏时 runner 会报告桌面不可用。

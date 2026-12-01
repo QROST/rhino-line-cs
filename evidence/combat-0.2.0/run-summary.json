@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4",
+  "hostRuns": [
+    {
+      "receipt": "feedback-render-first.json",
+      "commit": "7046a19efad9a4758f94aab0362096a23c1525c9",
+      "result": "failed",
+      "scenarioResult": "failed",
+      "processLaunched": false,
+      "hostOccupancySeconds": 0.013
+    },
+    {
+      "receipt": "feedback-render-unlocked.json",
+      "commit": "7046a19efad9a4758f94aab0362096a23c1525c9",
+      "result": "passed",
+      "scenarioResult": "passed",
+      "processLaunched": true,
+      "hostOccupancySeconds": 9.215
+    },
+    {
+      "receipt": "combat-installed-ice.json",
+      "commit": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4",
+      "result": "failed",
+      "scenarioResult": "failed",
+      "processLaunched": true,
+      "hostOccupancySeconds": 20.509
+    },
+    {
+      "receipt": "combat-installed-render.json",
+      "commit": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4",
+      "result": "passed",
+      "scenarioResult": "passed",
+      "processLaunched": true,
+      "hostOccupancySeconds": 8.499
+    },
+    {
+      "receipt": "combat-installed-ice-repeat.json",
+      "commit": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4",
+      "result": "passed",
+      "scenarioResult": "passed",
+      "processLaunched": true,
+      "hostOccupancySeconds": 81.778
+    },
+    {
+      "receipt": "combat-installed-maps.json",
+      "commit": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4",
+      "result": "failed",
+      "scenarioResult": "failed",
+      "processLaunched": true,
+      "hostOccupancySeconds": 68.537
+    },
+    {
+      "receipt": "combat-installed-maps-fixed-path.json",
+      "commit": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4",
+      "result": "failed",
+      "scenarioResult": "failed",
+      "processLaunched": true,
+      "hostOccupancySeconds": 50.954
+    }
+  ],
+  "hostTimeSecondsIncludingPreflight": 239.505,
+  "hostTimeSecondsProcessesOnly": 239.492,
+  "retries": {
+    "lockedRenderRetriedWhenUnlocked": 1,
+    "installedIceworldOpeningCameraResampled": 1,
+    "dualMapLocalPathCorrected": 1
+  },
+  "remoteModelCatalog": {
+    "checkedLocalDate": "2026-12-01",
+    "configuredOfNineExpiringRemoteRoutes": 0,
+    "newUpstreamRequests": 0,
+    "newUpstreamTokens": 0,
+    "otherMonthlyRouteUsed": false
+  },
+  "nativeAgentModelTokens": null,
+  "nativeAgentIncrementalCost": null,
+  "parentCheck": {
+    "tests": 50,
+    "failures": 1,
+    "skipped": 1,
+    "wallSeconds": 235.57
+  },
+  "soundDeviceAudibility": "unknown",
+  "actualDisplayedFrameIntervals": "unknown",
+  "gpuTime": "unknown",
+  "soakMinutesTested": null,
+  "releaseMode": "locally installed preview"
+}

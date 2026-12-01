@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4",
+    "version": "0.2.0-preview.g7865886aeec8",
+    "buildId": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4-14f1bc9578e70ba4ab94",
+    "mvid": "3b43d35c-a9eb-45bc-bf92-e80cd2e3d99f",
+    "managedMvid": {
+      "LineCs.RhinoHost.rhp": "3b43d35c-a9eb-45bc-bf92-e80cd2e3d99f",
+      "Contracts.dll": "3de50385-06ab-40af-a288-658ab6a502e7",
+      "GameCore.dll": "0db6dae4-970f-409a-bf75-b7a1db3ebc4f",
+      "MapCompiler.dll": "579bce3d-4ce7-43fe-8377-d6fd7eec6620",
+      "MapPlay.dll": "7fbe0035-efde-4327-91dc-ccfba4101f38",
+      "MapScenarios.dll": "9f23cf13-9ffd-48f6-b92a-3b17296a3ccf",
+      "Movement.dll": "887b1c3d-96f8-410d-94c7-b51b6be077df",
+      "Navigation.dll": "7da74f52-cb67-4319-87cc-d62f3fb0d290",
+      "Objective.dll": "8c57f2f2-50eb-4185-beea-396f1dba18f7"
+    },
+    "artifactSha256": "6827e2345e8c28e1785c3e1512edd8257586c01e922e02c33953f2acf0de84c6",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a",
+    "runtimeSha256": {
+      "Contracts.deps.json": "68e8db925b88147250a95721ae30992ecb59a867dc1e6c596631d3d3b0e105e9",
+      "Contracts.dll": "fd83a688ea24eb71146f4869dd6a945c8bad3a535e77b9f06c3f3117ccaaacf1",
+      "GameCore.deps.json": "8fe5824e0a50f3132b8157582d6db74a93f7abb2e693d7ab0457d51e009cc370",
+      "GameCore.dll": "ab285e2e5a9ca6a38b6c0a4203bd447a15a0393c103471e663c14f678e867235",
+      "LineCs.RhinoHost.deps.json": "dd81e57035d58fed4e0acc7632cf0830c3aae67ea3fb8e21869660cd7b0ea466",
+      "LineCs.RhinoHost.rhp": "6827e2345e8c28e1785c3e1512edd8257586c01e922e02c33953f2acf0de84c6",
+      "MapCompiler.deps.json": "45239781e6a55fa93f2ae12b4ad546114db4cbac8d103a57402b527f9ba4c280",
+      "MapCompiler.dll": "2d1af94d30f99bb36c17c61762f46c0f3566a9b246b52d6614f1018a19c0007e",
+      "MapPlay.deps.json": "e804197ed2fe5d99d10c96097c83f47f59eaf3fc46aadf674a2e8e88184b429a",
+      "MapPlay.dll": "144e24464df8ff30908aab0a25671d9f24b89a235ac6a457ac51d7f9d7343f29",
+      "MapScenarios.deps.json": "2f7d60fa412e9ffc7843e8e1f1a33447b3a53140443ada98fae25b16a6b82da7",
+      "MapScenarios.dll": "e3e28469f5aa56cd811669183a6e239f6c02ae775efce5e70055d308e7aa8fff",
+      "Movement.deps.json": "5402104f4f56ba721a403fad12d15ef58421a8319ca947b3591bc35a8ae60241",
+      "Movement.dll": "a29358390c38090edbd32b50f91de7f0e451a24074076a8b8943bed3e2a22e1d",
+      "Navigation.deps.json": "f329700951cf4c1e5bb2a8031d047c3374892f664e3d0a78a9b5b946a8720ec6",
+      "Navigation.dll": "af7d21a706c4ada5a7a9a30cd0803c27dc1d8257dbb656a7834a0ad3ad42fbd3",
+      "Objective.deps.json": "a27bbdc64dcff8af989d8f0b49717b77225c1e425f8af486f1af3bb354adc9ff",
+      "Objective.dll": "148e516967b85513e26ac89485f19fd0ca213ba9f7d41a706c11ce48ff3872da",
+      "liblinecsinput.dylib": "7c55a51beb8845753d23a566dc18fc2e2faeb7e4526c77608e525145f60fe781"
+    }
+  },
+  "result": "failed",
+  "started": "2026-12-01T17:41:49.451915+00:00",
+  "loadMethod": "installed-command-discovery",
+  "preexistingRhinoCount": 0,
+  "alongsideOpenRhino": false,
+  "loaded": {
+    "nonce": "27c66fd962b04fe8a02792dd2f8c5a26",
+    "buildId": "7865886aeec8d8b5e35e6d6fe0c55a463c0650b4-14f1bc9578e70ba4ab94",
+    "render": null,
+    "play": null,
+    "maps": {
+      "passed": false,
+      "error": "InvalidOperationException: Session paused or closed",
+      "checks": {
+        "fy_iceworld-visible": true,
+        "fy_iceworld": true,
+        "de_dust2-visible": true,
+        "dust2-cases": true,
+        "restored": true
+      },
+      "rounds": [
+        {
+          "map": {
+            "Name": "fy_iceworld",
+            "Source": "Half-Life.fr / 17Buddies; CSBoost byte-matched",
+            "Version": "classic 12+12, 2001-11-25 archive member",
+            "Bytes": 124792,
+            "Sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481"
+          },
+          "firstHud": "",
+          "camera": {
+            "location": "128,-1344,-197.96875",
+            "direction": "109.22072028994202,66.61079911927959,4.223233362867603",
+            "nearPlane": 0.9090686057701718,
+            "farPlane": 1836.502233879135
+          },
+          "pixels": {
+            "Structure": 10784,
+            "Enemies": 0,
+            "Allies": 0,
+            "TracerPixels": 0,
+            "BlackBackground": 1570686,
+            "HudText": 244,
+            "Overflow": 0,
+            "DrawBatches": 18,
+            "Passed": true
+          },
+          "later": {
+            "Structure": 11034,
+            "Enemies": 0,
+            "Allies": 0,
+            "TracerPixels": 0,
+            "BlackBackground": 1570102,
+            "HudText": 244,
+            "Overflow": 0,
+            "DrawBatches": 18,
+            "Passed": true
+          },
+          "playerShot": null,
+          "cases": null,
+          "standardRounds": null,
+          "cpuSubmit": {
+            "geometrySeconds": 0.309220509,
+            "hudSeconds": 0.030307409,
+            "maxGeometryMs": 127.436584,
+            "drawCallbacks": 617,
+            "soundAdapter": true,
+            "shotSounds": 27,
+            "footstepSounds": 89,
+            "acceptedShotSounds": 27,
+            "acceptedFootsteps": 35,
+            "scope": "elapsed wall time in geometry and HUD submission callbacks, includes capture passes"
+          },
+          "actors": 10,
+          "start": "2026-12-01T17:41:57.428457Z",
+          "seconds": 10.3088282,
+          "endRound": 2,
+          "outcome": "CT",
+          "tick": 627,
+          "shots": 27,
+          "pickups": 10,
+          "eliminations": 7,
+          "plants": 0,
+          "defuses": 0,
+          "explosions": 0,
+          "progress": [],
+          "drawCallbacks": 617,
+          "droppedSimulationTicks": 1,
+          "simulationCpuSeconds": 0.090369678,
+          "actualPresentedIntervals": "unknown",
+          "gpuTime": "unknown"
+        }
+      ],
+      "elapsedSeconds": 43.098573
+    },
+    "commandReturn": null,
+    "runtime": {
+      "LineCs.RhinoHost.rhp": {
+        "mvid": "3b43d35c-a9eb-45bc-bf92-e80cd2e3d99f",
+        "sha256": "6827e2345e8c28e1785c3e1512edd8257586c01e922e02c33953f2acf0de84c6"
+      },
+      "Contracts.dll": {
+        "mvid": "3de50385-06ab-40af-a288-658ab6a502e7",
+        "sha256": "fd83a688ea24eb71146f4869dd6a945c8bad3a535e77b9f06c3f3117ccaaacf1"
+      },
+      "MapScenarios.dll": {
+        "mvid": "9f23cf13-9ffd-48f6-b92a-3b17296a3ccf",
+        "sha256": "e3e28469f5aa56cd811669183a6e239f6c02ae775efce5e70055d308e7aa8fff"
+      },
+      "GameCore.dll": {
+        "mvid": "0db6dae4-970f-409a-bf75-b7a1db3ebc4f",
+        "sha256": "ab285e2e5a9ca6a38b6c0a4203bd447a15a0393c103471e663c14f678e867235"
+      },
+      "MapPlay.dll": {
+        "mvid": "7fbe0035-efde-4327-91dc-ccfba4101f38",
+        "sha256": "144e24464df8ff30908aab0a25671d9f24b89a235ac6a457ac51d7f9d7343f29"
+      },
+      "MapCompiler.dll": {
+        "mvid": "579bce3d-4ce7-43fe-8377-d6fd7eec6620",
+        "sha256": "2d1af94d30f99bb36c17c61762f46c0f3566a9b246b52d6614f1018a19c0007e"
+      },
+      "Navigation.dll": {
+        "mvid": "7da74f52-cb67-4319-87cc-d62f3fb0d290",
+        "sha256": "af7d21a706c4ada5a7a9a30cd0803c27dc1d8257dbb656a7834a0ad3ad42fbd3"
+      },
+      "Movement.dll": {
+        "mvid": "887b1c3d-96f8-410d-94c7-b51b6be077df",
+        "sha256": "a29358390c38090edbd32b50f91de7f0e451a24074076a8b8943bed3e2a22e1d"
+      },
+      "Objective.dll": {
+        "mvid": "8c57f2f2-50eb-4185-beea-396f1dba18f7",
+        "sha256": "148e516967b85513e26ac89485f19fd0ca213ba9f7d41a706c11ce48ff3872da"
+      }
+    },
+    "mvid": "3b43d35c-a9eb-45bc-bf92-e80cd2e3d99f",
+    "artifactSha256": "6827e2345e8c28e1785c3e1512edd8257586c01e922e02c33953f2acf0de84c6",
+    "resolvedAssembly": "/Users/addincui/Library/Application Support/McNeel/Rhinoceros/packages/8.0/line-cs/0.2.0-preview.g7865886aeec8/LineCs.RhinoHost.rhp",
+    "pid": 8445,
+    "rhino": "8.37.26307.15002",
+    "dotnet": ".NET 10.0.8",
+    "os": "macOS 27.3.0",
+    "architecture": "Arm64",
+    "documentSerial": 268435457,
+    "documentObjectCount": 0,
+    "documentModified": false,
+    "uiThread": true,
+    "viewport": "dbbd5486-1628-4357-a33c-c2f58e093de9",
+    "utc": "2026-12-01T17:42:39.678934+00:00"
+  },
+  "error": "real-map match or document restoration failed",
+  "scenarioResult": "failed",
+  "runnerSentTerminate": false,
+  "runnerSentKill": false,
+  "processExitBeforeCleanup": 0,
+  "processExitCode": 0,
+  "applicationExitRequested": true,
+  "applicationExitOutcome": "clean",
+  "hostOccupancySeconds": 50.954,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true,
+  "stage.txt": "startup-script\nscratch-active\ninstalled-command-discovery\ncalling-probe\nrequesting-application-exit\n",
+  "mapCaptures": {
+    "fy_iceworld": {
+      "file": "combat-installed-maps-fixed-path-fy_iceworld.png",
+      "sha256": "07c774c35ff8330d9f21fd5df14084113d6c80db6def10031f7df370922bf0e1"
+    },
+    "fy_iceworld-later": {
+      "file": "combat-installed-maps-fixed-path-fy_iceworld-later.png",
+      "sha256": "efd5d4f33f467727c1c4c0bf49b9165fa85160c3f7b94a0c94105ca12dc44162"
+    },
+    "de_dust2": {
+      "file": "combat-installed-maps-fixed-path-de_dust2.png",
+      "sha256": "243120e8a4aab09441c38ce147ef41e04d3c01d34d3ea9c27a6fc29202be9977"
+    },
+    "de_dust2-later": {
+      "file": "combat-installed-maps-fixed-path-de_dust2-later.png",
+      "sha256": "243120e8a4aab09441c38ce147ef41e04d3c01d34d3ea9c27a6fc29202be9977"
+    }
+  }
+}
