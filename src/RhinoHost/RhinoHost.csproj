@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>LineCs.RhinoHost</AssemblyName>
     <TargetExt>.rhp</TargetExt>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <AssemblyTitle>line-cs</AssemblyTitle>
     <Product>line-cs</Product>
     <LineCsBuildId Condition="'$(LineCsBuildId)' == ''">development-unbound</LineCsBuildId>
