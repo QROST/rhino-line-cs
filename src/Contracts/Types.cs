@@ -33,10 +33,19 @@ public enum Buttons { None=0, Forward=1, Back=2, Left=4, Right=8, Fire=16, Jump=
 public readonly record struct InputCommand(Buttons Held, float YawDelta, float PitchDelta);
 public enum Team { T, CT }
 public readonly record struct ActorView(int Id, Team Team, Vector3 Center, float Yaw, Stance Posture, int Health);
+public enum HitRegion { None, Body, Head }
+// Damage is this shot's contribution before simultaneous damage is combined.
+public readonly record struct ShotTrace(long Tick, int ShooterId, Vector3 Start, Vector3 End,
+    int HitActorId, HitRegion Region, int Damage);
+public enum GameSoundKind { Shot, Footstep }
+public readonly record struct GameSound(long Tick, int ActorId, GameSoundKind Kind, Vector3 Position);
 public readonly record struct ItemView(int Id, Vector3 Center, string Kind);
 public sealed record RenderSnapshot(long Tick, int Round, string Phase, ImmutableArray<ActorView> Actors,
     ImmutableArray<ItemView> Items, int LocalActorId, float Pitch, int Ammo, string Outcome)
 {
+    // Traces remain for six ticks. Sounds belong only to the tick that emitted them.
+    public ImmutableArray<ShotTrace> RecentShots { get; init; } = [];
+    public ImmutableArray<GameSound> Sounds { get; init; } = [];
     public string ObjectiveHud { get; init; } = "";
 }
 
