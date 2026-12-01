@@ -1,4 +1,17 @@
-# Rhino Line CS · 2026-11-30 本机预览
+# Rhino Line CS · 2026-12-01 视口修复
+
+本机已安装 [0.1.1 Mac 预览包](releases/line-cs-0.1.1-preview.gd6e5c046ab6d-rh8_32-mac.yak)，源码 `d6e5c04`。Rhino 8.37 通过命令名自行找到安装目录中的插件，进程内 MVID 和各程序集指纹与安装包一致。独立工作区重建的整个包逐字节一致。[构建比对](evidence/viewport-0.1.1/byte-comparison.json)
+
+| 验收 | 2026-12-01 结果 |
+|---|---|
+| 玩家报告的停顿 | 默认练习局不操作时，第 2.08 秒淘汰，第 9.42 秒复活。旧镜头固定 7.33 秒。新版自动跟随存活角色并显示重开倒计时。四种输入共完成 400 个无界面回合。[复现](evidence/grid-yard-continuity.json) |
+| 正常命令 | Shaded 视口输入 `LineCsPlay`，切到内置 Wireframe。命令返回后的自然消息循环中 W 按下、松开、观战、复活均通过，第 2 局执行 `LineCsStop` 后原模式、相机、文档均恢复。14/14 项通过。[实机收据](evidence/viewport-0.1.1/installed-command.json) · [视口截图](evidence/viewport-0.1.1/installed-command.png) |
+| 生命周期 | 20 次进入退出、失焦清键、菜单暂停、浮窗被动移动继续游戏、浮窗点击或拖动暂停、异常释放全部通过。第二个测试文档的退出后建模和关文档两项未通过。[实机收据](evidence/viewport-0.1.1/installed-lifecycle.json) |
+| 双图 | 先行构建 `5f0b4d5` 在实际 Rhino 内完成 Iceworld、Dust2 两局并各自进入第 2 局，两图各两帧的结构线和 HUD 通过。Dust2 的特殊 B 点掉包回收用例在 Rhino 的 .NET 10 上失败，其余 12 项通过。包内无界面的 .NET 8 测试单独记录。[实机双图](evidence/viewport-0.1.1/wireframe-maps.json) · [包内对局](evidence/viewport-0.1.1/viewport-gameplay.json) |
+
+随包源码在独立工作区通过 10 个 C# 测试项目和 4 个 Python 证据测试。父仓 `make test` 用时 266.70 秒，50 项中仍有 1 项要求已删除的旧动作原型归档，另有 1 项跳过。使用临时旧版的 Rhino 已由用户保存退出。修复轮前五次真实宿主测试占用共 240.648 秒，包括一次启动退出和一次截图读取异常。上轮使用的远程模型渠道本轮在目录中显示禁用，新增远程推理请求为 0，主模型及本地 agent 计费用量未知。[无界面检查](evidence/viewport-0.1.1/headless.json)
+
+## 2026-11-30 首个双图预览
 
 [macOS arm64 安装包](releases/line-cs-0.1.0-preview.g730aaf13ff78-rh8_32-mac.yak) · [包及逐文件指纹](releases/line-cs-0.1.0-preview.g730aaf13ff78-rh8_32-mac.yak.json) · [安装、地图与操作](docs/build-and-play.md)
 

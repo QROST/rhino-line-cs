@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "d6e5c046ab6d64bed32c681d2ca2a3043b0832b0",
+    "version": "0.1.1-preview.gd6e5c046ab6d",
+    "buildId": "d6e5c046ab6d64bed32c681d2ca2a3043b0832b0-adfcc1365874d718806b",
+    "mvid": "d15eceb7-75d9-4352-980a-fb60bfeb6610",
+    "managedMvid": {
+      "LineCs.RhinoHost.rhp": "d15eceb7-75d9-4352-980a-fb60bfeb6610",
+      "Contracts.dll": "b401872a-60d3-4ad9-bafe-6e13b207567c",
+      "GameCore.dll": "dd0e8fc2-568f-4e0b-88bf-e8bc021b0cd6",
+      "MapCompiler.dll": "a86c9c5a-edcf-4402-9cc8-026586699f48",
+      "MapPlay.dll": "0608ef42-7dea-4c7e-8c38-4b2a0c6f05cd",
+      "MapScenarios.dll": "8099186c-667c-4f8b-a60e-906e6efb235d",
+      "Movement.dll": "846477b9-ce23-4647-8620-254764c2203d",
+      "Navigation.dll": "e69dc7e4-8730-4ddf-a2c8-22143ed4c3c6",
+      "Objective.dll": "7a4f7038-1b21-43d7-a122-8b58b8b93329"
+    },
+    "artifactSha256": "d266c8cc75090b9aea8d8156844fa7590ec2a2f61d1b3b75f3cb6e6880f34a72",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a",
+    "runtimeSha256": {
+      "Contracts.deps.json": "57bfda6b8a0f7b95085db6da356e4fb5aa80b2167cd0e66753fff3543beb571e",
+      "Contracts.dll": "743f1efca36b4b53660d8d0c83d77722a89fafdeb19c6dddde9a09582d464517",
+      "GameCore.deps.json": "c8bfbd484208972142a731a238b33fb2a69dc83633c895fd3e69c82a78f99311",
+      "GameCore.dll": "06eae12e8259c2933f0b35be82eace2a10bec6bfe4ba9fccddaa6a98fbd522bb",
+      "LineCs.RhinoHost.deps.json": "c30475183c5784dedf78e1c5f3d9326c57ccc3b0efbca7536a51eb1553d4f812",
+      "LineCs.RhinoHost.rhp": "d266c8cc75090b9aea8d8156844fa7590ec2a2f61d1b3b75f3cb6e6880f34a72",
+      "MapCompiler.deps.json": "6d1f0a70a3cd111408a3da31ae014a33f72c2f4cb8c3229c93e5153ff95d5d5b",
+      "MapCompiler.dll": "1e5b63c05564bf07c9ec6d3f158d91386c4c2061e9bdf0c1a59f3de31443bfcc",
+      "MapPlay.deps.json": "7f836a063d253b7911a4862c0ba98497c9ad8a6e13a9a3cb11d668b2c3c27df6",
+      "MapPlay.dll": "f72342cbd578b6ff5b9100716dc93ec466b96bca4b28af39b80143aced9ed22b",
+      "MapScenarios.deps.json": "2f79493967b2f97026e5a368187fa8972c0e99695e511e59cd602dcc0e60d9e4",
+      "MapScenarios.dll": "626d9b7947e64611bb5be3025c9f776d41316bb41c34e4f95b0979b665d526b3",
+      "Movement.deps.json": "9de913eeb93cb2c1a9cabe513425dda76225ca95eab199aeb788b9bf2f880c0a",
+      "Movement.dll": "29eaff31244212e679f1abc990596a7206bc1f67eee0d9dbccb249670a37e8b4",
+      "Navigation.deps.json": "6edf7dc8b5f52aec92265a2cb5228515547f8efd58330db5fc00952f0c6c4728",
+      "Navigation.dll": "fedc966ebb9dc3d733a054fc69088f2430f223774f500310e70fe48bca30fe11",
+      "Objective.deps.json": "8de2d322af1dffe960c7edeb2eabd771ac0fa798a30a41a2ac7c51d435cb8da0",
+      "Objective.dll": "bcc601b4c5f16733d6b0d96d687d06e5ce90a4669cfaa4f503cad6907ba4a128",
+      "liblinecsinput.dylib": "bdbe184a47bb594cee8e9f061ac2e4adfde17682a5ccb7998c7d75581738a2e8"
+    }
+  },
+  "result": "failed",
+  "started": "2026-12-01T17:01:48.986432+00:00",
+  "loadMethod": "installed-command-discovery",
+  "preexistingRhinoCount": 0,
+  "alongsideOpenRhino": false,
+  "loaded": {
+    "nonce": "8dce9a344e7c428b99ccb17f8ff7a4ea",
+    "buildId": "d6e5c046ab6d64bed32c681d2ca2a3043b0832b0-adfcc1365874d718806b",
+    "render": null,
+    "play": {
+      "passed": false,
+      "checks": {
+        "twoKeyMovement": true,
+        "releaseStopsMotion": true,
+        "relativeLook": true,
+        "crouch": true,
+        "jump": true,
+        "pickupAndClick": true,
+        "menuPause": true,
+        "resumeClearedKeys": true,
+        "focusPause": true,
+        "resume": true,
+        "playerViewport": true,
+        "viewportDraws": true,
+        "otherWindowPassiveMove": true,
+        "otherWindowPause_drag": true,
+        "otherWindowClear_drag": true,
+        "otherWindowPause_down": true,
+        "otherWindowClear_down": true,
+        "otherWindowPause_up": true,
+        "otherWindowClear_up": true,
+        "escapeExits": true,
+        "twentySessions": true,
+        "cameraRestored": true,
+        "documentRestored": true,
+        "exceptionReleasedInput": true,
+        "exceptionRestoredCamera": true,
+        "resumeFailureReleasedInput": true,
+        "resumeFailureRestoredCamera": true,
+        "modelingAfterExit": false,
+        "documentCloseReleasedSession": false,
+        "originalStillAvailable": true
+      },
+      "diagnostics": {
+        "testWindow": "active=1; key=MRDocumentModelWindow; modal=(null)/(null); sheet=(null)/(null); keyIsModal=0",
+        "motion": [
+          74.64873,
+          -20.597681
+        ],
+        "angles": [
+          0.54,
+          0.47100002
+        ],
+        "ammo": [
+          20,
+          19
+        ],
+        "framePixels": {
+          "Structure": 2606,
+          "TActors": 0,
+          "CtActors": 0,
+          "HudText": 349,
+          "Overflow": 0,
+          "DrawBatches": 6,
+          "Passed": true
+        },
+        "tick": 71,
+        "sceneCallbacks": 66,
+        "droppedSimulationTicks": 0,
+        "simulationCpuSeconds": 0.010127084,
+        "panelMove": {
+          "deliveryMask": 1,
+          "tick": 71,
+          "afterTick": 83,
+          "StatusText": ""
+        },
+        "panel_drag": {
+          "primed": true,
+          "deliveryMask": 3,
+          "expectedMask": 3,
+          "Paused": true,
+          "StatusText": "Paused (another window received input)  |  LineCsResume to play",
+          "tick": 87,
+          "afterTick": 87
+        },
+        "panel_down": {
+          "primed": true,
+          "deliveryMask": 7,
+          "expectedMask": 7,
+          "Paused": true,
+          "StatusText": "Paused (another window received input)  |  LineCsResume to play",
+          "tick": 95,
+          "afterTick": 95
+        },
+        "panel_up": {
+          "primed": true,
+          "deliveryMask": 15,
+          "expectedMask": 15,
+          "Paused": true,
+          "StatusText": "Paused (another window received input)  |  LineCsResume to play",
+          "tick": 103,
+          "afterTick": 103
+        }
+      },
+      "passes": 20,
+      "elapsedSeconds": 24.3838712,
+      "fixture": "Grid Yard (synthetic)",
+      "input": "in-process Cocoa event queue; simulated focus/menu notifications",
+      "physicalKeyboardAndMouse": "unverified",
+      "actualPresentedFrameIntervals": "unknown",
+      "gpuTime": "unknown"
+    },
+    "maps": null,
+    "commandReturn": null,
+    "runtime": {
+      "LineCs.RhinoHost.rhp": {
+        "mvid": "d15eceb7-75d9-4352-980a-fb60bfeb6610",
+        "sha256": "d266c8cc75090b9aea8d8156844fa7590ec2a2f61d1b3b75f3cb6e6880f34a72"
+      },
+      "Contracts.dll": {
+        "mvid": "b401872a-60d3-4ad9-bafe-6e13b207567c",
+        "sha256": "743f1efca36b4b53660d8d0c83d77722a89fafdeb19c6dddde9a09582d464517"
+      },
+      "GameCore.dll": {
+        "mvid": "dd0e8fc2-568f-4e0b-88bf-e8bc021b0cd6",
+        "sha256": "06eae12e8259c2933f0b35be82eace2a10bec6bfe4ba9fccddaa6a98fbd522bb"
+      },
+      "Movement.dll": {
+        "mvid": "846477b9-ce23-4647-8620-254764c2203d",
+        "sha256": "29eaff31244212e679f1abc990596a7206bc1f67eee0d9dbccb249670a37e8b4"
+      },
+      "Navigation.dll": {
+        "mvid": "e69dc7e4-8730-4ddf-a2c8-22143ed4c3c6",
+        "sha256": "fedc966ebb9dc3d733a054fc69088f2430f223774f500310e70fe48bca30fe11"
+      },
+      "Objective.dll": {
+        "mvid": "7a4f7038-1b21-43d7-a122-8b58b8b93329",
+        "sha256": "bcc601b4c5f16733d6b0d96d687d06e5ce90a4669cfaa4f503cad6907ba4a128"
+      }
+    },
+    "mvid": "d15eceb7-75d9-4352-980a-fb60bfeb6610",
+    "artifactSha256": "d266c8cc75090b9aea8d8156844fa7590ec2a2f61d1b3b75f3cb6e6880f34a72",
+    "resolvedAssembly": "/Users/addincui/Library/Application Support/McNeel/Rhinoceros/packages/8.0/line-cs/0.1.1-preview.gd6e5c046ab6d/LineCs.RhinoHost.rhp",
+    "pid": 44763,
+    "rhino": "8.37.26307.15002",
+    "dotnet": ".NET 10.0.8",
+    "os": "macOS 27.3.0",
+    "architecture": "Arm64",
+    "documentSerial": 268435457,
+    "documentObjectCount": 0,
+    "documentModified": false,
+    "uiThread": true,
+    "viewport": "dbbd5486-1628-4357-a33c-c2f58e093de9",
+    "utc": "2026-12-01T17:02:30.539525+00:00"
+  },
+  "error": "Rhino native gameplay/session check failed",
+  "processExitBeforeCleanup": null,
+  "processExitCode": -6,
+  "hostOccupancySeconds": 41.77,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true,
+  "stage.txt": "startup-script\nscratch-active\ninstalled-command-discovery\ncalling-probe\n",
+  "capture": {
+    "file": "installed-lifecycle.png",
+    "sha256": "e7095f3fcbf3c8e7140427d272db6e0918691f4e66773c7c68bb30e3f2880222"
+  }
+}

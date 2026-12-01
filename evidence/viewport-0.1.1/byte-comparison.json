@@ -1,0 +1,12 @@
+{
+  "candidate": "d6e5c046ab6d64bed32c681d2ca2a3043b0832b0",
+  "primaryArtifact": "line-cs-0.1.1-preview.gd6e5c046ab6d-rh8_32-mac.yak",
+  "primarySha256": "c9c309d2973196d325b5ce9e92fe5b01d411827618243249196424582199cdf2",
+  "cleanCheckoutSha256": "c9c309d2973196d325b5ce9e92fe5b01d411827618243249196424582199cdf2",
+  "allMemberHashesIdentical": true,
+  "memberCount": 20,
+  "identicalMvid": "d15eceb7-75d9-4352-980a-fb60bfeb6610",
+  "identicalBuildID": "d6e5c046ab6d64bed32c681d2ca2a3043b0832b0-adfcc1365874d718806b",
+  "identicalFileBytes": 160358,
+  "matched": true
+}

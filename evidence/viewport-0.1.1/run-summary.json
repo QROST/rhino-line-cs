@@ -1,0 +1,64 @@
+{
+  "scope": "Viewport 0.1.1 initial release, including precursor builds",
+  "observedUserProcess": {
+    "mappedCommit": "b0e6c3b5a3046ac47db901ff6d84f165a3d7570a",
+    "mappedRhpSha256": "0ddefef4d1e49ebd251ba48acacbd2e3b22ef33dfdef954e1f93571e131e061a",
+    "method": "lsof scoped to the mapped LineCs RHP and native library, build manifest and on-disk hash; 1-second macOS process sample, 81/82 main-thread stacks in the event-loop wait. Time of the original user-reported stall was not sampled."
+  },
+  "rhinoTests": [
+    {
+      "file": "host-session-early.json",
+      "result": "failed",
+      "build": "9798025bbec4daaedb40fe9d55370b32e0240635-22c0513fa1b36bcb0919",
+      "hostSeconds": 34.839,
+      "reason": "host did not write the build receipt before exit/timeout"
+    },
+    {
+      "file": "command-first.json",
+      "result": "failed",
+      "build": "9382025ee8ac59c16cab13fdb93764087a8e7823-839e596786f357e31e84",
+      "hostSeconds": 58.784,
+      "reason": "post-command viewport regression failed"
+    },
+    {
+      "file": "wireframe-maps.json",
+      "result": "failed",
+      "build": "5f0b4d55cb80efcc31b1794f88f64ab3181e355d-daac0efa27270bb0b9f6",
+      "hostSeconds": 89.744,
+      "reason": "real-map match or document restoration failed"
+    },
+    {
+      "file": "installed-command.json",
+      "result": "passed",
+      "build": "d6e5c046ab6d64bed32c681d2ca2a3043b0832b0-adfcc1365874d718806b",
+      "hostSeconds": 15.511,
+      "reason": null
+    },
+    {
+      "file": "installed-lifecycle.json",
+      "result": "failed",
+      "build": "d6e5c046ab6d64bed32c681d2ca2a3043b0832b0-adfcc1365874d718806b",
+      "hostSeconds": 41.77,
+      "reason": "Rhino native gameplay/session check failed"
+    }
+  ],
+  "totalHostSeconds": 240.648,
+  "remoteDelegation": {
+    "previousRemoteEndpoints": "disabled by configured gateway",
+    "actualNewRequests": 0,
+    "retries": 0,
+    "reportedNewRemoteInferenceTokens": 0,
+    "incrementalRemoteInferenceCost": 0,
+    "localAgentTokens": null,
+    "localAgentCost": null
+  },
+  "parentSuite": {
+    "command": "make test",
+    "exitCode": 2,
+    "seconds": 266.7,
+    "tests": 50,
+    "failures": 1,
+    "skipped": 1,
+    "failure": "test_contract_retires_action_and_freezes_card_autobattler_spine expects archive/action-mvp-2026-07-16/34-engine-neutral-mvp-contract.md, absent at baseline"
+  }
+}

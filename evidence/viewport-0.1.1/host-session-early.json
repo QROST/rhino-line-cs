@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "expected": {
+    "commit": "9798025bbec4daaedb40fe9d55370b32e0240635",
+    "version": "0.1.1-preview.g9798025bbec4",
+    "buildId": "9798025bbec4daaedb40fe9d55370b32e0240635-22c0513fa1b36bcb0919",
+    "mvid": "b304c53a-f8ef-4abb-a5fd-d79e1fa735f5",
+    "managedMvid": {
+      "LineCs.RhinoHost.rhp": "b304c53a-f8ef-4abb-a5fd-d79e1fa735f5",
+      "Contracts.dll": "e40d089b-dbca-4fb3-8811-18d8a3541864",
+      "GameCore.dll": "33a3dbc6-57d8-4bc3-953b-e2233b62d5e5",
+      "MapCompiler.dll": "2ccd9589-0974-4d47-86b0-06bd11269fdc",
+      "MapPlay.dll": "908c74fb-097f-4a77-813d-f643f8253ec5",
+      "MapScenarios.dll": "37d438d3-0fa5-4d02-ad8d-cff71a27e27a",
+      "Movement.dll": "27f58dfd-4dc6-49f6-b03d-0b07d88ed9a6",
+      "Navigation.dll": "7ba20cd3-d400-4bc3-a239-8e1e1e5c8521",
+      "Objective.dll": "3fe97d71-b917-4f33-bcab-808214078021"
+    },
+    "artifactSha256": "d31638dc682d3b3bcd46aa753275e10d621cc5e67140e38127123e152d1c4a38",
+    "sdk": "8.0.129",
+    "rhinoCommonSha256": "935bb90e87e840bc041fe81c9688b63d59dd5f35197fd442d40c86767531a68a",
+    "runtimeSha256": {
+      "Contracts.deps.json": "030dd42a7e3a87bd14f11059bf44d4dafda0dd79770c772689583c62d4ff79fa",
+      "Contracts.dll": "532575dfcf1bb0c90ad76fef9a685bb42a8812727062a81c3747bcf04d41e65f",
+      "GameCore.deps.json": "bfb66eb10a0b4e9954504532a6735523f85c479967fafd8e4403ddef3bed2c5f",
+      "GameCore.dll": "b500812964491986604e3637c7b7cc3ebc07e42b9b40214371f5ed2ac3b007ad",
+      "LineCs.RhinoHost.deps.json": "a50e03609ea73ff0a9da354495b0a86db81e0987be1d04a8f43675cd27c8bda9",
+      "LineCs.RhinoHost.rhp": "d31638dc682d3b3bcd46aa753275e10d621cc5e67140e38127123e152d1c4a38",
+      "MapCompiler.deps.json": "f2006fc2e85b1be22434a814a1cb9043800c2866d9b74b70ceeb8bd96d8478c9",
+      "MapCompiler.dll": "2d1c66cf5806fc5aea1616b2e13e46ac768a87cc26915afe252c2108960012d3",
+      "MapPlay.deps.json": "67afb65632d636d889de2159a94c76857bf0f871baa7403c87aee640de9b6b9f",
+      "MapPlay.dll": "3150b9ddcefae7ef1ee5cb7060e63d38e6d135e1cf3579b33e42e95b033c5b30",
+      "MapScenarios.deps.json": "254b16f38cff90ec36d104462b0be156937abdd2e52219447aaae3f8193e4d0f",
+      "MapScenarios.dll": "9c2e5e055c34172d3c1e17131e62d2380d3a777a15f58ba0e256b7a4ded700d2",
+      "Movement.deps.json": "72e56555faf5eab2007d6a90ca9bf7c3526da11288cc39211db909a6164384ad",
+      "Movement.dll": "72d64bfd6f4e97d242a7f1e76778a659de00e1350fcb90aada1ef1d0f5620bbe",
+      "Navigation.deps.json": "10d371206d3699bd1b6ab3db600efdb61bdd91834597fbc9362a5cb21c36ace8",
+      "Navigation.dll": "c448e153a535ccfd6e6f271a238d6f737466c6163ba8f0a52431c15563c8c737",
+      "Objective.deps.json": "797013cc6a14afb274aa985a281d8fc04ef2e215467f2e8b9a32127f1ddf6b7b",
+      "Objective.dll": "0d380a28444416a0e52b4247e83c476696dc2c48767ac06548193885043f0253",
+      "liblinecsinput.dylib": "c6812af3da56f1f03f64f27ed30d2b8dd1b871897b7b25a844fae19255e9745d"
+    }
+  },
+  "result": "failed",
+  "started": "2026-12-01T16:50:17.243845+00:00",
+  "preexistingRhinoCount": 1,
+  "alongsideOpenRhino": true,
+  "error": "host did not write the build receipt before exit/timeout",
+  "hostOccupancySeconds": 34.839,
+  "fixtureSha256": "0e24a8460decc68dc15c2e87ba4d61d7dd7c52fa8e9eb2cfc6b98ff51f9efe10",
+  "fixtureFileUnchanged": true
+}

@@ -26,6 +26,10 @@ python3 scripts/package.py
 | LineCsResume | 失焦或菜单暂停后，在原文档与视口重新捕获输入 |
 | LineCsStop 或 Esc | 停止游戏并恢复视口与指针 |
 
+开局时插件将当前模型视口切到 Rhino 内置 Wireframe（线框），其他视口保留各自的显示模式。按 Esc 或执行 `LineCsStop` 后，该视口恢复开局前的显示模式和相机。
+
+玩家被淘汰后，画面上的 `Watching` 表示正在观战存活角色，优先选择队友。回合结算时，`Next round in …` 显示距重开的秒数，下一局自动恢复第一人称控制。如果看到 `Paused`，回到游戏原来的视口并输入 `LineCsResume`。
+
 WASD 移动，移动鼠标连续转向，左键开火，空格跳跃，C 蹲伏。E 持续互动，松开会中断安放或拆除。失焦或菜单会释放鼠标并清除按键。Iceworld 的当前 profile 将地图原有 24 个装备位映射为同一种虚拟步枪。Dust2 发放初始弹药并让双方使用独立回合目标。结束后会自动重开。
 
 无界面核心测试不需要 BSP。实图检查需要本机地图。用以下命令以真实地图路径复测完整对局、导航或 Rhino 切换。field check 的后三个参数是来源说明、版本和固定 SHA-256，实际值见 evidence/maps-iceworld.json 与 docs/maps.md。

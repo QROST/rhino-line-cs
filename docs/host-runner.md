@@ -15,3 +15,5 @@
 将 `LINECS_ICEWORLD_BSP`、`LINECS_DUST2_BSP` 设为所选本地 BSP 的绝对路径。`--scene maps --timeout 540` 检查两张地图的正常命令、实际画面、完整对局、重开和换图。`--scene soak` 连续执行 30 分钟 Iceworld。输入保持真实会话语义，Esc 可中断；暂时失焦会释放指针并使连续运行门失败。为长跑启用当前测试 PID 的显示与系统防空闲断言，进程退出即释放。锁屏时 runner 会报告桌面不可用。
 
 `--artifact-dir <目录>` 可指定已从本地 Yak 解包的产物及相邻的 `manifest.json`。目前分开记录每次探针的宿主占用、固定模拟 tick、模拟耗时及 CPU 提交耗时。视口绘制回调计数不具备显示帧率的验收含义。待运行的门请以本次 JSON 结果为准。
+
+用 `--scene command-return` 检查玩家平时使用的 `LineCsPlay`。它从 Shaded 开始，在命令返回后由正常 Rhino 事件循环观察键盘移动、游戏 tick、视口重绘、观战和复活，最后执行 `LineCsStop` 并比较相机和原显示模式。安装 Yak 后可同时设置 `LINE_CS_TEST_INSTALLED=1` 并传入其解包的 `--artifact-dir`，通过 Rhino 自行发现的命令启动，再将内存中程序集身份与包逐项核对。
