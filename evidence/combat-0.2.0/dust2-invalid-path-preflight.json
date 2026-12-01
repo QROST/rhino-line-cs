@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "category": "real-rhino-build-probe",
+  "scene": "maps",
+  "result": "failed",
+  "loadMethod": "installed-command-discovery",
+  "started": "2026-12-01T17:47:48.445330+00:00",
+  "mapInputs": {
+    "LINECS_ICEWORLD_BSP": "ready",
+    "LINECS_DUST2_BSP": "not-a-file"
+  },
+  "failureStage": "map-preflight",
+  "scenarioResult": "not-run",
+  "hostOccupancySeconds": 0,
+  "hostLaunched": false,
+  "error": "Map files required for this scene are unavailable.",
+  "applicationExitRequested": false,
+  "applicationExitOutcome": "not-started"
+}

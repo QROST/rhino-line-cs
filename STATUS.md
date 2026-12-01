@@ -17,6 +17,8 @@
 
 当前安装包也在同一 Rhino 文档中从 Iceworld 切到了 Dust2。Dust2 两帧结构线和 13 项爆破场景通过，随后实际游戏会话在回合结算前暂停或关闭，探针没有留下具体触发原因。测试文档恢复，专用 Rhino 正常退出。第一次换图测试传入了错误的 Dust2 路径，两次结果均保留。[首次路径错误](evidence/combat-0.2.0/combat-installed-maps.json) · [换图及中断](evidence/combat-0.2.0/combat-installed-maps-fixed-path.json)
 
+随后用同一错误路径复测新版 runner，预检指出 Dust2 文件缺失，Rhino 桌面占用为零。下次整局复测的收据可记录游戏发出的暂停原因或会话异常停止标志。这项诊断已做无界面验证，在 Rhino 内的记录情况待下次短测核对。[预检回执](evidence/combat-0.2.0/dust2-invalid-path-preflight.json)
+
 本轮 6 个专用 Rhino 进程合计占用 239.492 秒，另有一次锁屏预检。可用性目录中的 9 条原远程委托渠道均已停用，本轮新增远程请求为 0；主模型和原生 agent 的 token 与增量费用未知。[用量、重试与逐次宿主耗时](evidence/combat-0.2.0/run-summary.json)
 
 本轮桌面用于短测。剩余整体验收包括当前包的 20 次进退和建模恢复、30 分钟连续运行、实际显示帧间隔及 GPU 耗时。模拟步数与绘制回调均单独记录，60/120 fps 仍待实测。
