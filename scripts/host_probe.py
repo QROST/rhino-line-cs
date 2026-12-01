@@ -13,6 +13,7 @@ import tempfile
 import time
 import uuid
 
+from host_bootstrap import read_session_diagnostics
 from host_build import APP, RESOURCES, ROOT, build, digest
 
 
@@ -126,7 +127,50 @@ def existing_rhinos(inventory, alongside):
     return [int(line) for line in lines]
 
 
+def map_inputs(scene, environment):
+    keys = ("LINECS_ICEWORLD_BSP",) if scene in ("iceworld", "soak") else ()
+    if scene == "maps":
+        keys = ("LINECS_ICEWORLD_BSP", "LINECS_DUST2_BSP")
+    paths, checks = {}, {}
+    for key in keys:
+        value = environment.get(key, "")
+        if not value.strip():
+            checks[key] = "not-configured"
+            continue
+        try:
+            path = Path(value).resolve()
+            exists = path.is_file()
+        except (OSError, RuntimeError, ValueError):
+            exists = False
+        checks[key] = "ready" if exists else "not-a-file"
+        if exists:
+            paths[key] = str(path)
+    return paths, checks
+
+
 def probe(output, timeout, scene, artifact_dir=None, alongside=False):
+    installed = os.environ.get("LINE_CS_TEST_INSTALLED") == "1"
+    report = dict(schema=1, category="real-rhino-build-probe", scene=scene, result="failed",
+                  loadMethod="installed-command-discovery" if installed else "explicit-plugin-path",
+                  started=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    paths, checks = map_inputs(scene, os.environ)
+    if checks:
+        report["mapInputs"] = checks
+    if len(paths) != len(checks):
+        report.update(failureStage="map-preflight", scenarioResult="not-run", hostOccupancySeconds=0,
+                      hostLaunched=False, error="Map files required for this scene are unavailable.",
+                      applicationExitRequested=False, applicationExitOutcome="not-started")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, indent=2) + "\n")
+        print(output)
+        return False
+    # A bad map configuration must not queue behind a running desktop session.
+    with (Path(tempfile.gettempdir()) / ("line-cs-host-%s.lock" % os.getuid())).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return run_host(output, timeout, scene, artifact_dir, alongside, paths, report)
+
+
+def run_host(output, timeout, scene, artifact_dir, alongside, paths, report):
     if artifact_dir:
         archive = artifact_dir.resolve()
         plugin = archive / "LineCs.RhinoHost.rhp"
@@ -138,11 +182,8 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
                 raise ValueError("provided runtime file differs: " + name)
     else:
         plugin, expected = build()
-    report = dict(schema=1, category="real-rhino-build-probe", expected=expected, result="failed",
-                  started=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    report["expected"] = expected
     nonce = uuid.uuid4().hex
-    installed = os.environ.get("LINE_CS_TEST_INSTALLED") == "1"
-    report["loadMethod"] = "installed-command-discovery" if installed else "explicit-plugin-path"
     # realpath on macOS resolves /var to /private/var as reported by Rhino.
     with tempfile.TemporaryDirectory(prefix="line-cs-runner-") as tmp:
         base = Path(tmp).resolve()
@@ -151,7 +192,7 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
         doc = request / "probe.3dm"
         shutil.copyfile(RESOURCES / "en.lproj/Template Files/Small Objects - Millimeters.3dm", doc)
         original = digest(doc)
-        env = dict(os.environ, LINE_CS_PROBE_DIR=str(request), LINE_CS_PROBE_PLUGIN=str(plugin))
+        env = dict(os.environ, LINE_CS_PROBE_DIR=str(request), LINE_CS_PROBE_PLUGIN=str(plugin), **paths)
         # On this host the installed Aholo panel opens a first-run modal in all new
         # documents. Give this process a disposable empty state via its supported override.
         panel_state = base / "isolated-panel"
@@ -214,6 +255,7 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
             report["error"] = str(exc)
         finally:
             report["scenarioResult"] = report["result"]
+            report["hostLaunched"] = proc is not None
             # Observe natural shutdown even if a scenario assertion failed.
             if proc is not None and (request / "loaded.json").exists() and proc.poll() is None:
                 try:
@@ -250,6 +292,7 @@ def probe(output, timeout, scene, artifact_dir=None, alongside=False):
             for name in ("bootstrap.txt", "error.txt", "stage.txt"):
                 if (request / name).exists():
                     report[name] = (request / name).read_text()[-1800:]
+            report["sessionDiagnostics"] = read_session_diagnostics(str(request / "session-markers.json"))
             output.parent.mkdir(parents=True, exist_ok=True)
             if (request / "render.png").exists():
                 screenshot = output.with_suffix(".png")
@@ -275,10 +318,8 @@ def main():
     parser.add_argument("--alongside-open-rhino", action="store_true",
                         help="Launch a separate, PID-bound scratch process when another Rhino is open")
     args = parser.parse_args()
-    # Cross-worktree kernel lock; a dead process releases the lock automatically.
-    with (Path(tempfile.gettempdir()) / ("line-cs-host-%s.lock" % os.getuid())).open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        return 0 if probe(args.output.resolve(), max(args.timeout, 1900) if args.scene == "soak" else args.timeout, args.scene, args.artifact_dir, args.alongside_open_rhino) else 1
+    timeout = max(args.timeout, 1900) if args.scene == "soak" else args.timeout
+    return 0 if probe(args.output.resolve(), timeout, args.scene, args.artifact_dir, args.alongside_open_rhino) else 1
 
 
 if __name__ == "__main__":
