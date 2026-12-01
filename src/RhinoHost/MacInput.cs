@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using LineCs.Contracts;
+using Rhino;
 
 namespace LineCs.RhinoHost;
 
@@ -12,7 +13,19 @@ internal static class MacInput
                 Path.GetDirectoryName(assembly.Location)!, "liblinecsinput.dylib")) : 0);
     }
 
-    [DllImport("linecsinput", EntryPoint = "linecs_input_begin")] internal static extern int Begin();
+    [DllImport("linecsinput", EntryPoint = "linecs_input_begin")] private static extern int Begin(nint documentHandle);
+    internal static int Begin(RhinoDoc document) =>
+        Begin(Rhino.UI.RhinoEtoApp.MainWindowForDocument(document)?.NativeHandle ?? 0);
+    [DllImport("linecsinput", EntryPoint = "linecs_input_pause_reason")] private static extern int PauseReason();
+    internal static string FocusMessage() => PauseReason() switch
+    {
+        1 => "Rhino lost focus",
+        2 => "dialog opened",
+        3 => "document lost focus",
+        4 => "menu opened",
+        5 => "keyboard shortcut",
+        _ => "input released"
+    };
     [DllImport("linecsinput", EntryPoint = "linecs_input_end")] internal static extern void End();
     [DllImport("linecsinput", EntryPoint = "linecs_input_status")] internal static extern int Status();
     [DllImport("linecsinput", EntryPoint = "linecs_input_read")]

@@ -8,9 +8,11 @@ static id monitor;
 static NSMutableArray *observers;
 static BOOL active, cursorHidden, wantsExit, mouseMovesBefore;
 static NSInteger held, pressed;
+static int pauseReason;
 static double dx, dy;
 
-static void suspendInput(void) {
+static void suspendInput(int reason) {
+    if (active) pauseReason = reason;
     if (active) {
         CGAssociateMouseAndMouseCursorPosition(true);
         window.acceptsMouseMovedEvents = mouseMovesBefore;
@@ -22,7 +24,7 @@ static void suspendInput(void) {
 }
 
 void linecs_input_end(void) {
-    suspendInput();
+    suspendInput(0);
     if (monitor) [NSEvent removeMonitor:monitor];
     monitor = nil;
     for (id o in observers) [[NSNotificationCenter defaultCenter] removeObserver:o];
@@ -44,17 +46,28 @@ static unsigned button(unsigned short key) {
     }
 }
 
+static int focusLoss(void) {
+    if (!NSApp.isActive) return 1;
+    if (NSApp.modalWindow || window.attachedSheet) return 2;
+    if (!window || NSApp.keyWindow != window) return 3;
+    return 0;
+}
+
 static NSEvent *handle(NSEvent *e) {
     if (!active) return e;
-    if (!NSApp.isActive || NSApp.keyWindow != window || NSApp.modalWindow || window.attachedSheet ||
-        (e.window && e.window != window) || (e.modifierFlags & NSEventModifierFlagCommand)) {
-        suspendInput();
+    int reason = focusLoss();
+    if (reason) { suspendInput(reason); return e; }
+    // Passive tooltips and floating panels also receive motion while the model
+    // window remains key. Leave those events with their actual recipient.
+    if (e.window && e.window != window) return e;
+    if ((e.modifierFlags & NSEventModifierFlagCommand) && e.type == NSEventTypeKeyDown) {
+        suspendInput(5);
         return e;
     }
     if (e.type == NSEventTypeKeyDown || e.type == NSEventTypeKeyUp) {
         if (e.keyCode == 53) {
             wantsExit = YES;
-            suspendInput();
+            suspendInput(0);
             return nil;
         }
         unsigned bit = button(e.keyCode);
@@ -74,13 +87,18 @@ static NSEvent *handle(NSEvent *e) {
     return nil;
 }
 
-int linecs_input_begin(void) {
+int linecs_input_begin(void *documentHandle) {
     if (!NSThread.isMainThread) return -1;
     linecs_input_end();
-    window = NSApp.keyWindow;
+    id candidate = (__bridge id)documentHandle;
+    if ([candidate isKindOfClass:NSWindow.class]) window = candidate;
+    else if ([candidate isKindOfClass:NSView.class]) window = [(NSView *)candidate window];
+    if (!window) return -6;
     if (!NSApp.isActive) return -2;
-    if (!window) return -3;
+    if (!NSApp.keyWindow) return -3;
     if (NSApp.modalWindow || window.attachedSheet) return -4;
+    if (NSApp.keyWindow != window) return -5;
+    pauseReason = 0;
     CGError err = CGAssociateMouseAndMouseCursorPosition(false);
     if (err != kCGErrorSuccess) return -(10000 + (int)err);
     active = YES;
@@ -103,17 +121,24 @@ int linecs_input_begin(void) {
         id observed = ([name isEqual:NSWindowDidResignKeyNotification] ||
                        [name isEqual:NSWindowWillBeginSheetNotification]) ? window : nil;
         [observers addObject:[nc addObserverForName:name object:observed queue:nil
-                                        usingBlock:^(NSNotification *n) { suspendInput(); }]];
+                                        usingBlock:^(NSNotification *n) {
+            int reason = [n.name isEqual:NSMenuDidBeginTrackingNotification] ? 4 :
+                         [n.name isEqual:NSApplicationWillResignActiveNotification] ? 1 :
+                         [n.name isEqual:NSWindowWillBeginSheetNotification] ? 2 : 3;
+            suspendInput(reason);
+        }]];
     }
     if (!monitor) { linecs_input_end(); return 0; }
     return 1;
 }
 
 int linecs_input_status(void) {
-    if (active && (!NSApp.isActive || NSApp.keyWindow != window || NSApp.modalWindow || window.attachedSheet))
-        suspendInput();
+    int reason = active ? focusLoss() : 0;
+    if (reason) suspendInput(reason);
     return wantsExit ? -1 : active ? 1 : 0;
 }
+
+int linecs_input_pause_reason(void) { return pauseReason; }
 
 void linecs_input_read(int *buttons, double *yaw, double *pitch) {
     *buttons = (int)(held | pressed);

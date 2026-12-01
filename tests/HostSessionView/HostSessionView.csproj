@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/RhinoHost/SessionView.cs" Link="SessionView.cs" />
+    <ProjectReference Include="../../src/GameCore/GameCore.csproj" />
+  </ItemGroup>
+</Project>

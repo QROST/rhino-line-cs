@@ -21,6 +21,12 @@ internal sealed class PlaySession : IDisposable
     private readonly ViewportInfo saved;
     private readonly Point3d savedTarget;
     private readonly bool grid, axes, worldAxes;
+    private ViewportDisplayLease? displayLease;
+    private (Point3d Eye, float Yaw, float Pitch)? lastCamera;
+    private long captureDeadline, nextRoundTick;
+    private string pauseMessage = "";
+    internal int CameraActorId { get; private set; }
+    internal string StatusText { get; private set; } = "";
     private readonly GameSession game;
     private readonly WorldConduit conduit;
     private readonly FixedTickClock clock = new();
@@ -73,14 +79,13 @@ internal sealed class PlaySession : IDisposable
         var s = new PlaySession(doc, selectedGame);
         try
         {
-            var capture = MacInput.Begin();
-            if (capture != 1) throw new InvalidOperationException($"Could not capture the active Rhino document window (input status {capture}).");
+            s.displayLease = ViewportDisplayLease.Enter(s.view);
+            s.BeginCapture();
             var vp = s.view.ActiveViewport;
             vp.ChangeToPerspectiveProjection(true, 35);
             vp.ConstructionGridVisible = vp.ConstructionAxesVisible = vp.WorldAxesVisible = false;
-            s.conduit.Publish(s.Snapshot);
             s.conduit.Enabled = true;
-            s.ApplyCamera();
+            s.Present();
             RhinoApp.Closing += s.OnAppClosing;
             RhinoDoc.CloseDocument += s.OnClose;
             RhinoDoc.ActiveDocumentChanged += s.OnChangeDocument;
@@ -103,25 +108,49 @@ internal sealed class PlaySession : IDisposable
 
     private void OnChangeDocument(object? sender, DocumentEventArgs e)
     {
-        if (e.DocumentSerialNumber != document.RuntimeSerialNumber) Pause();
+        if (e.DocumentSerialNumber != document.RuntimeSerialNumber) Pause("document changed");
     }
 
-    private void Pause()
+    private void BeginCapture()
+    {
+        var result = MacInput.Begin(document);
+        if (result == 1) { captureDeadline = 0; return; }
+        if (result is -3 or -5)
+        {
+            // Command search can own the key window until the launch command returns.
+            // Give the requested document a brief chance to become key. During this
+            // interval no keys are consumed and the pointer is free.
+            captureDeadline = Stopwatch.GetTimestamp() + Stopwatch.Frequency;
+            return;
+        }
+        throw new InvalidOperationException($"Could not capture the Rhino document window (input status {result}).");
+    }
+
+    private void Pause(string reason)
     {
         if (disposed || paused) return;
         paused = true;
+        captureDeadline = 0;
+        pauseMessage = $"Paused ({reason})  |  LineCsResume to play";
         MacInput.End();
         clock.Reset();
-        RhinoApp.WriteLine("Line CS paused. Use LineCsResume to capture input again or LineCsStop to exit.");
+        Present();
+        if (!document.IsClosing) view.Redraw();
+        RhinoApp.WriteLine(pauseMessage + " or LineCsStop to exit.");
     }
 
     internal bool Resume(RhinoDoc doc)
     {
         if (!paused || disposed || doc.RuntimeSerialNumber != document.RuntimeSerialNumber ||
-            doc.Views.ActiveView?.ActiveViewport.Id != viewportId || MacInput.Begin() != 1) return false;
+            doc.Views.ActiveView?.ActiveViewport.Id != viewportId) return false;
+        try { BeginCapture(); }
+        catch (InvalidOperationException e) { RhinoApp.WriteLine(e.Message); return false; }
+        lastCamera = null;
         previous = Stopwatch.GetTimestamp();
         clock.Reset();
         paused = false;
+        Present();
+        view.Redraw();
         return true;
     }
 
@@ -131,9 +160,28 @@ internal sealed class PlaySession : IDisposable
         inPulse = true;
         try
         {
+            if (document.Views.ActiveView?.ActiveViewport.Id != viewportId)
+            {
+                Pause("viewport changed");
+                return;
+            }
+            if (captureDeadline != 0)
+            {
+                int attempt = MacInput.Begin(document);
+                if (attempt == 1)
+                {
+                    captureDeadline = 0;
+                    previous = Stopwatch.GetTimestamp();
+                    Present();
+                    view.Redraw();
+                }
+                else if (attempt is not (-3 or -5) || Stopwatch.GetTimestamp() >= captureDeadline)
+                    Pause("activate the model window");
+                return;
+            }
             int status = MacInput.Status();
             if (status < 0) { Dispose(); return; }
-            if (status == 0 || document.Views.ActiveView?.ActiveViewport.Id != viewportId) { Pause(); return; }
+            if (status == 0) { Pause(MacInput.FocusMessage()); return; }
             long now = Stopwatch.GetTimestamp();
             var step = clock.Advance(Stopwatch.GetElapsedTime(previous, now), Step);
             previous = now;
@@ -141,8 +189,7 @@ internal sealed class PlaySession : IDisposable
             DroppedTicks += step.DroppedTicks;
             SimulationCpuTicks += Stopwatch.GetTimestamp() - now;
             if (step.ExecutedTicks == 0) return;
-            ApplyCamera();
-            conduit.Publish(game.Snapshot);
+            Present();
             view.Redraw();
         }
         catch (Exception e)
@@ -159,6 +206,7 @@ internal sealed class PlaySession : IDisposable
         if (snapshot.Outcome.Length > 0) LastRoundOutcome = snapshot.Outcome;
         foreach (var ev in game.LastEvents)
         {
+            if (ev.Kind == "round-end") nextRoundTick = snapshot.Tick + game.Definition.Rules.IntermissionTicks;
             if (ev.Kind == "pickup") Pickups++;
             if (ev.Kind == "shot") Shots++;
             if (ev.Kind == "eliminated") Eliminations++;
@@ -168,13 +216,22 @@ internal sealed class PlaySession : IDisposable
         }
     }
 
-    private void ApplyCamera()
+    private void Present()
     {
-        var s = game.Snapshot;
-        var a = s.Actors.First(actor => actor.Id == s.LocalActorId);
-        var eye = WorldConduit.ToPoint(a.Center) + Vector3d.ZAxis * (a.Posture == Stance.Crouch ? 10 : 22);
-        var look = new Vector3d(Math.Cos(s.Pitch) * Math.Cos(a.Yaw),
-            Math.Cos(s.Pitch) * Math.Sin(a.Yaw), Math.Sin(s.Pitch));
+        var frame = game.Snapshot;
+        var presentation = SessionView.Select(frame, nextRoundTick, FixedTickClock.TicksPerSecond);
+        var actor = presentation.Actor;
+        CameraActorId = actor.Id;
+        StatusText = paused ? pauseMessage : captureDeadline != 0 ? "Waiting for the model window" : presentation.Status;
+        conduit.Publish(frame, CameraActorId, StatusText);
+        if (paused) return;
+
+        var eye = WorldConduit.ToPoint(actor.Center) + Vector3d.ZAxis * (actor.Posture == Stance.Crouch ? 10 : 22);
+        var camera = (eye, actor.Yaw, presentation.Pitch);
+        if (lastCamera == camera) return;
+        lastCamera = camera;
+        var look = new Vector3d(Math.Cos(presentation.Pitch) * Math.Cos(actor.Yaw),
+            Math.Cos(presentation.Pitch) * Math.Sin(actor.Yaw), Math.Sin(presentation.Pitch));
         var vp = view.ActiveViewport;
         vp.SetCameraLocations(eye + look * 128, eye);
         vp.CameraUp = Vector3d.ZAxis;
@@ -194,7 +251,16 @@ internal sealed class PlaySession : IDisposable
         try { MacInput.End(); }
         finally
         {
-            conduit.Dispose();
+            try { conduit.Dispose(); }
+            finally { RestoreView(); }
+        }
+    }
+
+    private void RestoreView()
+    {
+        try { displayLease?.Dispose(); }
+        finally
+        {
             try
             {
                 if (!document.IsClosing && RhinoView.FromRuntimeSerialNumber(viewSerial) is { } live &&

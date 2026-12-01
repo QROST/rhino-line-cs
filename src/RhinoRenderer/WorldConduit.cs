@@ -27,7 +27,9 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     private readonly Line[] siteB = [new(-10,-14,3,-10,15,3), new(-10,15,3,4,15,3), new(4,15,3,11,8,3),
         new(11,8,3,4,1,3), new(4,1,3,-10,1,3), new(4,1,3,12,-6,3), new(12,-6,3,4,-14,3), new(4,-14,3,-10,-14,3)];
     private readonly Line[] objective = new BoundingBox(-6,-6,0,6,6,9).GetEdges();
-    private RenderSnapshot? latest;
+    private sealed record Presentation(RenderSnapshot Frame, int CameraActorId, string Status);
+    private Presentation? latest;
+    private Presentation? current;
     private RenderSnapshot? drawing;
     internal long ScenePasses { get; private set; }
     internal long HudPasses { get; private set; }
@@ -87,7 +89,8 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         actorLines.AddRange(box.GetEdges());
     }
 
-    public void Publish(RenderSnapshot frame) => Volatile.Write(ref latest, frame);
+    public void Publish(RenderSnapshot frame, int? cameraActorId = null, string status = "") =>
+        Volatile.Write(ref latest, new Presentation(frame, cameraActorId ?? frame.LocalActorId, status));
     private bool Matches(DrawEventArgs e) => e.RhinoDoc?.RuntimeSerialNumber == document && e.Viewport.Id == viewport;
 
     protected override void CalculateBoundingBox(CalculateBoundingBoxEventArgs e)
@@ -99,7 +102,8 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
     {
         if (!Matches(e)) return;
         var begin = Stopwatch.GetTimestamp();
-        drawing = Volatile.Read(ref latest);
+        current = Volatile.Read(ref latest);
+        drawing = current?.Frame;
         var d = e.Display;
         d.PushDepthTesting(true);
         try
@@ -164,7 +168,7 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         if (drawing is not { } frame) return;
         foreach (var actor in frame.Actors)
         {
-            if (actor.Id == frame.LocalActorId || actor.Health <= 0) continue;
+            if (actor.Id == current?.CameraActorId || actor.Health <= 0) continue;
             var move = Transform.Translation(actor.Center.X, actor.Center.Y, actor.Center.Z);
             var rotate = Transform.Rotation(actor.Yaw, Vector3d.ZAxis, Point3d.Origin);
             var pose = Transform.Scale(Plane.WorldXY, 1, 1, actor.Posture == Stance.Crouch ? .5 : 1);
@@ -189,8 +193,10 @@ internal sealed class WorldConduit : DisplayConduit, IDisposable
         e.Display.Draw2dLine(new Point(x - 6, y), new Point(x + 6, y), Color.LimeGreen, 2);
         e.Display.Draw2dLine(new Point(x, y - 6), new Point(x, y + 6), Color.LimeGreen, 2);
         var player = frame.Actors.FirstOrDefault(a => a.Id == frame.LocalActorId);
-        var label = $"Round {frame.Round}  {frame.Phase}  HP {player.Health}  Ammo {frame.Ammo}  {frame.Outcome}";
-        e.Display.Draw2dRectangle(new Rectangle(8, 6, Math.Min(560, width - 16), 30), Color.Black, 0, Color.FromArgb(32, 32, 36));
+        string label = current?.Status is { Length: > 0 } status
+            ? $"R{frame.Round}  |  {status}"
+            : $"Round {frame.Round}  {frame.Phase}  HP {player.Health}  Ammo {frame.Ammo}";
+        e.Display.Draw2dRectangle(new Rectangle(8, 6, Math.Max(1, Math.Min(680, width - 16)), 30), Color.Black, 0, Color.FromArgb(32, 32, 36));
         e.Display.Draw2dText(label, Color.White, new Point2d(15, 12), false, 16);
         if (frame.ObjectiveHud.Length > 0)
         {
