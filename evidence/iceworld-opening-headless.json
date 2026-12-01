@@ -1,0 +1,508 @@
+{
+  "sourceCommit": "cdebcc54b8eb12c2b6056174c3af0e954fe60d8d",
+  "utc": "2026-12-01T17:30:37.380096+00:00",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "scope": "Standalone native-arm64 .NET CLI; Rhino GUI occupancy 0 seconds. Each runtime verifies its own replay, not cross-runtime digest equality.",
+  "build": "dotnet build tests/MapPlay.IceworldChecks -c Release -m:1 --disable-build-servers",
+  "run": "dotnet tests/MapPlay.IceworldChecks/bin/Release/net8.0/MapPlay.IceworldChecks.dll <classic-fy_iceworld.bsp>",
+  "assemblySha256": {
+    "Contracts.dll": "e2d7aa60555107488f8092c34165bdb58068fc4020d34f06d7be93e5b0097b04",
+    "GameCore.dll": "fafdf06aa744198187fdc70382d029bc3ed84870580a9620899c405cd18f3bec",
+    "MapCompiler.dll": "cdad80b7c872c770ea76c2181df36700b3c9e2577eb145ba003b05855b1d62b4",
+    "MapPlay.IceworldChecks.dll": "d5eb1f77186d1f3d743ed7b1957e338d8960bec7616fb615894fc5c39e64845f",
+    "MapPlay.dll": "b24955d2e490d12b2edf45818c5703f8793fe60b5e9681aa34a4fee69fa02b08",
+    "Movement.dll": "254f8c4d129ffddfc2a6e187f4b3fc250bf473181ec9463357763dd406a01551",
+    "Navigation.dll": "c7b64f94be011ecd75ca1b9edd226bd4174a675b2542fbf106a7d723c9411750",
+    "Objective.dll": "728ed126aec5905e6ac0d8411bcfdcac15dfeaf8651478c80e33891bbfd027e9"
+  },
+  "results": [
+    {
+      "elapsedSeconds": 0.4677,
+      "data": {
+        "scope": "headless, locked classic fy_iceworld, no Rhino",
+        "passed": true,
+        "runtime": ".NET 8.0.29",
+        "Identity": {
+          "Name": "fy_iceworld",
+          "Source": "Half-Life.fr / 17Buddies; CSBoost byte-matched",
+          "Version": "classic 12+12, 2001-11-25 archive member",
+          "Bytes": 124792,
+          "Sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481"
+        },
+        "collisionSha256": "ea95f22ca8806e85cdf841401cf68db02f918087aa1ec66075723c524000dbed",
+        "RulesId": "iceworld-ground-skirmish-v2",
+        "opposingDirectedPairs": 50,
+        "blockedBodySampleRays": 2700,
+        "closestPair": 126,
+        "positions": [
+          {
+            "team": "T",
+            "Center": {
+              "X": 128,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 9,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 38.99099
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 0,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 10,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 34.82449
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 512,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 7,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 53.1301
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 640,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 6,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 58.240517
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 768,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 165.96375,
+            "armoury": 8,
+            "walkToWeapon": 263.87875,
+            "minEnemyBearingDegrees": 47.29061
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 640,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.78862,
+            "armoury": 3,
+            "walkToWeapon": 144.89996,
+            "minEnemyBearingDegrees": 39.34467
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 768,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.78862,
+            "armoury": 4,
+            "walkToWeapon": 144.89996,
+            "minEnemyBearingDegrees": 35.178165
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 254,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.43495,
+            "armoury": 1,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 53.208908
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 128,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.78862,
+            "armoury": 0,
+            "walkToWeapon": 144.89996,
+            "minEnemyBearingDegrees": 58.594193
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": -2,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -14.036243,
+            "armoury": 2,
+            "walkToWeapon": 263.87875,
+            "minEnemyBearingDegrees": 47.290607
+          }
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "input": "idle",
+            "round": 1,
+            "winner": "CT",
+            "restartTick": 1099,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13
+            },
+            "firstShot": 109,
+            "firstDamage": 109,
+            "eliminations": 9
+          },
+          {
+            "seed": 1,
+            "input": "idle",
+            "round": 2,
+            "winner": "T",
+            "restartTick": 1879,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13
+            },
+            "firstShot": 108,
+            "firstDamage": 108,
+            "eliminations": 7
+          },
+          {
+            "seed": 22,
+            "input": "forward first 40 ticks",
+            "round": 1,
+            "winner": "CT",
+            "restartTick": 632,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13,
+              "0": 29
+            },
+            "firstShot": 95,
+            "firstDamage": 95,
+            "eliminations": 8
+          },
+          {
+            "seed": 22,
+            "input": "forward first 40 ticks",
+            "round": 2,
+            "winner": "CT",
+            "restartTick": 1214,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13,
+              "0": 29
+            },
+            "firstShot": 92,
+            "firstDamage": 92,
+            "eliminations": 6
+          }
+        ],
+        "replays": [
+          {
+            "seed": 1,
+            "FinalTick": 1879,
+            "MatchSha256": "21E3389D137A0E8AE2E678DFE0F61D4896816A842AB2009DAA80FA0F9D66D663",
+            "FinalStateSha256": "AB7D3FEC028A203ED46404E1732543BC66050B1A6ABDAA1C356E2F66C86EBBC7"
+          },
+          {
+            "seed": 22,
+            "FinalTick": 1214,
+            "MatchSha256": "21E3389D137A0E8AE2E678DFE0F61D4896816A842AB2009DAA80FA0F9D66D663",
+            "FinalStateSha256": "080FF244EA850B0F85F4E69AE00C52213F8F24993B88DA889646FEC1D131105E"
+          }
+        ]
+      }
+    },
+    {
+      "elapsedSeconds": 0.4742,
+      "data": {
+        "scope": "headless, locked classic fy_iceworld, no Rhino",
+        "passed": true,
+        "runtime": ".NET 10.0.8",
+        "Identity": {
+          "Name": "fy_iceworld",
+          "Source": "Half-Life.fr / 17Buddies; CSBoost byte-matched",
+          "Version": "classic 12+12, 2001-11-25 archive member",
+          "Bytes": 124792,
+          "Sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481"
+        },
+        "collisionSha256": "ea95f22ca8806e85cdf841401cf68db02f918087aa1ec66075723c524000dbed",
+        "RulesId": "iceworld-ground-skirmish-v2",
+        "opposingDirectedPairs": 50,
+        "blockedBodySampleRays": 2700,
+        "closestPair": 126.000015,
+        "positions": [
+          {
+            "team": "T",
+            "Center": {
+              "X": 128,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 9,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 38.99099
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 0,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 10,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 34.82449
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 512,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 7,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 53.1301
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 640,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 26.56505,
+            "armoury": 6,
+            "walkToWeapon": 143.10835,
+            "minEnemyBearingDegrees": 58.240517
+          },
+          {
+            "team": "T",
+            "Center": {
+              "X": 768,
+              "Y": -1344,
+              "Z": -219.96875
+            },
+            "yawDegrees": 165.96375,
+            "armoury": 8,
+            "walkToWeapon": 263.87875,
+            "minEnemyBearingDegrees": 47.29061
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 640,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.78862,
+            "armoury": 3,
+            "walkToWeapon": 144.89996,
+            "minEnemyBearingDegrees": 39.34467
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 768,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.78862,
+            "armoury": 4,
+            "walkToWeapon": 144.89996,
+            "minEnemyBearingDegrees": 35.178165
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 254.00002,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.43495,
+            "armoury": 1,
+            "walkToWeapon": 143.10837,
+            "minEnemyBearingDegrees": 53.208908
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": 128,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -153.78862,
+            "armoury": 0,
+            "walkToWeapon": 144.89996,
+            "minEnemyBearingDegrees": 58.594193
+          },
+          {
+            "team": "CT",
+            "Center": {
+              "X": -2,
+              "Y": 64,
+              "Z": -219.96875
+            },
+            "yawDegrees": -14.036243,
+            "armoury": 2,
+            "walkToWeapon": 263.87875,
+            "minEnemyBearingDegrees": 47.290607
+          }
+        ],
+        "runs": [
+          {
+            "seed": 1,
+            "input": "idle",
+            "round": 1,
+            "winner": "CT",
+            "restartTick": 1099,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13
+            },
+            "firstShot": 109,
+            "firstDamage": 109,
+            "eliminations": 9
+          },
+          {
+            "seed": 1,
+            "input": "idle",
+            "round": 2,
+            "winner": "T",
+            "restartTick": 1879,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13
+            },
+            "firstShot": 108,
+            "firstDamage": 108,
+            "eliminations": 7
+          },
+          {
+            "seed": 22,
+            "input": "forward first 40 ticks",
+            "round": 1,
+            "winner": "CT",
+            "restartTick": 632,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13,
+              "0": 29
+            },
+            "firstShot": 95,
+            "firstDamage": 95,
+            "eliminations": 8
+          },
+          {
+            "seed": 22,
+            "input": "forward first 40 ticks",
+            "round": 2,
+            "winner": "CT",
+            "restartTick": 1214,
+            "pickupTicks": {
+              "1": 12,
+              "2": 12,
+              "3": 12,
+              "4": 12,
+              "7": 12,
+              "9": 12,
+              "5": 13,
+              "6": 13,
+              "8": 13,
+              "0": 29
+            },
+            "firstShot": 92,
+            "firstDamage": 92,
+            "eliminations": 6
+          }
+        ],
+        "replays": [
+          {
+            "seed": 1,
+            "FinalTick": 1879,
+            "MatchSha256": "CCD3B76FC2C257B8153895D8D2E87369BEDDEFB86BDA4BDAF1FEE70BDA7E5F66",
+            "FinalStateSha256": "9F98C1F98B360A9216E41B75A77CB21B1B15B83F9DDEDB30C5A13BEB67763DA6"
+          },
+          {
+            "seed": 22,
+            "FinalTick": 1214,
+            "MatchSha256": "CCD3B76FC2C257B8153895D8D2E87369BEDDEFB86BDA4BDAF1FEE70BDA7E5F66",
+            "FinalStateSha256": "9D85E441168AFC3E2049F765D39D7480F41570F0FDC426968AEF77D16F000838"
+          }
+        ]
+      }
+    }
+  ]
+}
