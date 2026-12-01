@@ -16,7 +16,7 @@
     <Compile Include="../RhinoRenderer/*.cs" Link="RhinoRenderer/%(Filename)%(Extension)" />
     <PackageReference Include="RhinoCommon" Version="8.32.26160.13001" IncludeAssets="compile;build" PrivateAssets="all" />
   </ItemGroup>
-  <Target Name="BuildMacInput" AfterTargets="Build" Condition="$([MSBuild]::IsOSPlatform('OSX'))" Inputs="$(MSBuildProjectDirectory)/Mac/Input.m;$(MSBuildProjectFullPath)" Outputs="$(TargetDir)liblinecsinput.dylib">
-    <Exec Command="xcrun clang -fobjc-arc -O2 -dynamiclib -Wl,-install_name,@rpath/liblinecsinput.dylib -framework AppKit -framework CoreGraphics -o &quot;$(TargetDir)liblinecsinput.dylib&quot; &quot;$(MSBuildProjectDirectory)/Mac/Input.m&quot;" />
+  <Target Name="BuildMacInput" AfterTargets="Build" Condition="$([MSBuild]::IsOSPlatform('OSX'))" Inputs="$(MSBuildProjectDirectory)/Mac/Input.m;$(MSBuildProjectDirectory)/Mac/Audio.m;$(MSBuildProjectFullPath)" Outputs="$(TargetDir)liblinecsinput.dylib">
+    <Exec Command="xcrun clang -fobjc-arc -O2 -dynamiclib -Wl,-install_name,@rpath/liblinecsinput.dylib -framework AppKit -framework CoreGraphics -framework AudioToolbox -o &quot;$(TargetDir)liblinecsinput.dylib&quot; &quot;$(MSBuildProjectDirectory)/Mac/Input.m&quot; &quot;$(MSBuildProjectDirectory)/Mac/Audio.m&quot;" />
   </Target>
 </Project>
