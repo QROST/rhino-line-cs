@@ -1,0 +1,434 @@
+{
+  "category": "headless",
+  "commit": "6dd0b8341338701dcd1681659525d1aec24e7649",
+  "utc": "2026-12-01T17:08:04.119104+00:00",
+  "os": "macOS-27.3-arm64-arm-64bit",
+  "arch": "arm64",
+  "sdk": "8.0.129",
+  "checks": [
+    {
+      "project": "tests/GameCore.ArenaChecks/GameCore.ArenaChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 5.157,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/Contracts.csproj (in 32 ms).",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/Navigation.csproj (in 37 ms).",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.ArenaChecks/GameCore.ArenaChecks.csproj (in 37 ms).",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/Movement.csproj (in 37 ms).",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/Objective.csproj (in 37 ms).",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/GameCore/GameCore.csproj (in 37 ms).",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  Navigation -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/bin/Release/net8.0/Navigation.dll",
+          "  Objective -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/bin/Release/net8.0/Objective.dll",
+          "  GameCore -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/GameCore/bin/Release/net8.0/GameCore.dll",
+          "  GameCore.ArenaChecks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.ArenaChecks/bin/Release/net8.0/GameCore.ArenaChecks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:05.05"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.076,
+        "log": [
+          "PASS synthetic ten-actor spawn, ground pickup and posture",
+          "PASS pickup, damage, team result and automatic clean restart",
+          "PASS solid cover stops shots; unresolved time limit draws",
+          "PASS full-round replay includes cooldown, inventory and movement state"
+        ]
+      },
+      "assemblySha256": "9fee1bdfbc74e7dc4790df9ee39ed18812d2b499784a6473523661928c3b2897"
+    },
+    {
+      "project": "tests/GameCore.BotChecks/GameCore.BotChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.878,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.BotChecks/GameCore.BotChecks.csproj (in 41 ms).",
+          "  5 of 6 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  Navigation -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/bin/Release/net8.0/Navigation.dll",
+          "  Objective -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/bin/Release/net8.0/Objective.dll",
+          "  GameCore -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/GameCore/bin/Release/net8.0/GameCore.dll",
+          "  GameCore.BotChecks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.BotChecks/bin/Release/net8.0/GameCore.BotChecks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.75"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.111,
+        "log": [
+          "PASS Grid Yard seed 22: 10 collected, 9 fired, 8 eliminated, T at tick 326",
+          "PASS complete 1+9 input replay and restart: F443570FC40B884295458914EE99634AD07A180EB49F1BF926C75D2B0E7D0046",
+          "PASS occluded pickup reached along verified waypoints",
+          "PASS stalled actor recovers, replans and reaches item",
+          "PASS precise waypoint arrival permits interaction inside a narrow volume"
+        ]
+      },
+      "assemblySha256": "c29aaa69dfb40ad2f15e20382460feab23082e669173ba12c071ec2e599e61f1"
+    },
+    {
+      "project": "tests/GameCore.Checks/GameCore.Checks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.823,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.Checks/GameCore.Checks.csproj (in 37 ms).",
+          "  5 of 6 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  Navigation -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/bin/Release/net8.0/Navigation.dll",
+          "  Objective -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/bin/Release/net8.0/Objective.dll",
+          "  GameCore -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/GameCore/bin/Release/net8.0/GameCore.dll",
+          "  GameCore.Checks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.Checks/bin/Release/net8.0/GameCore.Checks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.71"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.095,
+        "log": [
+          "PASS 60 ticks per second under uneven host intervals",
+          "PASS bounded catch-up, dropped ticks and focus reset",
+          "PASS immutable actor snapshots and finite angular input",
+          "PASS persisted input replay and authoritative state digest",
+          "PASS replay rejects wrong map, rules and local actor",
+          "PASS replay rejects changed, reordered, truncated and foreign-version data"
+        ]
+      },
+      "assemblySha256": "3893d4e157dd57f840a895aaf6fb85cb23dd6a0d9158f997d645751e2dd88b9a"
+    },
+    {
+      "project": "tests/GameCore.DemolitionChecks/GameCore.DemolitionChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.659,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.DemolitionChecks/GameCore.DemolitionChecks.csproj (in 34 ms).",
+          "  5 of 6 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  Navigation -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/bin/Release/net8.0/Navigation.dll",
+          "  Objective -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/bin/Release/net8.0/Objective.dll",
+          "  GameCore -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/GameCore/bin/Release/net8.0/GameCore.dll",
+          "  GameCore.DemolitionChecks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.DemolitionChecks/bin/Release/net8.0/GameCore.DemolitionChecks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.54"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.092,
+        "log": [
+          "PASS player Use, interruption, site A, armed timer, explosion and new loadout",
+          "PASS bot walked to B, planted at tick 84, CT travelled 156 units and defused at tick 142; replay 33F002453ADF7759BB8DECC04C8E5B9B1C6C9F1F76059B601A0802DC1002F3FC",
+          "PASS shot removes carrier, visible dropped C4 is collected by a moving teammate",
+          "PASS recovering bot crosses the seam despite its lower point marker",
+          "PASS solid wall excludes a CT inside use radius",
+          "PASS last T eliminated after plant; CT continues using and defuses past ordinary deadline",
+          "PASS same-tick lethal hit interrupts final plant step",
+          "PASS round carrier rotates across T players in stable roster order"
+        ]
+      },
+      "assemblySha256": "b40c8a7ee2f0bdb8fefb02e55b0f55fbb4346adce014311e19d7c1dee5ed1ab8"
+    },
+    {
+      "project": "tests/GameCore.TrainingContinuity/GameCore.TrainingContinuity.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.628,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.TrainingContinuity/GameCore.TrainingContinuity.csproj (in 38 ms).",
+          "  5 of 6 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  Navigation -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/bin/Release/net8.0/Navigation.dll",
+          "  Objective -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/bin/Release/net8.0/Objective.dll",
+          "  GameCore -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/GameCore/bin/Release/net8.0/GameCore.dll",
+          "  GameCore.TrainingContinuity -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/GameCore.TrainingContinuity/bin/Release/net8.0/GameCore.TrainingContinuity.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.51"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.612,
+        "log": [
+          "PASS idle: 100 rounds in 56599 ticks; first local death 125, first restart 565, longest unchanged dead pose 440 ticks",
+          "PASS forty-forward-hold-fire: 100 rounds in 47781 ticks; first local death 383, first restart 533, longest unchanged dead pose 150 ticks",
+          "PASS walk-turn-shoot: 100 rounds in 46323 ticks; first local death 166, first restart 424, longest unchanged dead pose 471 ticks",
+          "PASS forward-then-look: 100 rounds in 46518 ticks; first local death 103, first restart 548, longest unchanged dead pose 445 ticks"
+        ]
+      },
+      "assemblySha256": "3c6c3981b076f88b9bb87d516019bb0a3556ffe12707223155e8b283d9ea3ff2"
+    },
+    {
+      "project": "tests/HostSessionView/HostSessionView.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.831,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/HostSessionView/HostSessionView.csproj (in 38 ms).",
+          "  5 of 6 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  Navigation -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/bin/Release/net8.0/Navigation.dll",
+          "  Objective -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/bin/Release/net8.0/Objective.dll",
+          "  GameCore -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/GameCore/bin/Release/net8.0/GameCore.dll",
+          "  HostSessionView -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/HostSessionView/bin/Release/net8.0/HostSessionView.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.71"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.097,
+        "log": [
+          "PASS default Grid Yard: death tick 125, countdown 415, player control 565."
+        ]
+      },
+      "assemblySha256": "0b05678caf59e94dc5471ff54829808c838addb3d822270d9e261261d4b5d278"
+    },
+    {
+      "project": "tests/MapCompilerChecks/MapCompilerChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 2.308,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/MapCompiler/MapCompiler.csproj (in 39 ms).",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/MapCompilerChecks/MapCompilerChecks.csproj (in 39 ms).",
+          "  2 of 4 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  MapCompiler -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/MapCompiler/bin/Release/net8.0/MapCompiler.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  MapCompilerChecks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/MapCompilerChecks/bin/Release/net8.0/MapCompilerChecks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:02.19"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.076,
+        "log": [
+          "PASS raw bytes and SHA-256",
+          "PASS 3 quads, perimeter only and 6 depth triangles",
+          "PASS consistent depth winding with negative surfedges",
+          "PASS coplanar seam eliminated across duplicated vertices",
+          "PASS brush trigger and spawn are distinct",
+          "PASS translated trigger checks its actual hull",
+          "PASS collision provenance binds BSP and backend version",
+          "PASS trigger does not block sight",
+          "PASS trigger does not obstruct walking",
+          "PASS pre-expanded standing hull stops at Z=36 plus skin",
+          "PASS pre-expanded crouch hull stops at Z=18 plus skin",
+          "PASS point hull hits geometry at Z=0",
+          "PASS 3D overhead collision and entering normal",
+          "PASS move into touching floor",
+          "PASS escape solid interval",
+          "PASS fully solid sweep",
+          "PASS candidate navigation separates overlapping floors",
+          "PASS walkable interiors sampled on both stacked layers before verification",
+          "PASS translated static brush occludes and collides",
+          "PASS different brush collision digest",
+          "PASS front-solid contact exactly at endpoint",
+          "PASS illusionary brush rendered with no collision or phantom waypoint",
+          "PASS round-ending site crate is solid during live play",
+          "PASS breakable without matching site target deferred",
+          "PASS midround target excludes static crate",
+          "wall contact=<5.968751, 32, 36> solid=False",
+          "PASS real controller slides and backs away after BSP front-solid wall contact",
+          "PASS unsupported movable brush reported",
+          "PASS different variant fingerprint refused",
+          "PASS short header refused",
+          "PASS BSP variant refused",
+          "PASS invalid lump extent refused",
+          "PASS invalid signed edge refused",
+          "PASS cyclic point tree refused",
+          "PASS read-only path import with pinned provenance",
+          "PASS 34 checks; synthetic fixture 1760 bytes SHA-256 b22b9d7998cbbe79181ca0db95c6e566ea780f0b77de3fc501515d298e4392b8"
+        ]
+      },
+      "assemblySha256": "46d80d47b3fe7b34214a40a57b5603f8cc5ae4a336b15ecb9ef2c859f67e5d52"
+    },
+    {
+      "project": "tests/MovementChecks/MovementChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.362,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/MovementChecks/MovementChecks.csproj (in 31 ms).",
+          "  2 of 3 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  MovementChecks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/MovementChecks/bin/Release/net8.0/MovementChecks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.25"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.043,
+        "log": [
+          "PASS body sweep and tangential sliding",
+          "PASS thin wall blocks fast actor",
+          "PASS ray and body use separate extents",
+          "PASS step 17",
+          "PASS step 18",
+          "PASS step 19",
+          "PASS low ceiling blocks stand",
+          "PASS upper stacked level",
+          "PASS jump and land",
+          "PASS walkable slope",
+          "PASS steep slope blocks ascent"
+        ]
+      },
+      "assemblySha256": "4211fda99910f6d8cd92f2970652d62d4f7d3cce875aac191be7ee75920e610f"
+    },
+    {
+      "project": "tests/NavigationChecks/NavigationChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.542,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/NavigationChecks/NavigationChecks.csproj (in 37 ms).",
+          "  3 of 4 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Movement -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Movement/bin/Release/net8.0/Movement.dll",
+          "  Navigation -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Navigation/bin/Release/net8.0/Navigation.dll",
+          "  NavigationChecks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/NavigationChecks/bin/Release/net8.0/NavigationChecks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.41"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.042,
+        "log": [
+          "PASS candidate flags recomputed through standing and crouching controllers",
+          "PASS verified directed A* route incl. tunnel",
+          "PASS same XY upper level unreachable",
+          "PASS reverse link requires separate traversal",
+          "PASS unknown node",
+          "PASS gap rejected without support",
+          "PASS endpoint inside wall rejected despite arrival tolerance"
+        ]
+      },
+      "assemblySha256": "16b893a7e9b4d0c9f079800cf6ebd54d727e2fc0ac1b1123f0cd90e0d85d9fa2"
+    },
+    {
+      "project": "tests/ObjectiveChecks/ObjectiveChecks.csproj",
+      "build": {
+        "exitCode": 0,
+        "seconds": 1.358,
+        "log": [
+          "  Determining projects to restore...",
+          "CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.",
+          "  Restored /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/ObjectiveChecks/ObjectiveChecks.csproj (in 31 ms).",
+          "  2 of 3 projects are up-to-date for restore.",
+          "  Contracts -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Contracts/bin/Release/net8.0/Contracts.dll",
+          "  Objective -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/src/Objective/bin/Release/net8.0/Objective.dll",
+          "  ObjectiveChecks -> /private/tmp/rhcs-1201-bsite-release/rhino-line-cs/tests/ObjectiveChecks/bin/Release/net8.0/ObjectiveChecks.dll",
+          "",
+          "Build succeeded.",
+          "    0 Warning(s)",
+          "    0 Error(s)",
+          "",
+          "Time Elapsed 00:00:01.26"
+        ]
+      },
+      "run": {
+        "exitCode": 0,
+        "seconds": 0.038,
+        "log": [
+          "PASS death precedes plant completion and nearby T picks up",
+          "PASS death drops at last position",
+          "PASS pickup on later tick",
+          "PASS release interrupts plant",
+          "PASS switching site restarts progress",
+          "PASS plant completes on ordinary round deadline",
+          "PASS planted and T eliminated past timeout",
+          "PASS defuse wins same tick as fuse",
+          "PASS release interrupts defuse",
+          "PASS fuse expires",
+          "PASS death precedes kit completion",
+          "PASS stacked floor outside site; ordinary timeout",
+          "PASS kit completes sooner",
+          "PASS fresh round drops old fuse, progress and dead roster",
+          "PASS last T before plant"
+        ]
+      },
+      "assemblySha256": "1206c5c3e23d0ca7713f48e7475ca14c0974a98c8ffe9d586062dd5a99570eae"
+    }
+  ],
+  "hostVerifierUnitTests": {
+    "exitCode": 0,
+    "seconds": 0.044,
+    "log": [
+      "....",
+      "----------------------------------------------------------------------",
+      "Ran 4 tests in 0.000s",
+      "",
+      "OK"
+    ]
+  },
+  "passed": true
+}

@@ -11,6 +11,14 @@
 
 随包源码在独立工作区通过 10 个 C# 测试项目和 4 个 Python 证据测试。父仓 `make test` 用时 266.70 秒，50 项中仍有 1 项要求已删除的旧动作原型归档，另有 1 项跳过。使用临时旧版的 Rhino 已由用户保存退出。修复轮前五次真实宿主测试占用共 240.648 秒，包括一次启动退出和一次截图读取异常。上轮使用的远程模型渠道本轮在目录中显示禁用，新增远程推理请求为 0，主模型及本地 agent 计费用量未知。[无界面检查](evidence/viewport-0.1.1/headless.json)
 
+### Dust2 掉包修正候选 0.1.2
+
+在上述双图实测中，B 点的物体用射线落地后，.NET 10 得到的角色中心高度比地面边界低了约 0.000004 个地图单位，Bot 的站立碰撞体随即判为嵌入地板。源码 `6dd0b83` 改用角色移动所用的站立 hull 寻找支撑面。同一地图、初始状态和时限下，两个运行时现在都在第 30 tick 完成掉包回收。[旧版 .NET 10 复现](evidence/dust2-drop-0.1.2/before10.json) · [修正后 .NET 10](evidence/dust2-drop-0.1.2/fixed10.json) · [修正后 .NET 8](evidence/dust2-drop-0.1.2/fixed8.json)
+
+[0.1.2 Mac 候选包](releases/line-cs-0.1.2-preview.g6dd0b8341338-rh8_32-mac.yak) 已独立重建。用 Rhino 随附的 .NET 10.0.8 加载候选包内八个游戏程序集，13 项 Dust2 场景全部通过。此处为无界面测试。已验证正常 Rhino 命令发现、实机视口与键鼠的是上面的已安装版本 0.1.1。[包指纹](evidence/dust2-drop-0.1.2/byte-comparison.json) · [运行时与场景收据](evidence/dust2-drop-0.1.2/packaged-rhino-dotnet10-scenarios.json)
+
+专用测试进程中有三次在失败收据之后产生了 macOS 退出崩溃报告。旧 runner 的失败清理可能在 Rhino 正常退出期间发送终止信号，因此这些报告无法判定为游戏运行中崩溃。正常安装的 14 项命令验收与这些测试使用不同的进程。
+
 ## 2026-11-30 首个双图预览
 
 [macOS arm64 安装包](releases/line-cs-0.1.0-preview.g730aaf13ff78-rh8_32-mac.yak) · [包及逐文件指纹](releases/line-cs-0.1.0-preview.g730aaf13ff78-rh8_32-mac.yak.json) · [安装、地图与操作](docs/build-and-play.md)

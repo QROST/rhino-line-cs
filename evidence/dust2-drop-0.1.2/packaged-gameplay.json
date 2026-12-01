@@ -1,0 +1,676 @@
+{
+  "scope": "headless execution of managed game DLLs extracted from this Yak",
+  "utc": "2026-12-01T17:07:42.949682+00:00",
+  "code": "6dd0b8341338701dcd1681659525d1aec24e7649",
+  "os": "macOS-27.3-arm64-arm-64bit",
+  "sdk": "8.0.129",
+  "packageSha256": "e3b38b496a9758fd1727a2e50b56a49f3aabf683f0ff2bc2f7c9afe6b8e63cdc",
+  "runtimeSha256": {
+    "Contracts.deps.json": "0634fae267d9982d0256fcdfc68468b9d78ad81868983eb128f102ac30697f0c",
+    "Contracts.dll": "dfc751c3e650f1b7223f5534fd993f5dd5e027752e04054e82913388bbe443da",
+    "GameCore.deps.json": "a50f6e6f7cc120e214ff9a0c9a812bc217a533ccb6f448cedcdab2dcb757608b",
+    "GameCore.dll": "4f4a51ec380e7103fcdd25ce3ab1a6c88b525130ce496dd6d009462adb25511e",
+    "LineCs.RhinoHost.deps.json": "06654bd89bb8e2a64935f9f3e5db066b5c8aef76c57587b10a9f07691dc0fb67",
+    "LineCs.RhinoHost.rhp": "f94379d229fad36e146ab584b9183dc989b67b818d07e92ba1e1c7f5b0701bba",
+    "MapCompiler.deps.json": "fb879af904e76194621286643b746a01db422e3cd8ddd52ef762cb2f4733ab2b",
+    "MapCompiler.dll": "966774b87e7755e018c7ef72848f861a68ffdd735e40a50c79ce22ff5d81dfe3",
+    "MapPlay.deps.json": "08b43b58a77f17561737f02d306e31a0bfcedce51031861b807b68f8c780182c",
+    "MapPlay.dll": "48c49f883dff1f859e1e53b9ccae24e0b39cc402601996526deec3e5e20aeeda",
+    "MapScenarios.deps.json": "820703e3b7e4382004b27b52168503723b24fb04296b999023ee53e3f40a66ab",
+    "MapScenarios.dll": "1b8a7ee6a2164cdf34d50e9d005eb678783c5ff87f384a5712b94288cefcfe74",
+    "Movement.deps.json": "1b4e6cb0b5e8bffb73b5a5e5fece63c200d4eba73e93f9812a29212ed984476c",
+    "Movement.dll": "7a91d579e66ca5009963f9e0effe901688c90bdda6d4aea4f0af7e914f5d6053",
+    "Navigation.deps.json": "d55c3f86362c6fef527aa734c97614af298b1247bbf982ff6336a47e38c6680b",
+    "Navigation.dll": "54d9a458e27fe0de3b3cc3ef3028b36189623eb48a131fb7a58167a2b2b94187",
+    "Objective.deps.json": "201399b43b9ac108af0f1e759e172f659de75e047a419cf02aa8268976f6de2f",
+    "Objective.dll": "1d2416682acebd84c5ac92a53c7e128227d71a3b9a9be8bce2f0a089a78e986c",
+    "liblinecsinput.dylib": "bdbe184a47bb594cee8e9f061ac2e4adfde17682a5ccb7998c7d75581738a2e8"
+  },
+  "iceworld": {
+    "seconds": 0.291,
+    "data": {
+      "category": "headless-real-map",
+      "seed": 22,
+      "Identity": {
+        "Name": "fy_iceworld",
+        "Source": "Half-Life.fr / 17Buddies; CSBoost byte-matched",
+        "Version": "classic 12+12, 2001-11-25 archive member",
+        "Bytes": 124792,
+        "Sha256": "d36fe2c8cb774a08c0ab25af403204162596d5729a74d22dd68946d382a69481"
+      },
+      "compileMs": 225,
+      "runMs": 20,
+      "actors": 10,
+      "items": 24,
+      "nodes": 439,
+      "verifiedLinks": 4286,
+      "counts": {
+        "bot-route": 2,
+        "damaged": 19,
+        "eliminated": 8,
+        "pickup": 9,
+        "round-end": 1,
+        "round-start": 1,
+        "shot": 27
+      },
+      "winner": "CT",
+      "objectiveResult": null,
+      "roundEnd": 802,
+      "tick": 952,
+      "round": 2
+    }
+  },
+  "dust2": {
+    "seconds": 1.159,
+    "data": {
+      "category": "headless-real-map",
+      "seed": 22,
+      "Identity": {
+        "Name": "de_dust2",
+        "Source": "GameSphere CS 1.6 FastDL",
+        "Version": "CS 1.6 community distribution",
+        "Bytes": 2057288,
+        "Sha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286"
+      },
+      "compileMs": 983,
+      "runMs": 129,
+      "actors": 10,
+      "items": 0,
+      "nodes": 1982,
+      "verifiedLinks": 20419,
+      "counts": {
+        "bot-recover": 3,
+        "bot-route": 15,
+        "c4-defused": 1,
+        "c4-planted": 1,
+        "damaged": 6,
+        "eliminated": 2,
+        "round-end": 1,
+        "round-start": 1,
+        "shot": 38
+      },
+      "winner": "CT",
+      "objectiveResult": "Defused",
+      "roundEnd": 3616,
+      "tick": 3766,
+      "round": 2
+    }
+  },
+  "dust2Scenarios": {
+    "seconds": 2.02,
+    "data": {
+      "ScenarioSuite": {
+        "MapSha256": "15945389528d113562ede0a2c80647ebfa799079ed1c05a25379bcf84e4e9286",
+        "CollisionSha256": "7d2b50b2ce5f5e7e5eaf21476790355dfaf81b67a86cf21ee417aefc321bfd21",
+        "Scope": "Selected GoldSrc BSP; declared near-site rosters and accelerated timers; normal input/movement/damage/round pipeline",
+        "Cases": [
+          {
+            "Name": "A-release-plant-explode-reset",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 0,
+            "Ticks": 12,
+            "Result": "Exploded",
+            "ReplaySha256": "1C3C724A066FD1C6A61486DCC37FD1934BF2AB16210B44E313641B84E6117373",
+            "StartRoster": [
+              {
+                "Team": 0,
+                "Center": {
+                  "X": 1120,
+                  "Y": 2480.0002,
+                  "Z": 132.03125
+                },
+                "Yaw": -5.086263e-06
+              },
+              {
+                "Team": 1,
+                "Center": {
+                  "X": -1562.6666,
+                  "Y": 2714.6667,
+                  "Z": 36.03125
+                },
+                "Yaw": -0.087253
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 6,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 49.1516
+          },
+          {
+            "Name": "A-last-T-defuse-fuse-tie",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 0,
+            "Ticks": 8,
+            "Result": "Defused",
+            "ReplaySha256": "6713DC32BF5E396C77B584CEAC166F4AA5CAC039B5889033E5015FE820710AAC",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": 1168,
+                  "Y": 2480,
+                  "Z": 132.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": 1120,
+                  "Y": 2480.0002,
+                  "Z": 132.03125
+                },
+                "Yaw": -5.086263e-06
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 4,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 41.2244
+          },
+          {
+            "Name": "A-defuse-release-restart",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 0,
+            "Ticks": 11,
+            "Result": "Defused",
+            "ReplaySha256": "C588EF054FE69731B30AB1CE6BD37DF15C193AFB4B287D5CFDEB9E4EEF3BBE92",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": 1168,
+                  "Y": 2480,
+                  "Z": 132.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": 1120,
+                  "Y": 2480.0002,
+                  "Z": 132.03125
+                },
+                "Yaw": -5.086263e-06
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 30,
+              "PlantTicks": 3,
+              "FuseTicks": 14,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 40.1716
+          },
+          {
+            "Name": "A-death-on-final-plant-tick",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 0,
+            "Ticks": 3,
+            "Result": "CTElimination",
+            "ReplaySha256": "1A24A188472637AB286D064D36ED2696254F9B5C6009A393B95CFEC25FB20BD2",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": 1168,
+                  "Y": 2480,
+                  "Z": 132.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": 1120,
+                  "Y": 2480.0002,
+                  "Z": 132.03125
+                },
+                "Yaw": -5.086263e-06
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 30,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 39.2684
+          },
+          {
+            "Name": "A-death-drop-physical-recovery",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 0,
+            "Ticks": 29,
+            "Result": null,
+            "ReplaySha256": "FB9CD32B9DBC32D7C15E57F7EF9F76759DE85349B1239226C82BD9A34A68493E",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": 1168,
+                  "Y": 2480,
+                  "Z": 132.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": 1120,
+                  "Y": 2480.0002,
+                  "Z": 132.03125
+                },
+                "Yaw": -5.086263e-06
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": 1161.3298,
+                  "Y": 2579.7793,
+                  "Z": 132.03125
+                },
+                "Yaw": -1.9634954
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 150,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 39.1954
+          },
+          {
+            "Name": "A-CT-eliminated",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 0,
+            "Ticks": 1,
+            "Result": "TElimination",
+            "ReplaySha256": "8BCEDA87B61E192CCF319A4C03E7772898462E3EAAE26F5435036D8BDB987F26",
+            "StartRoster": [
+              {
+                "Team": 0,
+                "Center": {
+                  "X": 1120,
+                  "Y": 2480.0002,
+                  "Z": 132.03125
+                },
+                "Yaw": -5.086263e-06
+              },
+              {
+                "Team": 1,
+                "Center": {
+                  "X": 1168,
+                  "Y": 2480,
+                  "Z": 132.03125
+                },
+                "Yaw": 3.1415875
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 30,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 37.9492
+          },
+          {
+            "Name": "B-release-plant-explode-reset",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 1,
+            "Ticks": 12,
+            "Result": "Exploded",
+            "ReplaySha256": "59CF5DEAAC17A315FF1A92AC4C1A1E09F2A8969127EB68A9C3D99492FC8A6704",
+            "StartRoster": [
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -1562.6666,
+                  "Y": 2714.6667,
+                  "Z": 36.03125
+                },
+                "Yaw": -5.08625e-06
+              },
+              {
+                "Team": 1,
+                "Center": {
+                  "X": 1120,
+                  "Y": 2480.0002,
+                  "Z": 132.03125
+                },
+                "Yaw": 3.0543396
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 6,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 52.7321
+          },
+          {
+            "Name": "B-last-T-defuse-fuse-tie",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 1,
+            "Ticks": 8,
+            "Result": "Defused",
+            "ReplaySha256": "1542366617D7CFCB2735DF6F00156C63EDCDF397F2E6D8295A2BAADF9A2B38EC",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": -1514.6665,
+                  "Y": 2714.6665,
+                  "Z": 36.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -1562.6666,
+                  "Y": 2714.6667,
+                  "Z": 36.03125
+                },
+                "Yaw": -5.08625e-06
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 4,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 39.2799
+          },
+          {
+            "Name": "B-defuse-release-restart",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 1,
+            "Ticks": 11,
+            "Result": "Defused",
+            "ReplaySha256": "E9F6CB6E48B93E530E8010FEF135190BBBE151395DBCC2D06482F94AB24A4A85",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": -1514.6665,
+                  "Y": 2714.6665,
+                  "Z": 36.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -1562.6666,
+                  "Y": 2714.6667,
+                  "Z": 36.03125
+                },
+                "Yaw": -5.08625e-06
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 30,
+              "PlantTicks": 3,
+              "FuseTicks": 14,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 43.5766
+          },
+          {
+            "Name": "B-death-on-final-plant-tick",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 1,
+            "Ticks": 3,
+            "Result": "CTElimination",
+            "ReplaySha256": "73224836C616872F1D811B4441F197BDC43B2F181449B1E4F18EC64BBD3EFA63",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": -1514.6665,
+                  "Y": 2714.6665,
+                  "Z": 36.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -1562.6666,
+                  "Y": 2714.6667,
+                  "Z": 36.03125
+                },
+                "Yaw": -5.08625e-06
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 30,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 41.8178
+          },
+          {
+            "Name": "B-death-drop-physical-recovery",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 1,
+            "Ticks": 30,
+            "Result": null,
+            "ReplaySha256": "D4BE5C744056895022F549B26B23EE935B86F3B56A53684AA28568D3B8654A90",
+            "StartRoster": [
+              {
+                "Team": 1,
+                "Center": {
+                  "X": -1514.6665,
+                  "Y": 2714.6665,
+                  "Z": 36.03125
+                },
+                "Yaw": 3.1415875
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -1562.6666,
+                  "Y": 2714.6667,
+                  "Z": 36.03125
+                },
+                "Yaw": -5.08625e-06
+              },
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -1454.6665,
+                  "Y": 2714.6665,
+                  "Z": 36.03125
+                },
+                "Yaw": 3.1415904
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 150,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 42.2405
+          },
+          {
+            "Name": "B-CT-eliminated",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 1,
+            "Ticks": 1,
+            "Result": "TElimination",
+            "ReplaySha256": "BD31D2F5C8F8C2C5727E873EEA1EE344263E7A16A8041CE5432D13E0E4E100B1",
+            "StartRoster": [
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -1562.6666,
+                  "Y": 2714.6667,
+                  "Z": 36.03125
+                },
+                "Yaw": -5.08625e-06
+              },
+              {
+                "Team": 1,
+                "Center": {
+                  "X": -1514.6665,
+                  "Y": 2714.6665,
+                  "Z": 36.03125
+                },
+                "Yaw": 3.1415875
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 30,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 41.0891
+          },
+          {
+            "Name": "authored-spawn-outside-both-sites",
+            "Passed": true,
+            "Failure": null,
+            "Seed": 0,
+            "Ticks": 5,
+            "Result": "TimeExpired",
+            "ReplaySha256": "AFC0BF567930EE77B952D2E1BD96D779C02221BDF4567D3E2032F48DE03B5EE0",
+            "StartRoster": [
+              {
+                "Team": 0,
+                "Center": {
+                  "X": -832,
+                  "Y": -704.00006,
+                  "Z": 164.03127
+                },
+                "Yaw": 2.7750735
+              },
+              {
+                "Team": 1,
+                "Center": {
+                  "X": 447.99997,
+                  "Y": 2464,
+                  "Z": -91.96874
+                },
+                "Yaw": 4.4505897
+              }
+            ],
+            "Timers": {
+              "RoundTicks": 5,
+              "PlantTicks": 3,
+              "FuseTicks": 5,
+              "DefuseTicks": 5,
+              "KitTicks": 3,
+              "PickupRange": 24,
+              "UseRange": 72
+            },
+            "Milliseconds": 34.3126
+          }
+        ],
+        "Passed": true
+      },
+      "OrdinaryMatches": [
+        {
+          "Seed": 1,
+          "Ticks": 3836,
+          "InitialCarrier": 1,
+          "PlantTick": 1736,
+          "Site": "B",
+          "Outcome": "T",
+          "Result": "Exploded",
+          "CarrierDistanceMoved": 4854.9707,
+          "ReachedIntermission": true,
+          "Milliseconds": 175.0487
+        },
+        {
+          "Seed": 2,
+          "Ticks": 3616,
+          "InitialCarrier": 1,
+          "PlantTick": 1875,
+          "Site": "A",
+          "Outcome": "CT",
+          "Result": "Defused",
+          "CarrierDistanceMoved": 5240.1045,
+          "ReachedIntermission": true,
+          "Milliseconds": 125.5474
+        },
+        {
+          "Seed": 22,
+          "Ticks": 3616,
+          "InitialCarrier": 1,
+          "PlantTick": 1875,
+          "Site": "A",
+          "Outcome": "CT",
+          "Result": "Defused",
+          "CarrierDistanceMoved": 5240.1045,
+          "ReachedIntermission": true,
+          "Milliseconds": 129.2977
+        }
+      ]
+    }
+  },
+  "passed": true
+}
