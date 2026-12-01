@@ -217,5 +217,15 @@
       }
     ]
   },
-  "scope": "In-memory audio and game checks. No Rhino viewport or hardware audio output used."
+  "scope": "In-memory audio and game checks. No Rhino viewport or hardware audio output used.",
+  "parentRepository": {
+    "command": "make test",
+    "run": 50,
+    "elapsedSeconds": 235.598,
+    "failures": 1,
+    "skipped": 1,
+    "nonPluginFailure": "The parent archived-contract test still requires archive/action-mvp-2026-07-16/34-engine-neutral-mvp-contract.md, removed in 5f45d95.",
+    "loopbackRerun": "passed with local loopback access",
+    "freshCheckoutSetup": "Created empty ignored private-assets/hi3d for its directory-presence assertion."
+  }
 }
