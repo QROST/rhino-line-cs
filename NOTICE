@@ -1,0 +1,37 @@
+Rhino Line CS
+Copyright 2026 CuriousArc / qrost
+
+An independent, offline wireframe arena game that runs inside the Rhino 8
+model viewport. Not an official McNeel or Valve product. Not affiliated with
+or endorsed by Robert McNeel & Associates or Valve Corporation.
+
+Build-time dependency. It is referenced through NuGet while compiling. It is
+neither stored in this repository nor included in any package from it:
+  RhinoCommon SDK 8.32, MIT License.
+  Copyright (c) 1993-2026 Robert McNeel & Associates. All Rights Reserved.
+  https://developer.rhino3d.com/license
+At run time the plug-in uses the RhinoCommon that ships with Rhino.
+
+Reference material. No source code from these projects is included:
+  Valve's public Half-Life SDK repository was used as the definition of the
+  GoldSrc BSP v30 file format, player hull dimensions and related constants
+  (utils/common/bspfile.h, dlls/util.h).
+  ReGameDLL_CS was used as a behavioural reference for classic game rules.
+The game, movement, map-reading and rendering code here is independently
+implemented. Numeric constants such as player hull dimensions, gravity and
+jump impulse follow the public GoldSrc values. Gunshot and footstep sounds are
+synthesised by code in this repository; no recorded or extracted audio is
+included.
+
+Third-party map files. No BSP or WAD file is part of this repository or its
+packages. The game imports map files that the user supplies:
+  fy_iceworld is a community map; the readme bundled with its download
+  credits "RD".
+  de_dust2 is Valve Corporation content.
+
+Trademarks. Rhino and Rhinoceros are registered trademarks of Robert McNeel
+& Associates. Counter-Strike, Half-Life, GoldSrc and Valve are trademarks of
+Valve Corporation. macOS is a trademark of Apple Inc. All other product names
+are used only to identify compatibility.
+
+Licensed under the Apache License, Version 2.0.
