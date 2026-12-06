@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a reproducible problem
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach map files, credentials or private documents. Use SECURITY.md for sensitive reports."
+  - type: input
+    id: versions
+    attributes:
+      label: Rhino, plug-in and operating-system versions
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: How the plug-in was loaded
+      options:
+        - Installed Yak package
+        - Unpacked package or local build
+    validations:
+      required: true
+  - type: input
+    id: map
+    attributes:
+      label: Map name and SHA-256, or Grid Yard for LineCsPlay
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the Rhino command and the inputs you used.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostics
+      description: LineCsHostProbe output, a sanitized receipt or a screenshot.
