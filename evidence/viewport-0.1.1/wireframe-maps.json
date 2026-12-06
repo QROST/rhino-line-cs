@@ -800,7 +800,7 @@
     },
     "mvid": "0a64e565-1a24-4054-8c7b-37deef219c88",
     "artifactSha256": "a28410e2a51553a9a657333ee0f5f1a58bc8de77cc805dfb744aae3daacaafa6",
-    "resolvedAssembly": "/Users/addincui/Github/GameUnreferenced/rhino-line-cs/.local/packages/line-cs-0.1.1-preview.g5f0b4d55cb80-rh8_32-mac/LineCs.RhinoHost.rhp",
+    "resolvedAssembly": "$CHECKOUT/.local/packages/line-cs-0.1.1-preview.g5f0b4d55cb80-rh8_32-mac/LineCs.RhinoHost.rhp",
     "pid": 38739,
     "rhino": "8.37.26307.15002",
     "dotnet": ".NET 10.0.8",

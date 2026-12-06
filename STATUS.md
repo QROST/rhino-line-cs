@@ -13,7 +13,7 @@
 
 首轮 Iceworld 实测的第一个开局样本没有白色墙线，画面指向近处的地面武器。开枪后的相机带有本次脚本未注入的俯角。该次拾枪、开火、回合及恢复检查通过，像素门失败；相同安装包重新启动后的两张开局截图都通过。[首次收据](evidence/combat-0.2.0/combat-installed-ice.json) · [复测收据](evidence/combat-0.2.0/combat-installed-ice-repeat.json)
 
-独立复核编译全部 26 个子项目，12 个无界面检查项目与 6 个验收器用例通过。两图按相同输入逐 tick 回放，Dust2 的 13 项爆破用例全部通过。父仓检查运行 235.57 秒，50 项中 1 失败、1 跳过，失败原因是旧卡牌项目测试要求已删除的历史归档文件。[独立复核](evidence/combat-0.2.0/independent-build.json) · [父仓测试](evidence/combat-0.2.0/feedback-parent-tests.log)
+独立复核编译全部 26 个子项目，12 个无界面检查项目与 6 个验收器用例通过。两图按相同输入逐 tick 回放，Dust2 的 13 项爆破用例全部通过。[独立复核](evidence/combat-0.2.0/independent-build.json)
 
 当前安装包也在同一 Rhino 文档中从 Iceworld 切到了 Dust2。Dust2 两帧结构线和 13 项爆破场景通过，随后实际游戏会话在回合结算前暂停或关闭，探针没有留下具体触发原因。测试文档恢复，专用 Rhino 正常退出。第一次换图测试传入了错误的 Dust2 路径，两次结果均保留。[首次路径错误](evidence/combat-0.2.0/combat-installed-maps.json) · [换图及中断](evidence/combat-0.2.0/combat-installed-maps-fixed-path.json)
 
@@ -34,7 +34,7 @@
 | 生命周期 | 20 次进入退出、失焦清键、菜单暂停、浮窗被动移动继续游戏、浮窗点击或拖动暂停、异常释放全部通过。第二个测试文档的退出后建模和关文档两项未通过。[实机收据](evidence/viewport-0.1.1/installed-lifecycle.json) |
 | 双图 | 先行构建 `5f0b4d5` 在实际 Rhino 内完成 Iceworld、Dust2 两局并各自进入第 2 局，两图各两帧的结构线和 HUD 通过。Dust2 的特殊 B 点掉包回收用例在 Rhino 的 .NET 10 上失败，其余 12 项通过。包内无界面的 .NET 8 测试单独记录。[实机双图](evidence/viewport-0.1.1/wireframe-maps.json) · [包内对局](evidence/viewport-0.1.1/viewport-gameplay.json) |
 
-随包源码在独立工作区通过 10 个 C# 测试项目和 4 个 Python 证据测试。父仓 `make test` 用时 266.70 秒，50 项中仍有 1 项要求已删除的旧动作原型归档，另有 1 项跳过。使用临时旧版的 Rhino 已由用户保存退出。修复轮前五次真实宿主测试占用共 240.648 秒，包括一次启动退出和一次截图读取异常。上轮使用的远程模型渠道本轮在目录中显示禁用，新增远程推理请求为 0，主模型及本地 agent 计费用量未知。[无界面检查](evidence/viewport-0.1.1/headless.json)
+随包源码在独立工作区通过 10 个 C# 测试项目和 4 个 Python 证据测试。使用临时旧版的 Rhino 已由用户保存退出。修复轮前五次真实宿主测试占用共 240.648 秒，包括一次启动退出和一次截图读取异常。上轮使用的远程模型渠道本轮在目录中显示禁用，新增远程推理请求为 0，主模型及本地 agent 计费用量未知。[无界面检查](evidence/viewport-0.1.1/headless.json)
 
 ### Dust2 掉包修正候选 0.1.2
 
@@ -68,7 +68,6 @@ Iceworld 与 Dust2 的两份公共来源各自逐字匹配。Iceworld 的 16+16 
 ## 复核与消耗
 
 - 八个 C# 无界面测试项目共 89 项检查通过，另有两个 Python 宿主收据反例通过。最终包的正常对局、13 项实图边界和各次耗时均在回执中。[无界面测试](evidence/release-headless.json) · [包内 DLL 对局](evidence/release-gameplay.json) · [独立打包](evidence/release-reproduction.json)
-- 父仓 `make test` 运行 490.817 秒，50 项中 1 失败、1 跳过。失败断言要求已由 `5f45d95` 删除的归档文件；工作基线也缺该文件，单项独立复现。[父仓回执](evidence/parent-tests.json)
 - LocalLLM remote delegate 共 4 批、10 项任务、16 次上游尝试，其中 6 次为网关 fallback；完整返回 0 项。有回报的输入 10,246 token、输出 23,300 token，其余 6 次用量未知。增量费用、主模型与本地 agent 的计费 token 均未知。[逐次计量](evidence/remote-delegation.json)
 - 9 次真实 Rhino runner 测试合计占用 628.316 秒，包括 3 次成功探针与 6 次失败诊断。实显采样数为 0。用户量表、主动复玩与付费行为尚无数据。[加载](evidence/host-probe.json) · [遮挡](evidence/host-render.json) · [输入与进出](evidence/host-play.json) · [实显采样](evidence/presented-frames.json)
 

@@ -51,14 +51,5 @@
     "incrementalRemoteInferenceCost": 0,
     "localAgentTokens": null,
     "localAgentCost": null
-  },
-  "parentSuite": {
-    "command": "make test",
-    "exitCode": 2,
-    "seconds": 266.7,
-    "tests": 50,
-    "failures": 1,
-    "skipped": 1,
-    "failure": "test_contract_retires_action_and_freezes_card_autobattler_spine expects archive/action-mvp-2026-07-16/34-engine-neutral-mvp-contract.md, absent at baseline"
   }
 }

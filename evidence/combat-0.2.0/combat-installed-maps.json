@@ -176,7 +176,7 @@
     },
     "mvid": "3b43d35c-a9eb-45bc-bf92-e80cd2e3d99f",
     "artifactSha256": "6827e2345e8c28e1785c3e1512edd8257586c01e922e02c33953f2acf0de84c6",
-    "resolvedAssembly": "/Users/addincui/Library/Application Support/McNeel/Rhinoceros/packages/8.0/line-cs/0.2.0-preview.g7865886aeec8/LineCs.RhinoHost.rhp",
+    "resolvedAssembly": "$HOME/Library/Application Support/McNeel/Rhinoceros/packages/8.0/line-cs/0.2.0-preview.g7865886aeec8/LineCs.RhinoHost.rhp",
     "pid": 6561,
     "rhino": "8.37.26307.15002",
     "dotnet": ".NET 10.0.8",

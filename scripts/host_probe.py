@@ -193,8 +193,9 @@ def run_host(output, timeout, scene, artifact_dir, alongside, paths, report):
         shutil.copyfile(RESOURCES / "en.lproj/Template Files/Small Objects - Millimeters.3dm", doc)
         original = digest(doc)
         env = dict(os.environ, LINE_CS_PROBE_DIR=str(request), LINE_CS_PROBE_PLUGIN=str(plugin), **paths)
-        # On this host the installed Aholo panel opens a first-run modal in all new
-        # documents. Give this process a disposable empty state via its supported override.
+        # A host may have an Aholo panel installed that opens a first-run modal in all
+        # new documents. Give this process a disposable empty state via its supported
+        # override; other hosts can ignore this variable.
         panel_state = base / "isolated-panel"
         panel_state.mkdir()
         (panel_state / "first-run.json").write_text('{"Dismissed":true}')

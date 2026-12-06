@@ -87,7 +87,7 @@
     },
     "mvid": "9b457958-ad3d-4b7c-9c97-0f049e843fc6",
     "artifactSha256": "186aa77699f979c1255c1fb74903ed54e1be94aea8efad03ae91e7443500e564",
-    "resolvedAssembly": "/private/tmp/linecs-1201-combat-view/rhino-line-cs/.local/host/7046a19efad9a4758f94aab0362096a23c1525c9-cd488fd75024bf115be6/LineCs.RhinoHost.rhp",
+    "resolvedAssembly": "$CHECKOUT/.local/host/7046a19efad9a4758f94aab0362096a23c1525c9-cd488fd75024bf115be6/LineCs.RhinoHost.rhp",
     "pid": 95162,
     "rhino": "8.37.26307.15002",
     "dotnet": ".NET 10.0.8",

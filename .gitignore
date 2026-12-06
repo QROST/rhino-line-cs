@@ -1,4 +1,11 @@
+.DS_Store
+.env
+.vs/
+.idea/
+.zcode/
 **/bin/
 **/obj/
+__pycache__/
+*.py[cod]
 .local/
 *.bsp
