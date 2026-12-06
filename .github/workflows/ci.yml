@@ -1,0 +1,27 @@
+name: build-and-check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  headless-checks:
+    # The Mac input and audio library is compiled with xcrun clang, so the plug-in only builds on macOS.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore the pinned RhinoCommon SDK (NuGet.Config lists no package source by design)
+        run: dotnet restore src/RhinoHost/RhinoHost.csproj --source https://api.nuget.org/v3/index.json
+      - name: Build and run the headless checks
+        run: python3 scripts/check.py
+      - name: Compile the Rhino plug-in
+        run: dotnet build src/RhinoHost/RhinoHost.csproj -c Release --no-restore --nologo
+      - name: Publication gate
+        run: python3 scripts/release_check.py

@@ -1,4 +1,14 @@
-# Rhino Line CS · 2026-12-01
+# Rhino Line CS · 2026-12-05
+
+## 2026-12-05 独立仓库
+
+子树从原开发仓拆成独立仓库，123 个历史提交原样保留。为公开发布只做整理，不改变构建、规则或任何测量值：
+
+- 收据中的本机绝对路径改写为 `$HOME` 与 `$CHECKOUT` 占位符，共 12 个文件、142 处，其余字节不变，JSON 仍可解析。
+- 删除只属于原开发仓的两份测试日志，以及两个收据里各一段同类摘要。它们不是本项目证据，也不属于任何验收门。
+- 新增 `LICENSE`、`NOTICE`、英文 `README.md`、`CONTRIBUTING.md`、`SECURITY.md`、CI 与发布前检查 `scripts/release_check.py`。
+
+拆分后的源码在全新目录运行 `python3 scripts/check.py`：12 个检查项目中 11 个通过，`MapPlay.IceworldChecks` 因未传入固定地图而按设计跳过；runner 单元测试 13 项通过。空的 NuGet 包目录下结果相同；随后从 nuget.org 还原 RhinoCommon 并编译插件成功，0 个警告，新构建的插件与 dylib 中没有本机路径。`python3 scripts/release_check.py` 通过。真实 Rhino 宿主门没有因这次整理重跑，CI 工作流还没有在 GitHub 上运行过，下面的实机结果属于源码 `7865886` 的安装包。
 
 ## 已安装的 0.2.0 战斗反馈预览
 
