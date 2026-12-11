@@ -8,7 +8,7 @@ Rhino Line CS 是一个在 Rhino 8 模型视口里运行的离线线框竞技场
 
 这是独立项目，不是 McNeel 或 Valve 的官方产品。
 
-![合成场景：绿色队友、红色敌人、爆头标记与血条](evidence/combat-0.2.0/combat-installed-render.png)
+![Rhino 8 的 Perspective 视口中暂停的 Rhino Line CS：黑底白色墙线，一名带血条的红色敌人](assets/rhino-line-cs-viewport.png)
 
 ## 游玩
 

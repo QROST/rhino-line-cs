@@ -8,7 +8,7 @@ Rhino Line CS is an offline wireframe arena game that runs inside the Rhino 8 mo
 
 It is an independent project, not an official McNeel or Valve product.
 
-![Synthetic render scene: a green team-mate, a red opponent, a headshot marker and health bars](evidence/combat-0.2.0/combat-installed-render.png)
+![Rhino Line CS paused in the Perspective viewport of Rhino 8: white wall lines on a black background and a red opponent with a health bar](assets/rhino-line-cs-viewport.png)
 
 ## Play
 
